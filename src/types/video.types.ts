@@ -16,50 +16,49 @@ export interface VideoInterface {
   toMime: (
     type: VideoMimeTypes,
     destination: string,
-    logs?: boolean,
-    onProgres?: onProgres,
+    options?: VideoBasicOption,
   ) => Promise<void>;
 
   toAudio: (
     type: AudioMimeTypes,
     destination: string,
-    logs?: boolean,
-    onProgres?: onProgres,
+    options?: VideoBasicOption,
   ) => Promise<void>;
 
   trim: (
     startSecond: number,
     endSecond: number,
     destination: string,
-    logs?: boolean,
-    onProgres?: onProgres,
+    options?: VideoBasicOption,
   ) => Promise<void>;
 
   trimStart: (
     second: number,
     destination: string,
-    logs?: boolean,
-    onProgres?: onProgres,
+    options?: VideoBasicOption,
   ) => Promise<void>;
 
   trimEnd: (
     second: number,
     destination: string,
-    logs?: boolean,
-    onProgres?: onProgres,
+    options?: VideoBasicOption,
   ) => Promise<void>;
 
   split: (
     second: number,
     destination: string,
-    logs?: boolean,
-    onProgres?: onProgres,
+    options?: VideoBasicOption,
   ) => Promise<void>;
 }
 
 export type onProgres = (
   progressData: Record<string, string | number | undefined>,
 ) => void;
+
+export type VideoBasicOption = {
+  logs: boolean;
+  onProgres: onProgres;
+};
 
 export interface FileMetaData {
   filename: string;
@@ -145,4 +144,5 @@ export type ErrorTypes =
   | "second"
   | "limit"
   | "mime"
-  | "limitSecond";
+  | "limitSecond"
+  | "nopath";

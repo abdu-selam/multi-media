@@ -1,5 +1,5 @@
 {
-  "name": "@abdu-selam/multi-media",
+  "name": "nodemediajs",
   "version": "1.0.0",
   "description": "Powerfull video processing package that allow you to handle videos easily with ffmpeg.",
   "license": "MIT",

@@ -9,6 +9,7 @@ import type {
   VideoMimeTypes,
   onProgres,
   AudioMimeTypes,
+  VideoBasicOption,
 } from "../types/video.types.js";
 import {
   converssionCommand,
@@ -224,8 +225,10 @@ export class Video implements VideoInterface {
   async toMime(
     type: VideoMimeTypes,
     destination: string,
-    logs: boolean = true,
-    onProgres: onProgres = () => {},
+    options: VideoBasicOption = {
+      logs: true,
+      onProgres: () => {},
+    },
   ): Promise<void> {
     // check to
     if (typeof destination !== "string") {
@@ -242,8 +245,8 @@ export class Video implements VideoInterface {
       videoData.duration,
       fileData.size,
       fileData.extension,
-      logs,
-      onProgres,
+      options.logs,
+      options.onProgres,
     );
   }
 
@@ -251,8 +254,10 @@ export class Video implements VideoInterface {
   async toAudio(
     type: AudioMimeTypes,
     destination: string,
-    logs: boolean = true,
-    onProgres: onProgres = () => {},
+    options: VideoBasicOption = {
+      logs: true,
+      onProgres: () => {},
+    },
   ): Promise<void> {
     if (typeof destination !== "string") {
       raiseError("path");
@@ -268,8 +273,8 @@ export class Video implements VideoInterface {
       videoData.duration,
       fileData.size,
       fileData.extension,
-      logs,
-      onProgres,
+      options.logs,
+      options.onProgres,
     );
   }
 
@@ -278,8 +283,10 @@ export class Video implements VideoInterface {
     startSecond: number,
     endSecond: number,
     destination: string,
-    logs: boolean = true,
-    onProgres: onProgres = () => {},
+    options: VideoBasicOption = {
+      logs: true,
+      onProgres: () => {},
+    },
   ): Promise<void> {
     // check the start and destination
     if (!isNumber(startSecond) || !isNumber(endSecond)) {
@@ -303,16 +310,18 @@ export class Video implements VideoInterface {
       fileData.size,
       start,
       end,
-      logs,
-      onProgres,
+      options.logs,
+      options.onProgres,
     );
   }
 
   async trimStart(
     second: number,
     destination: string,
-    logs: boolean = true,
-    onProgres: onProgres = () => {},
+    options: VideoBasicOption = {
+      logs: true,
+      onProgres: () => {},
+    },
   ): Promise<void> {
     if (!isNumber(second)) {
       raiseError("second");
@@ -336,16 +345,18 @@ export class Video implements VideoInterface {
       fileData.size,
       start,
       end,
-      logs,
-      onProgres,
+      options.logs,
+      options.onProgres,
     );
   }
 
   async trimEnd(
     second: number,
     destination: string,
-    logs: boolean = true,
-    onProgres: onProgres = () => {},
+    options: VideoBasicOption = {
+      logs: true,
+      onProgres: () => {},
+    },
   ): Promise<void> {
     if (!isNumber(second)) {
       raiseError("second");
@@ -370,16 +381,18 @@ export class Video implements VideoInterface {
       fileData.size,
       start,
       end,
-      logs,
-      onProgres,
+      options.logs,
+      options.onProgres,
     );
   }
 
   async split(
     second: number,
     destination: string,
-    logs: boolean = true,
-    onProgres: onProgres = () => {},
+    options: VideoBasicOption = {
+      logs: true,
+      onProgres: () => {},
+    },
   ): Promise<void> {
     if (!isNumber(second)) {
       raiseError("second");
@@ -404,8 +417,8 @@ export class Video implements VideoInterface {
       videoData.duration,
       fileData.size,
       start,
-      logs,
-      onProgres,
+      options.logs,
+      options.onProgres,
     );
   }
 }

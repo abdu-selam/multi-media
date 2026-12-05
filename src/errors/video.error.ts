@@ -28,6 +28,13 @@ export class InvalidPath extends Error {
   }
 }
 
+export class PathNotExist extends Error {
+  constructor(message: string = "provided path is not exist") {
+    super(message);
+    this.name = "PathNotExist";
+  }
+}
+
 export class InvalidSecond extends Error {
   constructor(message: string = "seconds can represent in number") {
     super(message);

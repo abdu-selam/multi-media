@@ -8,6 +8,7 @@ import {
   InvalidSecondLimit,
   InvalidSecondLimitStart,
   InvalidVideoError,
+  PathNotExist,
 } from "../errors/video.error.js";
 import type { ErrorTypes } from "../types/video.types.js";
 
@@ -51,6 +52,7 @@ export const raiseError = (
     ffprone: FFprobeNotFound,
     ffmpeg: FFmpegNotFound,
     path: InvalidPath,
+    nopath: PathNotExist,
     second: InvalidSecond,
     limit: InvalidSecondLimit,
     limitSecond: InvalidSecondLimitStart,

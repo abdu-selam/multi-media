@@ -8,10 +8,10 @@ import type {
   onProgres,
   VideoMimeTypes,
 } from "../types/video.types.js";
+import { isPathExist } from "../utils/fileHelper.js";
 import { formatedSize, formatedTime, raiseError } from "../utils/helper.js";
 import { colors, runConvertor, runTerminal } from "../utils/terminalHelper.js";
 import { isComandExist, isVideo } from "./checking.js";
-import fs from "node:fs/promises";
 
 export const metaDataCommand = async (
   path: string,
@@ -120,16 +120,18 @@ export const converssionCommand = async (
     raiseError("notvideo");
   }
 
+  const isOutputPath = await isPathExist(output);
+
+  if (!isOutputPath) {
+    raiseError("nopath");
+  }
+
   const args: Array<string> = videoConvertArgs(input, output, mime);
 
   const isFfmpegeExist = await isComandExist("ffmpeg", ["-version"]);
   if (!isFfmpegeExist) {
     raiseError("ffmpeg");
   }
-
-  await fs.mkdir(output, {
-    recursive: true,
-  });
 
   const startingLog =
     `${colors.green}multi-media proccessing video\n\n` +
@@ -158,16 +160,18 @@ export const toAudioCommand = async (
     raiseError("notvideo");
   }
 
+  const isOutputPath = await isPathExist(output);
+
+  if (!isOutputPath) {
+    raiseError("nopath");
+  }
+
   const args: Array<string> = audioConvertArgs(input, output, mime);
 
   const isFfmpegeExist = await isComandExist("ffmpeg", ["-version"]);
   if (!isFfmpegeExist) {
-    raiseError("ffmpeg")
+    raiseError("ffmpeg");
   }
-
-  await fs.mkdir(output, {
-    recursive: true,
-  });
 
   const startingLog =
     `${colors.green}multi-media proccessing video to audio\n\n` +
@@ -193,19 +197,20 @@ export const trimCommand = async (
   const isVideoResult = await isVideo(input);
 
   if (!isVideoResult) {
-    raiseError("notvideo")
+    raiseError("notvideo");
+  }
+
+  const isOutputPath = await isPathExist(output);
+  if (!isOutputPath) {
+    raiseError("nopath");
   }
 
   const args: Array<string> = await trimVideoArgs(input, output, start, end);
 
   const isFfmpegeExist = await isComandExist("ffmpeg", ["-version"]);
   if (!isFfmpegeExist) {
-    raiseError("ffmpeg")
+    raiseError("ffmpeg");
   }
-
-  await fs.mkdir(output, {
-    recursive: true,
-  });
 
   const startingLog =
     `${colors.green}multi-media proccessing video to audio\n\n` +
@@ -230,7 +235,13 @@ export const splitCommand = async (
   const isVideoResult = await isVideo(input);
 
   if (!isVideoResult) {
-    raiseError("notvideo")
+    raiseError("notvideo");
+  }
+
+  const isOutputPath = await isPathExist(output);
+
+  if (!isOutputPath) {
+    raiseError("nopath");
   }
 
   const argsStart: Array<string> = await trimVideoArgs(input, output, 0, start);
@@ -243,12 +254,8 @@ export const splitCommand = async (
 
   const isFfmpegeExist = await isComandExist("ffmpeg", ["-version"]);
   if (!isFfmpegeExist) {
-    raiseError("ffmpeg")
+    raiseError("ffmpeg");
   }
-
-  await fs.mkdir(output, {
-    recursive: true,
-  });
 
   const startingLog =
     `${colors.green}multi-media proccessing video to audio\n\n` +
@@ -256,7 +263,9 @@ export const splitCommand = async (
     `${colors.reset}original video duration ${formatedTime(duration)}\n` +
     `original video size ${formatedSize(size)}\n\n`;
 
-  process.stdout.write(startingLog);
+  if (logs) {
+    process.stdout.write(startingLog);
+  }
 
   const results = await Promise.all([
     runConvertor(argsStart, duration, logs, onProgres, false),
@@ -269,5 +278,7 @@ export const splitCommand = async (
     `    - ${results[0]}\n` +
     `    - ${results[1]}${colors.reset}`;
 
-  process.stdout.write(postProcess);
+  if (logs) {
+    process.stdout.write(postProcess);
+  }
 };
