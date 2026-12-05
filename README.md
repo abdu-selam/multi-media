@@ -2,7 +2,7 @@
 
 A TypeScript/Node.js library for working with video files through **FFmpeg** and **FFprobe**.
 
-`@abdu-selam/multi-media` provides a simple, strongly typed API for video metadata extraction, format conversion, audio extraction, trimming, splitting, and common file operations without requiring you to work directly with FFmpeg commands.
+`nodemediajs` provides a simple, strongly typed API for video metadata extraction, format conversion, audio extraction, trimming, splitting, and common file operations without requiring you to work directly with FFmpeg commands.
 
 ## Features
 
@@ -38,13 +38,13 @@ ffprobe -version
 ## Installation
 
 ```bash
-npm install @abdu-selam/multi-media
+npm install nodemediajs
 ```
 
 ## Basic Usage
 
 ```ts
-import { Video } from "@abdu-selam/multi-media";
+import { Video } from "nodemediajs";
 
 const video = new Video("./input.mp4");
 ```
@@ -183,8 +183,11 @@ The generated paths are reported when the operation completes.
 Conversion and processing methods support a progress callback.
 
 ```ts
-await video.toMime("webm", "./output", false, (progress) => {
-  console.log(progress);
+await video.toMime("webm", "./output", {
+  logs: false,
+  onProgres: (progress) => {
+    console.log(progress);
+  },
 });
 ```
 
@@ -206,8 +209,11 @@ The callback receives information such as:
 For example:
 
 ```ts
-await video.toAudio("mp3", "./output", false, (progress) => {
-  console.log(`${(progress.progress * 100).toFixed(2)}%`);
+await video.toAudio("mp3", "./output", {
+  logs: false,
+  onProgres: (progress) => {
+    console.log(`${(progress.progress * 100).toFixed(2)}%`);
+  },
 });
 ```
 
@@ -215,10 +221,10 @@ await video.toAudio("mp3", "./output", false, (progress) => {
 
 Processing methods display terminal progress by default.
 
-You can disable terminal logging by passing `false`:
+You can disable terminal logging by passing `{ logs: false }` for options parameter:
 
 ```ts
-await video.toMime("mp4", "./output", false);
+await video.toMime("mp4", "./output", { logs: false });
 ```
 
 The progress callback can still be used when terminal logging is disabled.
@@ -292,7 +298,7 @@ The package provides custom errors for common failures, including:
 For example:
 
 ```ts
-import { Video } from "@abdu-selam/multi-media";
+import { Video } from "nodemediajs";
 
 try {
   const video = new Video("./input.mp4");
@@ -403,4 +409,4 @@ GitHub: https://github.com/abdu-selam
 
 https://github.com/abdu-selam/multi-media
 
-If you find the package useful, consider giving the repository a ⭐.
+If you find the package useful, consider giving the repository a star (⭐).
