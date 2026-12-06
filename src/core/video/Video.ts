@@ -8,7 +8,7 @@ import type {
   MetaData,
   VideoMimeTypes,
   AudioMimeTypes,
-  VideoBasicOption,
+  VideoOption,
 } from "../../types/video.types.js";
 import {
   conversionCommand,
@@ -134,13 +134,7 @@ export class Video implements VideoInterface {
     }
   }
 
-  async toMime(
-    type: VideoMimeTypes,
-    destination: string,
-    options: VideoBasicOption = {
-      onProgress: () => {},
-    },
-  ): Promise<void> {
+  async #preProcessing(destination: string) {
     await this.#checkCommands(["ffmpeg"]);
     await this.#isVideo();
     // check to
@@ -153,6 +147,16 @@ export class Video implements VideoInterface {
     if (!isOutputPath) {
       raiseError("nopath");
     }
+  }
+
+  async toMime(
+    type: VideoMimeTypes,
+    destination: string,
+    options: VideoOption = {
+      onProgress: () => {},
+    },
+  ): Promise<void> {
+    await this.#preProcessing(destination);
 
     const { video } = await this.#meta();
 
@@ -169,22 +173,11 @@ export class Video implements VideoInterface {
   async toAudio(
     type: AudioMimeTypes,
     destination: string,
-    options: VideoBasicOption = {
+    options: VideoOption = {
       onProgress: () => {},
     },
   ): Promise<void> {
-    await this.#checkCommands(["ffmpeg"]);
-    await this.#isVideo();
-    // check to
-    if (typeof destination !== "string") {
-      raiseError("path");
-    }
-
-    const isOutputPath = await isDirectory(destination);
-
-    if (!isOutputPath) {
-      raiseError("nopath");
-    }
+    await this.#preProcessing(destination);
 
     const { video } = await this.#meta();
 
@@ -199,58 +192,47 @@ export class Video implements VideoInterface {
 
   // trimming the video
   async trim(
-    startSecond: number,
-    endSecond: number,
+    start: number,
+    end: number,
     destination: string,
-    options: VideoBasicOption = {
+    options: VideoOption = {
       onProgress: () => {},
     },
   ): Promise<void> {
-    await this.#checkCommands(["ffmpeg"]);
-    await this.#isVideo();
-    // check to
-    if (typeof destination !== "string") {
-      raiseError("path");
-    }
-
-    const isOutputPath = await isDirectory(destination);
-
-    if (!isOutputPath) {
-      raiseError("nopath");
-    }
+    await this.#preProcessing(destination);
 
     // check the start and destination
-    if (!isNumber(startSecond) || !isNumber(endSecond)) {
+    if (!isNumber(start) || !isNumber(end)) {
       raiseError("second");
     }
 
-    const start = Number(startSecond);
-    const end = Number(endSecond);
+    const startSecond = Number(start);
+    const endSecond = Number(end);
 
-    if (!Number.isFinite(start) || !Number.isFinite(end)) {
+    if (!Number.isFinite(startSecond) || !Number.isFinite(endSecond)) {
       raiseError("limit");
     }
 
-    if (start < 0) {
+    if (startSecond < 0) {
       raiseError("limit");
     }
 
-    if (end - start <= 0) {
+    if (endSecond - startSecond <= 0) {
       raiseError("limit");
     }
 
     const { video } = await this.#meta();
 
-    if (end > video.duration) {
+    if (endSecond > video.duration) {
       raiseError("limit");
     }
 
     await trimCommand(
       this.input,
       destination,
-      end - start,
-      start,
-      end,
+      endSecond - startSecond,
+      startSecond,
+      endSecond,
       options.onProgress,
     );
   }
@@ -258,22 +240,11 @@ export class Video implements VideoInterface {
   async trimStart(
     second: number,
     destination: string,
-    options: VideoBasicOption = {
+    options: VideoOption = {
       onProgress: () => {},
     },
   ): Promise<void> {
-    await this.#checkCommands(["ffmpeg"]);
-    await this.#isVideo();
-    // check to
-    if (typeof destination !== "string") {
-      raiseError("path");
-    }
-
-    const isOutputPath = await isDirectory(destination);
-
-    if (!isOutputPath) {
-      raiseError("nopath");
-    }
+    await this.#preProcessing(destination);
 
     if (!isNumber(second)) {
       raiseError("second");
@@ -310,22 +281,11 @@ export class Video implements VideoInterface {
   async trimEnd(
     second: number,
     destination: string,
-    options: VideoBasicOption = {
+    options: VideoOption = {
       onProgress: () => {},
     },
   ): Promise<void> {
-    await this.#checkCommands(["ffmpeg"]);
-    await this.#isVideo();
-    // check to
-    if (typeof destination !== "string") {
-      raiseError("path");
-    }
-
-    const isOutputPath = await isDirectory(destination);
-
-    if (!isOutputPath) {
-      raiseError("nopath");
-    }
+    await this.#preProcessing(destination);
 
     if (!isNumber(second)) {
       raiseError("second");
@@ -365,22 +325,11 @@ export class Video implements VideoInterface {
   async split(
     second: number,
     destination: string,
-    options: VideoBasicOption = {
+    options: VideoOption = {
       onProgress: () => {},
     },
   ): Promise<void> {
-    await this.#checkCommands(["ffmpeg"]);
-    await this.#isVideo();
-    // check to
-    if (typeof destination !== "string") {
-      raiseError("path");
-    }
-
-    const isOutputPath = await isDirectory(destination);
-
-    if (!isOutputPath) {
-      raiseError("nopath");
-    }
+    await this.#preProcessing(destination);
 
     if (!isNumber(second)) {
       raiseError("second");

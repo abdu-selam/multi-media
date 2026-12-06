@@ -214,7 +214,7 @@ await video.toMime("webm", "./output");
 | ------------- | ------------------- | ------------------------------------------------ |
 | `type`        | `VideoMimeTypes`    | Target format                                    |
 | `destination` | `string`            | Output **folder** (must already exist)           |
-| `options`     | `VideoBasicOption`  | Optional. [Logging](#logging) and progress callback |
+| `options`     | `VideoOption`  | Optional. [Logging](#logging) and progress callback |
 
 Supported video formats:
 
@@ -251,7 +251,7 @@ await video.toAudio("mp3", "./output");
 | ------------- | ------------------ | ------------------------------------------------ |
 | `type`        | `AudioMimeTypes`   | Target audio format                              |
 | `destination` | `string`           | Output **folder** (must already exist)           |
-| `options`     | `VideoBasicOption` | Optional. [Logging](#logging) and progress callback |
+| `options`     | `VideoOption` | Optional. [Logging](#logging) and progress callback |
 
 Supported audio formats:
 
@@ -278,10 +278,10 @@ This creates a new video containing the section between **10 and 30 seconds**.
 
 | Parameter     | Type               | Description                                      |
 | ------------- | ------------------ | ------------------------------------------------ |
-| `startSecond` | `number`           | Start point in seconds                           |
-| `endSecond`   | `number`           | End point in seconds (must be greater than start) |
+| `start` | `number`           | Start point in seconds                           |
+| `end`   | `number`           | End point in seconds (must be greater than start) |
 | `destination` | `string`           | Output **folder** (must already exist)           |
-| `options`     | `VideoBasicOption` | Optional                                         |
+| `options`     | `VideoOption` | Optional                                         |
 
 ### Trim From a Specific Point
 
@@ -404,7 +404,7 @@ The progress callback can still be used when terminal logging is disabled.
 The options object has this shape:
 
 ```ts
-type VideoBasicOption = {
+type VideoOption = {
   logs: boolean;
   onProgress: (progressData: Record<string, string | number | undefined>) => void;
 };
@@ -519,7 +519,7 @@ Static methods: `Video.meta(path)`, `Video.isVideo(path)`, `Video.rename(path, n
 | `isVideo(input)`                                          | Check whether the input is a valid video |
 | `videoToMime(input, type, destination, options?)`         | Convert to another video format       |
 | `videoToAudio(input, type, destination, options?)`        | Extract/convert audio                 |
-| `trimVideo(input, startSecond, endSecond, destination, options?)` | Trim between two timestamps   |
+| `trimVideo(input, start, end, destination, options?)` | Trim between two timestamps   |
 | `splitVideo(input, second, destination, options?)`        | Split a video at a timestamp          |
 
 `videoToMime` and `videoToAudio` have terminal logging **enabled** by default. See [Logging](#logging).

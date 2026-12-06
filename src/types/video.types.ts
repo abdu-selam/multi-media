@@ -13,38 +13,38 @@ export interface VideoInterface {
   toMime: (
     type: VideoMimeTypes,
     destination: string,
-    options?: VideoBasicOption,
+    options?: VideoOption,
   ) => Promise<void>;
 
   toAudio: (
     type: AudioMimeTypes,
     destination: string,
-    options?: VideoBasicOption,
+    options?: VideoOption,
   ) => Promise<void>;
 
   trim: (
-    startSecond: number,
-    endSecond: number,
+    start: number,
+    end: number,
     destination: string,
-    options?: VideoBasicOption,
+    options?: VideoOption,
   ) => Promise<void>;
 
   trimStart: (
     second: number,
     destination: string,
-    options?: VideoBasicOption,
+    options?: VideoOption,
   ) => Promise<void>;
 
   trimEnd: (
     second: number,
     destination: string,
-    options?: VideoBasicOption,
+    options?: VideoOption,
   ) => Promise<void>;
 
   split: (
     second: number,
     destination: string,
-    options?: VideoBasicOption,
+    options?: VideoOption,
   ) => Promise<void>;
 }
 
@@ -52,7 +52,7 @@ export type onProgress = (
   progressData: Record<string, string | number | undefined>,
 ) => void;
 
-export type VideoBasicOption = {
+export type VideoOption = {
   onProgress: onProgress;
 };
 

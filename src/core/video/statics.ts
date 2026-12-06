@@ -1,6 +1,6 @@
 import type {
   AudioMimeTypes,
-  VideoBasicOption,
+  VideoOption,
   VideoMimeTypes,
 } from "../../types/video.types.js";
 import { Video } from "./Video.js";
@@ -15,7 +15,7 @@ export const videoToMime = (
   input: string,
   type: VideoMimeTypes,
   destination: string,
-  options: VideoBasicOption = {
+  options: VideoOption = {
     onProgress: () => {},
   },
 ): Promise<void> => {
@@ -28,7 +28,7 @@ export const videoToAudio = (
   input: string,
   type: AudioMimeTypes,
   destination: string,
-  options: VideoBasicOption = {
+  options: VideoOption = {
     onProgress: () => {},
   },
 ): Promise<void> => {
@@ -42,7 +42,7 @@ export const trimVideo = (
   startSecond: number,
   endSecond: number,
   destination: string,
-  options: VideoBasicOption = {
+  options: VideoOption = {
     onProgress: () => {},
   },
 ): Promise<void> => {
@@ -55,7 +55,7 @@ export const splitVideo = (
   input: string,
   second: number,
   destination: string,
-  options: VideoBasicOption = {
+  options: VideoOption = {
     onProgress: () => {},
   },
 ): Promise<void> => {
