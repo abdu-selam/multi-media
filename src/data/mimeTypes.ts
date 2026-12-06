@@ -6,7 +6,7 @@ import type {
 } from "../types/video.types.js";
 import path from "node:path";
 import { isPathExist } from "../utils/fileHelper.js";
-import { raiseError } from "../utils/helper.js";
+import { generateName, raiseError } from "../utils/helper.js";
 
 export const videoFormats: Record<VideoMimeTypes, VideoFormatConfig> = {
   mp4: {
@@ -163,11 +163,9 @@ export const videoConvertArgs = (
   }
 
   const config: VideoFormatConfig = videoFormats[mime];
+  const videoName = generateName(config.extension);
 
-  const outputPath = path.join(
-    output,
-    `video-${Date.now()}.${config.extension}`,
-  );
+  const outputPath = path.join(output, videoName);
 
   return [
     "-i",
@@ -213,25 +211,25 @@ export const audioConvertArgs = (
     channels: "-ac",
   };
 
-  const config: Record<string, string | number> = audioFormats[mime];
+  const config: AudioFormatConfig = audioFormats[mime];
   const terminalArgs: Array<string> = ["-i", input, "-vn"];
 
   for (const key in config) {
     if (key === "extension" || key === undefined) continue;
     terminalArgs.push(`${commandFLags[key]}`);
-    terminalArgs.push(`${config[key]}`);
+    terminalArgs.push(`${config[key as keyof AudioFormatConfig]}`);
   }
 
-  const outputPath = path.join(
-    output,
-    `audio-${Date.now()}.${config.extension}`,
-  );
+  const audioName = generateName(config.extension, "audio");
+  const outputPath = path.join(output, audioName);
 
   terminalArgs.push("-progress");
   terminalArgs.push("pipe:1");
   terminalArgs.push("-nostats");
 
   terminalArgs.push(outputPath);
+
+  console.log(terminalArgs);
 
   return terminalArgs;
 };
@@ -255,15 +253,8 @@ export const trimVideoArgs = async (
     "copy",
   ];
 
-  const randomNum = Math.floor(Math.random() * 1000);
-  let outputPath = path.join(output, `video-${Date.now()}-${randomNum}${ext}`);
-
-  const isOutputExist = await isPathExist(outputPath);
-
-  if (isOutputExist) {
-    const randomNum = Math.floor(Math.random() * 1000);
-    outputPath = path.join(output, `video-${Date.now()}-${randomNum}${ext}`);
-  }
+  const audioName = generateName(ext);
+  let outputPath = path.join(output, audioName);
 
   terminalArgs.push("-progress");
   terminalArgs.push("pipe:1");

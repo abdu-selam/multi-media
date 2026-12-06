@@ -1,5 +1,4 @@
 import {
-  FFmpegError,
   FFmpegNotFound,
   FFprobeNotFound,
   InvalidMime,
@@ -11,6 +10,7 @@ import {
   PathNotExist,
 } from "../errors/video.error.js";
 import type { ErrorTypes } from "../types/video.types.js";
+import { randomInt } from "node:crypto";
 
 export const formatedSize = (byte: number): string => {
   if (byte < 1024) {
@@ -67,4 +67,16 @@ export const raiseError = (
 
     throw new errorTypes[type]();
   }
+};
+
+export const generateName = (ext: string, perfix: "video" | "audio" = "video"): string => {
+  const chars =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+
+  const random = Array.from(
+    { length: 8 },
+    () => chars[randomInt(chars.length)],
+  ).join("");
+
+  return `${perfix}-${Date.now()}-${random}.${ext}`;
 };
