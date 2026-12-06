@@ -7,6 +7,8 @@ import type {
   AudioMimeTypes,
   onProgress,
   VideoMimeTypes,
+  VideoSplitOption,
+  VideoTrimOption,
 } from "../types/video.types.js";
 import { runConverter, runTerminal } from "../utils/terminalHelper.js";
 
@@ -103,8 +105,15 @@ export const trimCommand = async (
   start: number,
   end: number,
   onProgress?: onProgress,
+  options?: VideoTrimOption | VideoSplitOption,
 ): Promise<string> => {
-  const args: Array<string> = await trimVideoArgs(input, output, start, end);
+  const args: Array<string> = await trimVideoArgs(
+    input,
+    output,
+    start,
+    end,
+    options,
+  );
 
   const result = await runConverter(args, duration, onProgress);
 
@@ -118,13 +127,21 @@ export const splitCommand = async (
   start: number,
   onProgressV1?: onProgress,
   onProgressV2?: onProgress,
+  options?: VideoSplitOption,
 ): Promise<Array<string>> => {
-  const argsStart: Array<string> = await trimVideoArgs(input, output, 0, start);
+  const argsStart: Array<string> = await trimVideoArgs(
+    input,
+    output,
+    0,
+    start,
+    options,
+  );
   const argsEnd: Array<string> = await trimVideoArgs(
     input,
     output,
     start,
     duration,
+    options,
   );
 
   const results = await Promise.all([

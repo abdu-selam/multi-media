@@ -26,3 +26,9 @@ export const isFile = async (path: string): Promise<boolean> => {
 
   return stat.isFile();
 };
+
+export const deleteFile = async (path: string): Promise<void> => {
+  try {
+    await fs.unlink(path);
+  } catch (error) {}
+};

@@ -26,19 +26,19 @@ export interface VideoInterface {
     start: number,
     end: number,
     destination: string,
-    options?: VideoOption,
+    options?: VideoTrimOption,
   ) => Promise<string>;
 
   trimStart: (
     second: number,
     destination: string,
-    options?: VideoOption,
+    options?: VideoTrimOption,
   ) => Promise<string>;
 
   trimEnd: (
     second: number,
     destination: string,
-    options?: VideoOption,
+    options?: VideoTrimOption,
   ) => Promise<string>;
 
   split: (
@@ -56,7 +56,13 @@ export type VideoOption = {
   onProgress: onProgress;
 };
 
+export type VideoTrimOption = {
+  onProgress: onProgress;
+  copy: boolean;
+};
+
 export type VideoSplitOption = {
+  copy: boolean;
   onProgressV1: onProgress;
   onProgressV2: onProgress;
 };

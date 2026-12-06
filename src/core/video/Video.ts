@@ -9,6 +9,7 @@ import type {
   AudioMimeTypes,
   VideoOption,
   VideoSplitOption,
+  VideoTrimOption,
 } from "../../types/video.types.js";
 import {
   conversionCommand,
@@ -184,7 +185,7 @@ export class Video implements VideoInterface {
     start: number,
     end: number,
     destination: string,
-    options?: VideoOption,
+    options?: VideoTrimOption,
   ): Promise<string> {
     await this.#preProcessing(destination);
 
@@ -221,6 +222,7 @@ export class Video implements VideoInterface {
       startSecond,
       endSecond,
       options?.onProgress,
+      options,
     );
 
     return result;
@@ -229,7 +231,7 @@ export class Video implements VideoInterface {
   async trimStart(
     second: number,
     destination: string,
-    options?: VideoOption,
+    options?: VideoTrimOption,
   ): Promise<string> {
     await this.#preProcessing(destination);
 
@@ -262,6 +264,7 @@ export class Video implements VideoInterface {
       start,
       end,
       options?.onProgress,
+      options,
     );
 
     return result;
@@ -270,7 +273,7 @@ export class Video implements VideoInterface {
   async trimEnd(
     second: number,
     destination: string,
-    options?: VideoOption,
+    options?: VideoTrimOption,
   ): Promise<string> {
     await this.#preProcessing(destination);
 
@@ -306,6 +309,7 @@ export class Video implements VideoInterface {
       start,
       end,
       options?.onProgress,
+      options,
     );
 
     return result;
@@ -341,6 +345,7 @@ export class Video implements VideoInterface {
       start,
       options?.onProgressV1,
       options?.onProgressV2,
+      options,
     );
 
     return results;

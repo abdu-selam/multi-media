@@ -3,6 +3,8 @@ import type {
   AudioMimeTypes,
   VideoFormatConfig,
   VideoMimeTypes,
+  VideoSplitOption,
+  VideoTrimOption,
 } from "../types/video.types.js";
 import path from "node:path";
 import { generateName, raiseError } from "../utils/helper.js";
@@ -222,11 +224,7 @@ export const audioConvertArgs = (
   const audioName = generateName(config.extension, "audio");
   const outputPath = path.join(output, audioName);
 
-  terminalArgs.push("-progress");
-  terminalArgs.push("pipe:1");
-  terminalArgs.push("-nostats");
-
-  terminalArgs.push(outputPath);
+  terminalArgs.push("-progress", "pipe:1", "-nostats", outputPath);
 
   return terminalArgs;
 };
@@ -236,9 +234,9 @@ export const trimVideoArgs = async (
   output: string,
   start: number,
   end: number,
+  options?: VideoTrimOption | VideoSplitOption,
 ): Promise<Array<string>> => {
   const ext = path.parse(input).ext;
-
   const terminalArgs: Array<string> = [
     "-i",
     input,
@@ -246,18 +244,18 @@ export const trimVideoArgs = async (
     `${start}`,
     "-t",
     `${end - start}`,
-    "-c",
-    "copy",
   ];
+
+  if (options?.copy) {
+    terminalArgs.push("-c", "copy");
+  } else {
+    terminalArgs.push("-c:v", "libx264", "-c:a", "aac");
+  }
 
   const audioName = generateName(ext);
   let outputPath = path.join(output, audioName);
 
-  terminalArgs.push("-progress");
-  terminalArgs.push("pipe:1");
-  terminalArgs.push("-nostats");
-
-  terminalArgs.push(outputPath);
+  terminalArgs.push("-progress", "pipe:1", "-nostats", outputPath);
 
   return terminalArgs;
 };
