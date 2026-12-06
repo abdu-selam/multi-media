@@ -9,7 +9,7 @@ import type {
   VideoMimeTypes,
 } from "../types/video.types.js";
 import { formattedSize, formattedTime } from "../utils/helper.js";
-import {  runConverter, runTerminal } from "../utils/terminalHelper.js";
+import { runConverter, runTerminal } from "../utils/terminalHelper.js";
 
 export const metaDataCommand = async (
   path: string,
@@ -111,7 +111,8 @@ export const splitCommand = async (
   output: string,
   duration: number,
   start: number,
-  onProgress?: onProgress,
+  onProgressV1?: onProgress,
+  onProgressV2?: onProgress,
 ): Promise<void> => {
   const argsStart: Array<string> = await trimVideoArgs(input, output, 0, start);
   const argsEnd: Array<string> = await trimVideoArgs(
@@ -122,7 +123,7 @@ export const splitCommand = async (
   );
 
   const results = await Promise.all([
-    runConverter(argsStart, start, onProgress),
-    runConverter(argsEnd, duration - start, onProgress),
+    runConverter(argsStart, start, onProgressV1),
+    runConverter(argsEnd, duration - start, onProgressV2),
   ]);
 };

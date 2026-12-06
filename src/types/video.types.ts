@@ -44,7 +44,7 @@ export interface VideoInterface {
   split: (
     second: number,
     destination: string,
-    options?: VideoOption,
+    options?: VideoSplitOption,
   ) => Promise<void>;
 }
 
@@ -54,6 +54,11 @@ export type onProgress = (
 
 export type VideoOption = {
   onProgress: onProgress;
+};
+
+export type VideoSplitOption = {
+  onProgressV1: onProgress;
+  onProgressV2: onProgress;
 };
 
 export interface FileMetaData {

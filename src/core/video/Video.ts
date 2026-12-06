@@ -9,6 +9,7 @@ import type {
   VideoMimeTypes,
   AudioMimeTypes,
   VideoOption,
+  VideoSplitOption,
 } from "../../types/video.types.js";
 import {
   conversionCommand,
@@ -325,8 +326,9 @@ export class Video implements VideoInterface {
   async split(
     second: number,
     destination: string,
-    options: VideoOption = {
-      onProgress: () => {},
+    options: VideoSplitOption = {
+      onProgressV1: () => {},
+      onProgressV2: () => {},
     },
   ): Promise<void> {
     await this.#preProcessing(destination);
@@ -352,7 +354,8 @@ export class Video implements VideoInterface {
       destination,
       video.duration,
       start,
-      options.onProgress,
+      options.onProgressV1,
+      options.onProgressV2,
     );
   }
 }
