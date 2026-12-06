@@ -157,28 +157,45 @@ export const formatMetaDataPreparer = (
 export const videoMetaDataPreparer = (
   data: Record<string, any>,
 ): VideoMetaData => {
-  const { streams, format } = data;
+  const { streams } = data;
 
-  const [video] = streams;
+  const video = streams.find(
+    (stream: Record<string, string | number>) => stream.codec_type === "video",
+  );
 
-  return {
-    codecName: video.codec_name,
-    codecLongName: video.codec_long_name,
-    width: Number(video.width),
-    height: Number(video.height),
-    frameRate: video.avg_frame_rate,
-    bitrate: Number(video.bit_rate),
-    aspectRatio: video.display_aspect_ratio,
-    duration: Number(video.duration),
+  const videoMeta = {
+    codecName: "",
+    codecLongName: "",
+    width: 0,
+    height: 0,
+    frameRate: "",
+    bitrate: 0,
+    aspectRatio: "",
+    duration: 0,
   };
+
+  if (!!video) {
+    videoMeta.codecName = video.codec_name;
+    videoMeta.codecLongName = video.codec_long_name;
+    videoMeta.width = Number(video.width);
+    videoMeta.height = Number(video.height);
+    videoMeta.frameRate = video.avg_frame_rate;
+    videoMeta.bitrate = Number(video.bit_rate);
+    videoMeta.aspectRatio = video.display_aspect_ratio;
+    videoMeta.duration = Number(video.duration);
+  }
+
+  return videoMeta;
 };
 
 export const audioMetaDataPreparer = (
   data: Record<string, any>,
 ): AudioMetaData => {
-  const { streams, format } = data;
+  const { streams } = data;
 
-  const audio = streams[1];
+  const audio = streams.find(
+    (stream: Record<string, string | number>) => stream.codec_type === "audio",
+  );
 
   const audioMeta = {
     codecName: "",
@@ -194,8 +211,8 @@ export const audioMetaDataPreparer = (
     audioMeta.codecLongName = audio.codec_long_name;
     audioMeta.sampleRate = Number(audio.sample_rate);
     audioMeta.channels = Number(audio.channels);
-    audioMeta.bitrate = Number(audio.duration);
-    audioMeta.duration = Number(audio.bit_rate);
+    audioMeta.bitrate = Number(audio.bit_rate);
+    audioMeta.duration = Number(audio.duration);
   }
 
   return {
