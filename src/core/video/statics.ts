@@ -16,7 +16,6 @@ export const videoToMime = (
   type: VideoMimeTypes,
   destination: string,
   options: VideoBasicOption = {
-    logs: false,
     onProgress: () => {},
   },
 ): Promise<void> => {
@@ -30,7 +29,6 @@ export const videoToAudio = (
   type: AudioMimeTypes,
   destination: string,
   options: VideoBasicOption = {
-    logs: false,
     onProgress: () => {},
   },
 ): Promise<void> => {
@@ -45,7 +43,6 @@ export const trimVideo = (
   endSecond: number,
   destination: string,
   options: VideoBasicOption = {
-    logs: false,
     onProgress: () => {},
   },
 ): Promise<void> => {
@@ -59,7 +56,6 @@ export const splitVideo = (
   second: number,
   destination: string,
   options: VideoBasicOption = {
-    logs: false,
     onProgress: () => {},
   },
 ): Promise<void> => {

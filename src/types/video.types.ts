@@ -53,7 +53,6 @@ export type onProgress = (
 ) => void;
 
 export type VideoBasicOption = {
-  logs: boolean;
   onProgress: onProgress;
 };
 

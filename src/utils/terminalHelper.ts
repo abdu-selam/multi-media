@@ -33,9 +33,7 @@ export const colors: Record<string, string> = {
 export const runConverter = (
   args: Array<string>,
   duration: number,
-  logs: boolean = false,
   onProgress?: onProgress,
-  finalReport: boolean = true,
 ): Promise<string> => {
   return new Promise((resolve, reject) => {
     const ffmpeg = spawn("ffmpeg", args);
@@ -54,29 +52,6 @@ export const runConverter = (
       };
 
       onProgress?.(progressData);
-
-      if (!logs) return;
-
-      const percentage = Number((progress * 100).toFixed(2));
-
-      let terminalOutput =
-        `${colors.green}${percentage >= 100 ? 100.0 : percentage}%${colors.reset}    ` +
-        `${colors.gray}${formattedSize(progressData.size)}    ` +
-        `${colors.gray}${formattedTime(progressData.time)} / ` +
-        `${colors.red}${formattedTime(duration)}    ` +
-        `speed=${progressData.speed}${colors.reset}`;
-
-      const terminalWidth = process.stdout.columns || 80;
-
-      if (terminalOutput.length >= terminalWidth) {
-        terminalOutput = terminalOutput.slice(0, terminalWidth - 1);
-      }
-
-      process.stdout.write(`\x1b[2K\r${terminalOutput}`);
-
-      if (data.status === "end") {
-        process.stdout.write("\n");
-      }
     });
 
     ffmpeg.stdout.on("data", (data: Buffer) => {
@@ -93,22 +68,7 @@ export const runConverter = (
 
     ffmpeg.on("close", (code) => {
       if (code === 0) {
-        const postProcess =
-          `\n${colors.green}Conversion finished successfully\n\n` +
-          `${colors.gray}path:${colors.reset}\n` +
-          `    - ${args[args.length - 1]}${colors.reset}`;
-
-        if (finalReport) {
-          if (logs) {
-            process.stdout.write(postProcess);
-          }
-          resolve(postProcess);
-        } else {
-          if (logs) {
-            process.stdout.write("\n");
-          }
-          resolve(`${args[args.length - 1]}`);
-        }
+        resolve(`${args[args.length - 1]}`);
       } else {
         reject(new FFmpegError(`FFmpeg exited with code ${code}.\n${err}`));
       }

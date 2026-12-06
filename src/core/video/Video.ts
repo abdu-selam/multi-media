@@ -138,7 +138,6 @@ export class Video implements VideoInterface {
     type: VideoMimeTypes,
     destination: string,
     options: VideoBasicOption = {
-      logs: false,
       onProgress: () => {},
     },
   ): Promise<void> {
@@ -155,16 +154,13 @@ export class Video implements VideoInterface {
       raiseError("nopath");
     }
 
-    const { video, file } = await this.#meta();
+    const { video } = await this.#meta();
 
     await conversionCommand(
       this.input,
       destination,
       type,
       video.duration,
-      file.size,
-      file.extension,
-      options.logs,
       options.onProgress,
     );
   }
@@ -174,7 +170,6 @@ export class Video implements VideoInterface {
     type: AudioMimeTypes,
     destination: string,
     options: VideoBasicOption = {
-      logs: false,
       onProgress: () => {},
     },
   ): Promise<void> {
@@ -191,16 +186,13 @@ export class Video implements VideoInterface {
       raiseError("nopath");
     }
 
-    const { video, file } = await this.#meta();
+    const { video } = await this.#meta();
 
     await toAudioCommand(
       this.input,
       destination,
       type,
       video.duration,
-      file.size,
-      file.extension,
-      options.logs,
       options.onProgress,
     );
   }
@@ -211,7 +203,6 @@ export class Video implements VideoInterface {
     endSecond: number,
     destination: string,
     options: VideoBasicOption = {
-      logs: false,
       onProgress: () => {},
     },
   ): Promise<void> {
@@ -248,7 +239,7 @@ export class Video implements VideoInterface {
       raiseError("limit");
     }
 
-    const { video, file } = await this.#meta();
+    const { video } = await this.#meta();
 
     if (end >= video.duration) {
       raiseError("limit");
@@ -257,11 +248,9 @@ export class Video implements VideoInterface {
     await trimCommand(
       this.input,
       destination,
-      video.duration,
-      file.size,
+      end - start,
       start,
       end,
-      options.logs,
       options.onProgress,
     );
   }
@@ -270,7 +259,6 @@ export class Video implements VideoInterface {
     second: number,
     destination: string,
     options: VideoBasicOption = {
-      logs: false,
       onProgress: () => {},
     },
   ): Promise<void> {
@@ -301,7 +289,7 @@ export class Video implements VideoInterface {
       raiseError("limit");
     }
 
-    const { video, file } = await this.#meta();
+    const { video } = await this.#meta();
 
     const end = video.duration;
 
@@ -312,11 +300,9 @@ export class Video implements VideoInterface {
     await trimCommand(
       this.input,
       destination,
-      video.duration,
-      file.size,
+      end - start,
       start,
       end,
-      options.logs,
       options.onProgress,
     );
   }
@@ -325,7 +311,6 @@ export class Video implements VideoInterface {
     second: number,
     destination: string,
     options: VideoBasicOption = {
-      logs: false,
       onProgress: () => {},
     },
   ): Promise<void> {
@@ -357,7 +342,7 @@ export class Video implements VideoInterface {
       raiseError("limit");
     }
 
-    const { video, file } = await this.#meta();
+    const { video } = await this.#meta();
 
     if (end >= video.duration) {
       raiseError("limit");
@@ -370,11 +355,9 @@ export class Video implements VideoInterface {
     await trimCommand(
       this.input,
       destination,
-      video.duration,
-      file.size,
+      end - start,
       start,
       end,
-      options.logs,
       options.onProgress,
     );
   }
@@ -383,7 +366,6 @@ export class Video implements VideoInterface {
     second: number,
     destination: string,
     options: VideoBasicOption = {
-      logs: false,
       onProgress: () => {},
     },
   ): Promise<void> {
@@ -410,7 +392,7 @@ export class Video implements VideoInterface {
       raiseError("limitSecond");
     }
 
-    const { video, file } = await this.#meta();
+    const { video } = await this.#meta();
 
     if (video.duration <= start) {
       raiseError("limitSecond");
@@ -420,9 +402,7 @@ export class Video implements VideoInterface {
       this.input,
       destination,
       video.duration,
-      file.size,
       start,
-      options.logs,
       options.onProgress,
     );
   }
