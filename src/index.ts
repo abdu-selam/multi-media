@@ -6,6 +6,7 @@ export {
   splitVideo,
   videoToAudio,
   videoToMime,
+  Video,
 } from "./core/index.js";
 export default Video;
 export type {

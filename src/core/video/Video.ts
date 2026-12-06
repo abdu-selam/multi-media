@@ -156,18 +156,20 @@ export class Video implements VideoInterface {
     options: VideoOption = {
       onProgress: () => {},
     },
-  ): Promise<void> {
+  ): Promise<string> {
     await this.#preProcessing(destination);
 
     const { video } = await this.#meta();
 
-    await conversionCommand(
+    const result = await conversionCommand(
       this.input,
       destination,
       type,
       video.duration,
       options.onProgress,
     );
+
+    return result;
   }
 
   // video to audio changer
@@ -177,18 +179,20 @@ export class Video implements VideoInterface {
     options: VideoOption = {
       onProgress: () => {},
     },
-  ): Promise<void> {
+  ): Promise<string> {
     await this.#preProcessing(destination);
 
     const { video } = await this.#meta();
 
-    await toAudioCommand(
+    const result = await toAudioCommand(
       this.input,
       destination,
       type,
       video.duration,
       options.onProgress,
     );
+
+    return result;
   }
 
   // trimming the video
@@ -199,7 +203,7 @@ export class Video implements VideoInterface {
     options: VideoOption = {
       onProgress: () => {},
     },
-  ): Promise<void> {
+  ): Promise<string> {
     await this.#preProcessing(destination);
 
     // check the start and destination
@@ -228,7 +232,7 @@ export class Video implements VideoInterface {
       raiseError("limit");
     }
 
-    await trimCommand(
+    const result = await trimCommand(
       this.input,
       destination,
       endSecond - startSecond,
@@ -236,6 +240,8 @@ export class Video implements VideoInterface {
       endSecond,
       options.onProgress,
     );
+
+    return result;
   }
 
   async trimStart(
@@ -244,7 +250,7 @@ export class Video implements VideoInterface {
     options: VideoOption = {
       onProgress: () => {},
     },
-  ): Promise<void> {
+  ): Promise<string> {
     await this.#preProcessing(destination);
 
     if (!isNumber(second)) {
@@ -269,7 +275,7 @@ export class Video implements VideoInterface {
       raiseError("limit");
     }
 
-    await trimCommand(
+    const result = await trimCommand(
       this.input,
       destination,
       end - start,
@@ -277,6 +283,8 @@ export class Video implements VideoInterface {
       end,
       options.onProgress,
     );
+
+    return result;
   }
 
   async trimEnd(
@@ -285,7 +293,7 @@ export class Video implements VideoInterface {
     options: VideoOption = {
       onProgress: () => {},
     },
-  ): Promise<void> {
+  ): Promise<string> {
     await this.#preProcessing(destination);
 
     if (!isNumber(second)) {
@@ -313,7 +321,7 @@ export class Video implements VideoInterface {
       raiseError("limit");
     }
 
-    await trimCommand(
+    const result = await trimCommand(
       this.input,
       destination,
       end - start,
@@ -321,6 +329,8 @@ export class Video implements VideoInterface {
       end,
       options.onProgress,
     );
+
+    return result;
   }
 
   async split(
@@ -330,7 +340,7 @@ export class Video implements VideoInterface {
       onProgressV1: () => {},
       onProgressV2: () => {},
     },
-  ): Promise<void> {
+  ): Promise<Array<string>> {
     await this.#preProcessing(destination);
 
     if (!isNumber(second)) {
@@ -349,7 +359,7 @@ export class Video implements VideoInterface {
       raiseError("limitSecond");
     }
 
-    await splitCommand(
+    const results = await splitCommand(
       this.input,
       destination,
       video.duration,
@@ -357,5 +367,7 @@ export class Video implements VideoInterface {
       options.onProgressV1,
       options.onProgressV2,
     );
+
+    return results;
   }
 }

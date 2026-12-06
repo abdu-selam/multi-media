@@ -19,7 +19,7 @@ export const videoToMime = (
   options: VideoOption = {
     onProgress: () => {},
   },
-): Promise<void> => {
+): Promise<string> => {
   const video = new Video(input);
 
   return video.toMime(type, destination, options);
@@ -32,7 +32,7 @@ export const videoToAudio = (
   options: VideoOption = {
     onProgress: () => {},
   },
-): Promise<void> => {
+): Promise<string> => {
   const video = new Video(input);
 
   return video.toAudio(type, destination, options);
@@ -46,7 +46,7 @@ export const trimVideo = (
   options: VideoOption = {
     onProgress: () => {},
   },
-): Promise<void> => {
+): Promise<string> => {
   const video = new Video(input);
 
   return video.trim(startSecond, endSecond, destination, options);
@@ -60,7 +60,7 @@ export const splitVideo = (
     onProgressV1: () => {},
     onProgressV2: () => {},
   },
-): Promise<void> => {
+): Promise<Array<string>> => {
   const video = new Video(input);
 
   return video.split(second, destination, options);

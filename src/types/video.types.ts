@@ -14,38 +14,38 @@ export interface VideoInterface {
     type: VideoMimeTypes,
     destination: string,
     options?: VideoOption,
-  ) => Promise<void>;
+  ) => Promise<string>;
 
   toAudio: (
     type: AudioMimeTypes,
     destination: string,
     options?: VideoOption,
-  ) => Promise<void>;
+  ) => Promise<string>;
 
   trim: (
     start: number,
     end: number,
     destination: string,
     options?: VideoOption,
-  ) => Promise<void>;
+  ) => Promise<string>;
 
   trimStart: (
     second: number,
     destination: string,
     options?: VideoOption,
-  ) => Promise<void>;
+  ) => Promise<string>;
 
   trimEnd: (
     second: number,
     destination: string,
     options?: VideoOption,
-  ) => Promise<void>;
+  ) => Promise<string>;
 
   split: (
     second: number,
     destination: string,
     options?: VideoSplitOption,
-  ) => Promise<void>;
+  ) => Promise<Array<string>>;
 }
 
 export type onProgress = (
