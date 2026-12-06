@@ -45,7 +45,16 @@ export class Video implements VideoInterface {
   }
 
   // Meta data related methods
+  async #isVideo(): Promise<void | never> {
+    const isVideoResult = await isVideoHelper(this.input);
+
+    if (!isVideoResult) {
+      raiseError("notvideo");
+    }
+  }
+
   async videoMeta(): Promise<VideoMetaData> {
+    this.#isVideo();
     const data = await streamDataCommand(this.input);
 
     const metaData = videoMetaDataPreparer(data);
@@ -54,6 +63,7 @@ export class Video implements VideoInterface {
   }
 
   async audioMeta(): Promise<AudioMetaData> {
+    this.#isVideo();
     const data = await streamDataCommand(this.input);
 
     const metaData = audioMetaDataPreparer(data);
@@ -62,12 +72,14 @@ export class Video implements VideoInterface {
   }
 
   async fileMeta(): Promise<FileMetaData> {
+    this.#isVideo();
     const data = await fileMetaDataPreparer(this.input);
 
     return data;
   }
 
   async formatMeta(): Promise<FormatMetaData> {
+    this.#isVideo();
     const data = await formatDataCommand(this.input);
 
     const metaData = formatMetaDataPreparer(data);
@@ -76,6 +88,7 @@ export class Video implements VideoInterface {
   }
 
   async meta(): Promise<MetaData> {
+    this.#isVideo();
     const data = await metaDataCommand(this.input);
 
     const metaData = await metaDataPreparer(data, this.input);
@@ -84,9 +97,18 @@ export class Video implements VideoInterface {
   }
 
   static async meta(path: string): Promise<MetaData> {
+    await new this(path).#isVideo();
     const data = await metaDataCommand(path);
 
     const metaData = await metaDataPreparer(data, path);
+
+    return metaData;
+  }
+
+  async #meta(extract: string[]): Promise<MetaData> {
+    const data = await metaDataCommand(this.input);
+
+    const metaData = await metaDataPreparer(data, this.input);
 
     return metaData;
   }

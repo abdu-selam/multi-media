@@ -230,11 +230,6 @@ export const audioMetaDataPreparer = (
 export const fileMetaDataPreparer = async (
   path: string,
 ): Promise<FileMetaData> => {
-  const isVideoResult = await isVideo(path);
-
-  if (!isVideoResult) {
-    raiseError("notvideo");
-  }
   const fileStat = await stat(path);
 
   return {

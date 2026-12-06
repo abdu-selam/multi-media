@@ -1,6 +1,7 @@
 import { isFile } from "../utils/fileHelper.js";
 import { raiseError } from "../utils/helper.js";
 import { runTerminal } from "../utils/terminalHelper.js";
+import { checkCommands } from "../utils/validators.js";
 
 export const isComandExist = async (
   tool: string,
@@ -18,9 +19,9 @@ export const isVideo = async (path: string): Promise<boolean> => {
   const isFileResult = await isFile(path);
   if (!isFileResult) return false;
 
-  const isFbroneExist = await isComandExist("ffprobe", ["-version"]);
+  const checkFFprobe = await checkCommands(["ffprobe"]);
 
-  if (!isFbroneExist) {
+  if (checkFFprobe === "ffprobe") {
     raiseError("ffprone");
   }
 
