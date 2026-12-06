@@ -9,7 +9,7 @@ import type {
   VideoMimeTypes,
 } from "../types/video.types.js";
 import { formattedSize, formattedTime } from "../utils/helper.js";
-import { colors, runConverter, runTerminal } from "../utils/terminalHelper.js";
+import {  runConverter, runTerminal } from "../utils/terminalHelper.js";
 
 export const metaDataCommand = async (
   path: string,

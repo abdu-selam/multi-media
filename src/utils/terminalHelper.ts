@@ -12,23 +12,11 @@ import { stat } from "node:fs/promises";
 import nodePath from "node:path";
 import {
   FFmpegProgressParser,
-  formattedSize,
-  formattedTime,
-  raiseError,
 } from "./helper.js";
 import { FFmpegError } from "../errors/video.error.js";
 import { isNumber } from "./validators.js";
 
 export const runTerminal = promisify(execFile);
-
-export const colors: Record<string, string> = {
-  reset: "\x1b[0m",
-  green: "\x1b[32m",
-  cyan: "\x1b[36m",
-  yellow: "\x1b[33m",
-  gray: "\x1b[90m",
-  red: "\x1b[31m",
-};
 
 export const runConverter = (
   args: Array<string>,

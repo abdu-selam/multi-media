@@ -67,10 +67,13 @@ export const raiseError = (
     throw new errorTypes[type]();
   }
 
-  throw new Error("Invalid Error Type")
+  throw new Error("Invalid Error Type");
 };
 
-export const generateName = (ext: string, prefix: "video" | "audio" = "video"): string => {
+export const generateName = (
+  ext: string,
+  prefix: "video" | "audio" = "video",
+): string => {
   const chars =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
@@ -79,16 +82,16 @@ export const generateName = (ext: string, prefix: "video" | "audio" = "video"): 
     () => chars[randomInt(chars.length)],
   ).join("");
 
-  return `${prefix}-${Date.now()}-${random}.${ext}`;
+  const extension = ext.startsWith(".") ? ext : `.${ext}`;
+
+  return `${prefix}-${Date.now()}-${random}${extension}`;
 };
 
 export class FFmpegProgressParser {
   private buffer = "";
 
   constructor(
-    private readonly onProgress: (
-      data: FFmpegProgressData
-    ) => void
+    private readonly onProgress: (data: FFmpegProgressData) => void,
   ) {}
 
   push(chunk: string): void {
@@ -137,8 +140,7 @@ export class FFmpegProgressParser {
   private getNumber(key: string): number | undefined {
     const value = Number(this.current[key]);
 
-    return this.current[key] !== undefined &&
-      Number.isFinite(value)
+    return this.current[key] !== undefined && Number.isFinite(value)
       ? value
       : undefined;
   }
@@ -157,9 +159,7 @@ export class FFmpegProgressParser {
 
     if (!timestamp) return 0;
 
-    const match = timestamp.match(
-      /^(\d+):(\d{2}):(\d{2})(?:\.(\d+))?$/
-    );
+    const match = timestamp.match(/^(\d+):(\d{2}):(\d{2})(?:\.(\d+))?$/);
 
     if (!match) return 0;
 

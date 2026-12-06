@@ -29,16 +29,38 @@ export const isVideo = async (path: string): Promise<boolean> => {
     const { stdout } = await runTerminal("ffprobe", [
       "-v",
       "error",
-      "-select_streams",
-      "v:0",
       "-show_entries",
-      "stream=codec_type",
+      "format=format_name",
+      "-show_entries",
+      "stream=codec_type,codec_name",
       "-of",
-      "default=noprint_wrappers=1:nokey=1",
+      "json",
       path,
     ]);
 
-    return stdout.trim() === "video";
+    const data = JSON.parse(stdout);
+
+    const imageFormats = [
+      "webp",
+      "gif",
+      "apng",
+      "png_pipe",
+      "jpeg_pipe",
+      "webp_pipe",
+      "image2",
+    ];
+
+    const formats = data.format?.format_name?.split(",") ?? [];
+
+    if (formats.some((format: string) => imageFormats.includes(format))) {
+      return false;
+    }
+
+    return (
+      data.streams?.some(
+        (stream: { codec_type: string }) => stream.codec_type === "video",
+      ) ?? false
+    );
   } catch (error) {
     return false;
   }

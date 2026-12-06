@@ -241,7 +241,7 @@ export class Video implements VideoInterface {
 
     const { video } = await this.#meta();
 
-    if (end >= video.duration) {
+    if (end > video.duration) {
       raiseError("limit");
     }
 
@@ -344,7 +344,7 @@ export class Video implements VideoInterface {
 
     const { video } = await this.#meta();
 
-    if (end >= video.duration) {
+    if (end > video.duration) {
       raiseError("limit");
     }
 
