@@ -16,7 +16,7 @@ export const videoToMime = (
   type: VideoMimeTypes,
   destination: string,
   options: VideoBasicOption = {
-    logs: true,
+    logs: false,
     onProgres: () => {},
   },
 ): Promise<void> => {
@@ -30,7 +30,7 @@ export const videoToAudio = (
   type: AudioMimeTypes,
   destination: string,
   options: VideoBasicOption = {
-    logs: true,
+    logs: false,
     onProgres: () => {},
   },
 ): Promise<void> => {
