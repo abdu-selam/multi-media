@@ -3,7 +3,7 @@ import { raiseError } from "../utils/helper.js";
 import { runTerminal } from "../utils/terminalHelper.js";
 import { checkCommands } from "../utils/validators.js";
 
-export const isComandExist = async (
+export const isCommandExist = async (
   tool: string,
   args: Array<string>,
 ): Promise<boolean> => {
@@ -22,7 +22,7 @@ export const isVideo = async (path: string): Promise<boolean> => {
   const checkFFprobe = await checkCommands(["ffprobe"]);
 
   if (checkFFprobe === "ffprobe") {
-    raiseError("ffprone");
+    raiseError("ffprobe");
   }
 
   try {

@@ -5,15 +5,15 @@ import type {
   FileMetaData,
   FormatMetaData,
   MetaData,
-  onProgres,
+  onProgress,
   VideoMetaData,
 } from "../types/video.types.js";
 import { stat } from "node:fs/promises";
 import nodePath from "node:path";
 import {
   FFmpegProgressParser,
-  formatedSize,
-  formatedTime,
+  formattedSize,
+  formattedTime,
   raiseError,
 } from "./helper.js";
 import { FFmpegError } from "../errors/video.error.js";
@@ -30,11 +30,11 @@ export const colors: Record<string, string> = {
   red: "\x1b[31m",
 };
 
-export const runConvertor = (
+export const runConverter = (
   args: Array<string>,
   duration: number,
   logs: boolean = false,
-  onProgres?: onProgres,
+  onProgress?: onProgress,
   finalReport: boolean = true,
 ): Promise<string> => {
   return new Promise((resolve, reject) => {
@@ -53,7 +53,7 @@ export const runConvertor = (
         progress,
       };
 
-      onProgres?.(progressData);
+      onProgress?.(progressData);
 
       if (!logs) return;
 
@@ -61,9 +61,9 @@ export const runConvertor = (
 
       let terminalOutput =
         `${colors.green}${percentage >= 100 ? 100.0 : percentage}%${colors.reset}    ` +
-        `${colors.gray}${formatedSize(progressData.size)}    ` +
-        `${colors.gray}${formatedTime(progressData.time)} / ` +
-        `${colors.red}${formatedTime(duration)}    ` +
+        `${colors.gray}${formattedSize(progressData.size)}    ` +
+        `${colors.gray}${formattedTime(progressData.time)} / ` +
+        `${colors.red}${formattedTime(duration)}    ` +
         `speed=${progressData.speed}${colors.reset}`;
 
       const terminalWidth = process.stdout.columns || 80;
@@ -94,7 +94,7 @@ export const runConvertor = (
     ffmpeg.on("close", (code) => {
       if (code === 0) {
         const postProcess =
-          `\n${colors.green}Conversion finished succefully\n\n` +
+          `\n${colors.green}Conversion finished successfully\n\n` +
           `${colors.gray}path:${colors.reset}\n` +
           `    - ${args[args.length - 1]}${colors.reset}`;
 

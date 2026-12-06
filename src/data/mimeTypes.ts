@@ -204,7 +204,7 @@ export const audioConvertArgs = (
     );
   }
 
-  const commandFLags: Record<string, string> = {
+  const commandFlags: Record<string, string> = {
     codec: "-c:a",
     bitrate: "-b:a",
     sampleRate: "-ar",
@@ -216,7 +216,7 @@ export const audioConvertArgs = (
 
   for (const key in config) {
     if (key === "extension" || key === undefined) continue;
-    terminalArgs.push(`${commandFLags[key]}`);
+    terminalArgs.push(`${commandFlags[key]}`);
     terminalArgs.push(`${config[key as keyof AudioFormatConfig]}`);
   }
 

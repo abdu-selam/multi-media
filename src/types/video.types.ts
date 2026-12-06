@@ -51,13 +51,13 @@ export interface VideoInterface {
   ) => Promise<void>;
 }
 
-export type onProgres = (
+export type onProgress = (
   progressData: Record<string, string | number | undefined>,
 ) => void;
 
 export type VideoBasicOption = {
   logs: boolean;
-  onProgres: onProgres;
+  onProgress: onProgress;
 };
 
 export interface FileMetaData {
@@ -138,7 +138,6 @@ export type AudioFormatConfig = {
 
 export type ErrorTypes =
   | "notvideo"
-  | "ffprone"
   | "ffprobe"
   | "ffmpeg"
   | "path"

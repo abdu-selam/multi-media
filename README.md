@@ -79,12 +79,12 @@ import {
 
 await videoToMime("./input.mp4", "webm", "./output", {
   logs: false,
-  onProgres: () => {},
+  onProgress: () => {},
 });
 
 await trimVideo("./input.mp4", 10, 30, "./output", {
   logs: false,
-  onProgres: () => {},
+  onProgress: () => {},
 });
 ```
 
@@ -333,7 +333,7 @@ Conversion and processing methods support a progress callback.
 ```ts
 await video.toMime("webm", "./output", {
   logs: false,
-  onProgres: (progress) => {
+  onProgress: (progress) => {
     console.log(progress);
   },
 });
@@ -366,7 +366,7 @@ For example:
 ```ts
 await video.toAudio("mp3", "./output", {
   logs: false,
-  onProgres: (progress) => {
+  onProgress: (progress) => {
     console.log(`${(Number(progress.progress) * 100).toFixed(2)}%`);
   },
 });
@@ -386,7 +386,7 @@ Processing methods can display terminal progress (a colored progress line with p
 Pass `{ logs: true }` in the options parameter to turn it on, or `{ logs: false }` to turn it off:
 
 ```ts
-await video.toMime("mp4", "./output", { logs: true, onProgres: () => {} });
+await video.toMime("mp4", "./output", { logs: true, onProgress: () => {} });
 ```
 
 Default behavior when the options parameter is **omitted**:
@@ -406,7 +406,7 @@ The options object has this shape:
 ```ts
 type VideoBasicOption = {
   logs: boolean;
-  onProgres: (progressData: Record<string, string | number | undefined>) => void;
+  onProgress: (progressData: Record<string, string | number | undefined>) => void;
 };
 ```
 

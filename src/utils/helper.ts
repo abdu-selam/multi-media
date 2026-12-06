@@ -12,7 +12,7 @@ import {
 import type { ErrorTypes, FFmpegProgressData } from "../types/video.types.js";
 import { randomInt } from "node:crypto";
 
-export const formatedSize = (byte: number): string => {
+export const formattedSize = (byte: number): string => {
   if (byte < 1024) {
     return `${byte.toFixed(2)} byte${byte > 1 ? "s" : ""}`;
   }
@@ -30,7 +30,7 @@ export const formatedSize = (byte: number): string => {
   return `${(megaByte / 1024).toFixed(2)} GB`;
 };
 
-export const formatedTime = (time: number): string => {
+export const formattedTime = (time: number): string => {
   if (time < 60) {
     return `${time.toFixed(2)} sec`;
   }
@@ -49,7 +49,6 @@ export const raiseError = (
 ): never | void => {
   const errorTypes = {
     notvideo: InvalidVideoError,
-    ffprone: FFprobeNotFound,
     ffprobe: FFprobeNotFound,
     ffmpeg: FFmpegNotFound,
     path: InvalidPath,
@@ -71,7 +70,7 @@ export const raiseError = (
   throw new Error("Invalid Error Type")
 };
 
-export const generateName = (ext: string, perfix: "video" | "audio" = "video"): string => {
+export const generateName = (ext: string, prefix: "video" | "audio" = "video"): string => {
   const chars =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
@@ -80,7 +79,7 @@ export const generateName = (ext: string, perfix: "video" | "audio" = "video"): 
     () => chars[randomInt(chars.length)],
   ).join("");
 
-  return `${perfix}-${Date.now()}-${random}.${ext}`;
+  return `${prefix}-${Date.now()}-${random}.${ext}`;
 };
 
 export class FFmpegProgressParser {

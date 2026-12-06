@@ -1,4 +1,4 @@
-import { isComandExist } from "../comands/checking.js";
+import { isCommandExist } from "../commands/checking.js";
 
 export const isNumber = (input: any): boolean => {
   if (input !== 0 && !input) {
@@ -15,15 +15,15 @@ export const checkCommands = async (
   types: Array<"ffmpeg" | "ffprobe">,
 ): Promise<"ffmpeg" | "ffprobe" | null> => {
   if (types.includes("ffmpeg")) {
-    const isFfmpegeExist = await isComandExist("ffmpeg", ["-version"]);
-    if (!isFfmpegeExist) {
+    const isFfmpegExist = await isCommandExist("ffmpeg", ["-version"]);
+    if (!isFfmpegExist) {
       return "ffmpeg";
     }
   }
 
   if (types.includes("ffprobe")) {
-    const isFbroneExist = await isComandExist("ffprobe", ["-version"]);
-    if (!isFbroneExist) {
+    const isFbrobeExist = await isCommandExist("ffprobe", ["-version"]);
+    if (!isFbrobeExist) {
       return "ffprobe";
     }
   }

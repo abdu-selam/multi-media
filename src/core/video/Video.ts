@@ -11,14 +11,13 @@ import type {
   VideoBasicOption,
 } from "../../types/video.types.js";
 import {
-  converssionCommand,
+  conversionCommand,
   formatDataCommand,
   metaDataCommand,
   splitCommand,
-  streamDataCommand,
   toAudioCommand,
   trimCommand,
-} from "../../comands/excute.js";
+} from "../../commands/execute.js";
 import {
   audioMetaDataPreparer,
   fileMetaDataPreparer,
@@ -27,7 +26,7 @@ import {
   videoMetaDataPreparer,
 } from "../../utils/terminalHelper.js";
 import nodePath from "node:path";
-import { isVideo as isVideoHelper } from "../../comands/checking.js";
+import { isVideo as isVideoHelper } from "../../commands/checking.js";
 import { checkCommands, isNumber } from "../../utils/validators.js";
 import { raiseError } from "../../utils/helper.js";
 import { isDirectory, isPathExist } from "../../utils/fileHelper.js";
@@ -257,7 +256,7 @@ export class Video implements VideoInterface {
     destination: string,
     options: VideoBasicOption = {
       logs: false,
-      onProgres: () => {},
+      onProgress: () => {},
     },
   ): Promise<void> {
     await this.#checkCommands(["ffmpeg"]);
@@ -275,7 +274,7 @@ export class Video implements VideoInterface {
 
     const { video, file } = await this.#meta();
 
-    await converssionCommand(
+    await conversionCommand(
       this.input,
       destination,
       type,
@@ -283,7 +282,7 @@ export class Video implements VideoInterface {
       file.size,
       file.extension,
       options.logs,
-      options.onProgres,
+      options.onProgress,
     );
   }
 
@@ -293,7 +292,7 @@ export class Video implements VideoInterface {
     destination: string,
     options: VideoBasicOption = {
       logs: false,
-      onProgres: () => {},
+      onProgress: () => {},
     },
   ): Promise<void> {
     await this.#checkCommands(["ffmpeg"]);
@@ -319,7 +318,7 @@ export class Video implements VideoInterface {
       file.size,
       file.extension,
       options.logs,
-      options.onProgres,
+      options.onProgress,
     );
   }
 
@@ -330,7 +329,7 @@ export class Video implements VideoInterface {
     destination: string,
     options: VideoBasicOption = {
       logs: false,
-      onProgres: () => {},
+      onProgress: () => {},
     },
   ): Promise<void> {
     await this.#checkCommands(["ffmpeg"]);
@@ -380,7 +379,7 @@ export class Video implements VideoInterface {
       start,
       end,
       options.logs,
-      options.onProgres,
+      options.onProgress,
     );
   }
 
@@ -389,7 +388,7 @@ export class Video implements VideoInterface {
     destination: string,
     options: VideoBasicOption = {
       logs: false,
-      onProgres: () => {},
+      onProgress: () => {},
     },
   ): Promise<void> {
     await this.#checkCommands(["ffmpeg"]);
@@ -435,7 +434,7 @@ export class Video implements VideoInterface {
       start,
       end,
       options.logs,
-      options.onProgres,
+      options.onProgress,
     );
   }
 
@@ -444,7 +443,7 @@ export class Video implements VideoInterface {
     destination: string,
     options: VideoBasicOption = {
       logs: false,
-      onProgres: () => {},
+      onProgress: () => {},
     },
   ): Promise<void> {
     await this.#checkCommands(["ffmpeg"]);
@@ -493,7 +492,7 @@ export class Video implements VideoInterface {
       start,
       end,
       options.logs,
-      options.onProgres,
+      options.onProgress,
     );
   }
 
@@ -502,7 +501,7 @@ export class Video implements VideoInterface {
     destination: string,
     options: VideoBasicOption = {
       logs: false,
-      onProgres: () => {},
+      onProgress: () => {},
     },
   ): Promise<void> {
     await this.#checkCommands(["ffmpeg"]);
@@ -541,7 +540,7 @@ export class Video implements VideoInterface {
       file.size,
       start,
       options.logs,
-      options.onProgres,
+      options.onProgress,
     );
   }
 }
