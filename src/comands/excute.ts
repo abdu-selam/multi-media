@@ -81,24 +81,7 @@ export const converssionCommand = async (
   logs: boolean = false,
   onProgres?: onProgres,
 ): Promise<void> => {
-  const isVideoResult = await isVideo(input);
-
-  if (!isVideoResult) {
-    raiseError("notvideo");
-  }
-
-  const isOutputPath = await isPathExist(output);
-
-  if (!isOutputPath) {
-    raiseError("nopath");
-  }
-
   const args: Array<string> = videoConvertArgs(input, output, mime);
-
-  const isFfmpegeExist = await isComandExist("ffmpeg", ["-version"]);
-  if (!isFfmpegeExist) {
-    raiseError("ffmpeg");
-  }
 
   const startingLog =
     `${colors.green}multi-media proccessing video\n\n` +
@@ -123,24 +106,7 @@ export const toAudioCommand = async (
   logs: boolean = false,
   onProgres?: onProgres,
 ): Promise<void> => {
-  const isVideoResult = await isVideo(input);
-
-  if (!isVideoResult) {
-    raiseError("notvideo");
-  }
-
-  const isOutputPath = await isPathExist(output);
-
-  if (!isOutputPath) {
-    raiseError("nopath");
-  }
-
   const args: Array<string> = audioConvertArgs(input, output, mime);
-
-  const isFfmpegeExist = await isComandExist("ffmpeg", ["-version"]);
-  if (!isFfmpegeExist) {
-    raiseError("ffmpeg");
-  }
 
   const startingLog =
     `${colors.green}multi-media proccessing video to audio\n\n` +
@@ -165,23 +131,7 @@ export const trimCommand = async (
   logs: boolean = false,
   onProgres?: onProgres,
 ): Promise<void> => {
-  const isVideoResult = await isVideo(input);
-
-  if (!isVideoResult) {
-    raiseError("notvideo");
-  }
-
-  const isOutputPath = await isPathExist(output);
-  if (!isOutputPath) {
-    raiseError("nopath");
-  }
-
   const args: Array<string> = await trimVideoArgs(input, output, start, end);
-
-  const isFfmpegeExist = await isComandExist("ffmpeg", ["-version"]);
-  if (!isFfmpegeExist) {
-    raiseError("ffmpeg");
-  }
 
   const startingLog =
     `${colors.green}multi-media proccessing video trim\n\n` +
@@ -205,17 +155,6 @@ export const splitCommand = async (
   logs: boolean = false,
   onProgres?: onProgres,
 ): Promise<void> => {
-  const isVideoResult = await isVideo(input);
-
-  if (!isVideoResult) {
-    raiseError("notvideo");
-  }
-
-  const isOutputPath = await isPathExist(output);
-
-  if (!isOutputPath) {
-    raiseError("nopath");
-  }
 
   const argsStart: Array<string> = await trimVideoArgs(input, output, 0, start);
   const argsEnd: Array<string> = await trimVideoArgs(
@@ -224,11 +163,6 @@ export const splitCommand = async (
     start,
     duration,
   );
-
-  const isFfmpegeExist = await isComandExist("ffmpeg", ["-version"]);
-  if (!isFfmpegeExist) {
-    raiseError("ffmpeg");
-  }
 
   const startingLog =
     `${colors.green}multi-media proccessing video split\n\n` +

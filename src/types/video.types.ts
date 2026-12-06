@@ -139,6 +139,7 @@ export type AudioFormatConfig = {
 export type ErrorTypes =
   | "notvideo"
   | "ffprone"
+  | "ffprobe"
   | "ffmpeg"
   | "path"
   | "second"

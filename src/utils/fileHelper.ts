@@ -9,6 +9,15 @@ export const isPathExist = async (path: string): Promise<boolean> => {
   }
 };
 
+export const isDirectory = async (path: string): Promise<boolean> => {
+  const isExist = await isPathExist(path);
+  if (!isExist) return false;
+
+  const stat = await fs.stat(path);
+
+  return stat.isDirectory();
+};
+
 export const isFile = async (path: string): Promise<boolean> => {
   const isExist = await isPathExist(path);
   if (!isExist) return false;

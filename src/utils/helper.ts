@@ -50,6 +50,7 @@ export const raiseError = (
   const errorTypes = {
     notvideo: InvalidVideoError,
     ffprone: FFprobeNotFound,
+    ffprobe: FFprobeNotFound,
     ffmpeg: FFmpegNotFound,
     path: InvalidPath,
     nopath: PathNotExist,

@@ -28,8 +28,9 @@ import {
 } from "../../utils/terminalHelper.js";
 import nodePath from "node:path";
 import { isVideo as isVideoHelper } from "../../comands/checking.js";
-import { isNumber } from "../../utils/validators.js";
+import { checkCommands, isNumber } from "../../utils/validators.js";
 import { raiseError } from "../../utils/helper.js";
+import { isDirectory, isPathExist } from "../../utils/fileHelper.js";
 
 export class Video implements VideoInterface {
   #folder: string = "";
@@ -54,7 +55,7 @@ export class Video implements VideoInterface {
   }
 
   async videoMeta(): Promise<VideoMetaData> {
-    this.#isVideo();
+    await this.#isVideo();
     const data = await streamDataCommand(this.input);
 
     const metaData = videoMetaDataPreparer(data);
@@ -63,7 +64,7 @@ export class Video implements VideoInterface {
   }
 
   async audioMeta(): Promise<AudioMetaData> {
-    this.#isVideo();
+    await this.#isVideo();
     const data = await streamDataCommand(this.input);
 
     const metaData = audioMetaDataPreparer(data);
@@ -72,14 +73,14 @@ export class Video implements VideoInterface {
   }
 
   async fileMeta(): Promise<FileMetaData> {
-    this.#isVideo();
+    await this.#isVideo();
     const data = await fileMetaDataPreparer(this.input);
 
     return data;
   }
 
   async formatMeta(): Promise<FormatMetaData> {
-    this.#isVideo();
+    await this.#isVideo();
     const data = await formatDataCommand(this.input);
 
     const metaData = formatMetaDataPreparer(data);
@@ -88,7 +89,7 @@ export class Video implements VideoInterface {
   }
 
   async meta(): Promise<MetaData> {
-    this.#isVideo();
+    await this.#isVideo();
     const data = await metaDataCommand(this.input);
 
     const metaData = await metaDataPreparer(data, this.input);
@@ -105,7 +106,7 @@ export class Video implements VideoInterface {
     return metaData;
   }
 
-  async #meta(extract: string[]): Promise<MetaData> {
+  async #meta(): Promise<MetaData> {
     const data = await metaDataCommand(this.input);
 
     const metaData = await metaDataPreparer(data, this.input);
@@ -243,6 +244,14 @@ export class Video implements VideoInterface {
   }
 
   // mime changers
+  async #checkCommands(checks: Array<"ffmpeg" | "ffprobe">) {
+    const checking = await checkCommands(checks);
+
+    if (checking) {
+      raiseError(checking);
+    }
+  }
+
   async toMime(
     type: VideoMimeTypes,
     destination: string,
@@ -251,21 +260,28 @@ export class Video implements VideoInterface {
       onProgres: () => {},
     },
   ): Promise<void> {
+    await this.#checkCommands(["ffmpeg"]);
+    await this.#isVideo();
     // check to
     if (typeof destination !== "string") {
       raiseError("path");
     }
 
-    const videoData = await this.videoMeta();
-    const fileData = await this.fileMeta();
+    const isOutputPath = await isDirectory(destination);
+
+    if (!isOutputPath) {
+      raiseError("nopath");
+    }
+
+    const { video, file } = await this.#meta();
 
     await converssionCommand(
       this.input,
       destination,
       type,
-      videoData.duration,
-      fileData.size,
-      fileData.extension,
+      video.duration,
+      file.size,
+      file.extension,
       options.logs,
       options.onProgres,
     );
@@ -280,20 +296,28 @@ export class Video implements VideoInterface {
       onProgres: () => {},
     },
   ): Promise<void> {
+    await this.#checkCommands(["ffmpeg"]);
+    await this.#isVideo();
+    // check to
     if (typeof destination !== "string") {
       raiseError("path");
     }
 
-    const videoData = await this.videoMeta();
-    const fileData = await this.fileMeta();
+    const isOutputPath = await isDirectory(destination);
+
+    if (!isOutputPath) {
+      raiseError("nopath");
+    }
+
+    const { video, file } = await this.#meta();
 
     await toAudioCommand(
       this.input,
       destination,
       type,
-      videoData.duration,
-      fileData.size,
-      fileData.extension,
+      video.duration,
+      file.size,
+      file.extension,
       options.logs,
       options.onProgres,
     );
@@ -309,6 +333,19 @@ export class Video implements VideoInterface {
       onProgres: () => {},
     },
   ): Promise<void> {
+    await this.#checkCommands(["ffmpeg"]);
+    await this.#isVideo();
+    // check to
+    if (typeof destination !== "string") {
+      raiseError("path");
+    }
+
+    const isOutputPath = await isDirectory(destination);
+
+    if (!isOutputPath) {
+      raiseError("nopath");
+    }
+
     // check the start and destination
     if (!isNumber(startSecond) || !isNumber(endSecond)) {
       raiseError("second");
@@ -321,14 +358,13 @@ export class Video implements VideoInterface {
       raiseError("limit");
     }
 
-    const videoData = await this.videoMeta();
-    const fileData = await this.fileMeta();
+    const { video, file } = await this.#meta();
 
     await trimCommand(
       this.input,
       destination,
-      videoData.duration,
-      fileData.size,
+      video.duration,
+      file.size,
       start,
       end,
       options.logs,
@@ -344,16 +380,28 @@ export class Video implements VideoInterface {
       onProgres: () => {},
     },
   ): Promise<void> {
+    await this.#checkCommands(["ffmpeg"]);
+    await this.#isVideo();
+    // check to
+    if (typeof destination !== "string") {
+      raiseError("path");
+    }
+
+    const isOutputPath = await isDirectory(destination);
+
+    if (!isOutputPath) {
+      raiseError("nopath");
+    }
+
     if (!isNumber(second)) {
       raiseError("second");
     }
 
     const start = Number(second);
 
-    const videoData = await this.videoMeta();
-    const fileData = await this.fileMeta();
+    const { video, file } = await this.#meta();
 
-    const end = videoData.duration;
+    const end = video.duration;
 
     if (end - start <= 0) {
       raiseError("limit");
@@ -362,8 +410,8 @@ export class Video implements VideoInterface {
     await trimCommand(
       this.input,
       destination,
-      videoData.duration,
-      fileData.size,
+      video.duration,
+      file.size,
       start,
       end,
       options.logs,
@@ -379,6 +427,19 @@ export class Video implements VideoInterface {
       onProgres: () => {},
     },
   ): Promise<void> {
+    await this.#checkCommands(["ffmpeg"]);
+    await this.#isVideo();
+    // check to
+    if (typeof destination !== "string") {
+      raiseError("path");
+    }
+
+    const isOutputPath = await isDirectory(destination);
+
+    if (!isOutputPath) {
+      raiseError("nopath");
+    }
+
     if (!isNumber(second)) {
       raiseError("second");
     }
@@ -386,10 +447,9 @@ export class Video implements VideoInterface {
     const start = 0;
     let end = Number(second);
 
-    const videoData = await this.videoMeta();
-    const fileData = await this.fileMeta();
+    const { video, file } = await this.#meta();
 
-    end = videoData.duration > end ? end : videoData.duration;
+    end = video.duration > end ? end : video.duration;
 
     if (end === 0) {
       raiseError("limit");
@@ -398,8 +458,8 @@ export class Video implements VideoInterface {
     await trimCommand(
       this.input,
       destination,
-      videoData.duration,
-      fileData.size,
+      video.duration,
+      file.size,
       start,
       end,
       options.logs,
@@ -415,6 +475,19 @@ export class Video implements VideoInterface {
       onProgres: () => {},
     },
   ): Promise<void> {
+    await this.#checkCommands(["ffmpeg"]);
+    await this.#isVideo();
+    // check to
+    if (typeof destination !== "string") {
+      raiseError("path");
+    }
+
+    const isOutputPath = await isDirectory(destination);
+
+    if (!isOutputPath) {
+      raiseError("nopath");
+    }
+
     if (!isNumber(second)) {
       raiseError("second");
     }
@@ -425,18 +498,17 @@ export class Video implements VideoInterface {
       raiseError("limitSecond");
     }
 
-    const videoData = await this.videoMeta();
-    const fileData = await this.fileMeta();
+    const { video, file } = await this.#meta();
 
-    if (videoData.duration <= start) {
+    if (video.duration <= start) {
       raiseError("limitSecond");
     }
 
     await splitCommand(
       this.input,
       destination,
-      videoData.duration,
-      fileData.size,
+      video.duration,
+      file.size,
       start,
       options.logs,
       options.onProgres,

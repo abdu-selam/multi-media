@@ -8,7 +8,7 @@ export const isNumber = (input: any): boolean => {
 };
 
 export const checkCommands = async (
-  types: Array<"ffmpeg" | "ffprobe" | string>,
+  types: Array<"ffmpeg" | "ffprobe">,
 ): Promise<"ffmpeg" | "ffprobe" | null> => {
   if (types.includes("ffmpeg")) {
     const isFfmpegeExist = await isComandExist("ffmpeg", ["-version"]);
