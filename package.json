@@ -1,6 +1,6 @@
 {
   "name": "nodemediajs",
-  "version": "1.0.1",
+  "version": "2.0.2",
   "description": "Powerfull video processing package that allow you to handle videos easily with ffmpeg.",
   "license": "MIT",
   "main": "./dist/index.cjs",

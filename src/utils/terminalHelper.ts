@@ -13,6 +13,7 @@ import nodePath from "node:path";
 import { isVideo } from "../comands/checking.js";
 import { formatedSize, formatedTime, raiseError } from "./helper.js";
 import { FFmpegError } from "../errors/video.error.js";
+import { isNumber } from "./validators.js";
 
 export const runTerminal = promisify(execFile);
 
@@ -136,7 +137,7 @@ export const metaDataPreparer = async (
     format: formatData,
     video: videoMeta,
     audio: audioMeta,
-    tags: format.tags,
+    tags: format.tags ?? {},
     file: fileData,
   };
 };
@@ -149,8 +150,8 @@ export const formatMetaDataPreparer = (
   return {
     name: format.format_name,
     longName: format.format_long_name,
-    duration: Number(format.duration),
-    bitrate: Number(format.bit_rate),
+    duration: isNumber(format.duration) ? Number(format.duration) : undefined,
+    bitrate: isNumber(format.bit_rate) ? Number(format.bit_rate) : undefined,
   };
 };
 
@@ -163,14 +164,14 @@ export const videoMetaDataPreparer = (
     (stream: Record<string, string | number>) => stream.codec_type === "video",
   );
 
-  const videoMeta = {
+  const videoMeta: VideoMetaData = {
     codecName: "",
     codecLongName: "",
     width: 0,
     height: 0,
     frameRate: "",
-    bitrate: 0,
-    aspectRatio: "",
+    bitrate: undefined,
+    aspectRatio: undefined,
     duration: 0,
   };
 
@@ -180,7 +181,9 @@ export const videoMetaDataPreparer = (
     videoMeta.width = Number(video.width);
     videoMeta.height = Number(video.height);
     videoMeta.frameRate = video.avg_frame_rate;
-    videoMeta.bitrate = Number(video.bit_rate);
+    videoMeta.bitrate = video.bit_rate
+      ? Number(video.bit_rate)
+      : video.bit_rate;
     videoMeta.aspectRatio = video.display_aspect_ratio;
     videoMeta.duration = Number(video.duration);
   }
@@ -197,13 +200,13 @@ export const audioMetaDataPreparer = (
     (stream: Record<string, string | number>) => stream.codec_type === "audio",
   );
 
-  const audioMeta = {
+  const audioMeta: AudioMetaData = {
     codecName: "",
     codecLongName: "",
     sampleRate: 0,
     channels: 0,
-    bitrate: 0,
-    duration: 0,
+    bitrate: undefined,
+    duration: undefined,
   };
 
   if (!!audio) {
@@ -211,8 +214,12 @@ export const audioMetaDataPreparer = (
     audioMeta.codecLongName = audio.codec_long_name;
     audioMeta.sampleRate = Number(audio.sample_rate);
     audioMeta.channels = Number(audio.channels);
-    audioMeta.bitrate = Number(audio.bit_rate);
-    audioMeta.duration = Number(audio.duration);
+    audioMeta.bitrate = audio.bit_rate
+      ? Number(audio.bit_rate)
+      : audio.bit_rate;
+    audioMeta.duration = audio.duration
+      ? Number(audio.duration)
+      : audio.duration;
   }
 
   return {

@@ -217,7 +217,7 @@ export const trimCommand = async (
   }
 
   const startingLog =
-    `${colors.green}multi-media proccessing video to audio\n\n` +
+    `${colors.green}multi-media proccessing video trim\n\n` +
     `${colors.gray}Trimming video from ${colors.red}${formatedTime(start)} to ${colors.red}${formatedTime(end)}\n\n` +
     `${colors.reset}original video duration ${formatedTime(duration)}\n` +
     `original video size ${formatedSize(size)}\n\n`;
@@ -264,7 +264,7 @@ export const splitCommand = async (
   }
 
   const startingLog =
-    `${colors.green}multi-media proccessing video to audio\n\n` +
+    `${colors.green}multi-media proccessing video split\n\n` +
     `${colors.gray}Splitting video at ${colors.red}${formatedTime(start)}\n\n` +
     `${colors.reset}original video duration ${formatedTime(duration)}\n` +
     `original video size ${formatedSize(size)}\n\n`;

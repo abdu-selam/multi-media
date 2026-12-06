@@ -74,8 +74,8 @@ export interface FileMetaData {
 export interface FormatMetaData {
   name: string;
   longName: string;
-  duration: number;
-  bitrate: number;
+  duration: number | undefined;
+  bitrate: number | undefined;
 }
 
 export interface VideoMetaData {
@@ -84,8 +84,8 @@ export interface VideoMetaData {
   width: number;
   height: number;
   frameRate: string;
-  bitrate: number;
-  aspectRatio: string;
+  bitrate: number | undefined;
+  aspectRatio: string | undefined;
   duration: number;
 }
 
@@ -94,8 +94,8 @@ export interface AudioMetaData {
   codecLongName: string;
   sampleRate: number;
   channels: number;
-  bitrate: number;
-  duration: number;
+  bitrate: number | undefined;
+  duration: number | undefined;
 }
 
 export interface MetaData {
