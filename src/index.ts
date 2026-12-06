@@ -1,4 +1,13 @@
-export { Video } from "./core/Video.js";
+import { Video } from "./core/index.js";
+
+export {
+  isVideo,
+  trimVideo,
+  splitVideo,
+  videoToAudio,
+  videoToMime,
+} from "./core/index.js";
+export default Video;
 export type {
   FileMetaData,
   VideoMetaData,

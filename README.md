@@ -236,13 +236,13 @@ The `Video` class also provides common file operations.
 ### Check Whether a File Exists and Is a Video
 
 ```ts
-const exists = await video.isExist();
+const exists = await video.isVideo();
 ```
 
 Or:
 
 ```ts
-const exists = await Video.isExist("./input.mp4");
+const exists = await Video.isVideo("./input.mp4");
 ```
 
 ### Rename
@@ -348,7 +348,7 @@ try {
 | `fileMeta()`   | Get file metadata                        |
 | `formatMeta()` | Get container/format metadata            |
 | `meta()`       | Get complete metadata                    |
-| `isExist()`    | Check whether the input is a valid video |
+| `isVideo()`    | Check whether the input is a valid video |
 | `rename()`     | Rename the video                         |
 | `move()`       | Move the video                           |
 | `copy()`       | Copy the video                           |

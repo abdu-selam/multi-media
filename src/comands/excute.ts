@@ -139,7 +139,9 @@ export const converssionCommand = async (
     `${colors.reset}original video duration ${formatedTime(duration)}\n` +
     `original video size ${formatedSize(size)}\n\n`;
 
-  process.stdout.write(startingLog);
+  if (logs) {
+    process.stdout.write(startingLog);
+  }
 
   await runConvertor(args, duration, logs, onProgres);
 };
@@ -179,7 +181,9 @@ export const toAudioCommand = async (
     `${colors.reset}original video duration ${formatedTime(duration)}\n` +
     `original video size ${formatedSize(size)}\n\n`;
 
-  process.stdout.write(startingLog);
+  if (logs) {
+    process.stdout.write(startingLog);
+  }
 
   await runConvertor(args, duration, logs, onProgres);
 };
@@ -218,7 +222,9 @@ export const trimCommand = async (
     `${colors.reset}original video duration ${formatedTime(duration)}\n` +
     `original video size ${formatedSize(size)}\n\n`;
 
-  process.stdout.write(startingLog);
+  if (logs) {
+    process.stdout.write(startingLog);
+  }
 
   await runConvertor(args, duration, logs, onProgres);
 };

@@ -7,10 +7,9 @@ import type {
   FormatMetaData,
   MetaData,
   VideoMimeTypes,
-  onProgres,
   AudioMimeTypes,
   VideoBasicOption,
-} from "../types/video.types.js";
+} from "../../types/video.types.js";
 import {
   converssionCommand,
   formatDataCommand,
@@ -19,18 +18,18 @@ import {
   streamDataCommand,
   toAudioCommand,
   trimCommand,
-} from "../comands/excute.js";
+} from "../../comands/excute.js";
 import {
   audioMetaDataPreparer,
   fileMetaDataPreparer,
   formatMetaDataPreparer,
   metaDataPreparer,
   videoMetaDataPreparer,
-} from "../utils/terminalHelper.js";
+} from "../../utils/terminalHelper.js";
 import nodePath from "node:path";
-import { isVideo } from "../comands/checking.js";
-import { isNumber } from "../utils/validators.js";
-import { raiseError } from "../utils/helper.js";
+import { isVideo as isVideoHelper } from "../../comands/checking.js";
+import { isNumber } from "../../utils/validators.js";
+import { raiseError } from "../../utils/helper.js";
 
 export class Video implements VideoInterface {
   #folder: string = "";
@@ -93,8 +92,8 @@ export class Video implements VideoInterface {
   }
 
   // basic file operations
-  async isExist(): Promise<boolean> {
-    const result = await isVideo(this.input);
+  async isVideo(): Promise<boolean> {
+    const result = await isVideoHelper(this.input);
     return result;
   }
 
@@ -115,7 +114,7 @@ export class Video implements VideoInterface {
       raiseError("path");
     }
 
-    const check = await isVideo(this.input);
+    const check = await isVideoHelper(this.input);
 
     if (!check) {
       raiseError("notvideo");
@@ -138,7 +137,7 @@ export class Video implements VideoInterface {
       raiseError("path");
     }
 
-    const check = await isVideo(this.input);
+    const check = await isVideoHelper(this.input);
 
     if (!check) {
       raiseError("notvideo");
@@ -154,7 +153,7 @@ export class Video implements VideoInterface {
   }
 
   async delete(): Promise<void> {
-    const check = await isVideo(this.input);
+    const check = await isVideoHelper(this.input);
 
     if (!check) {
       raiseError("notvideo");
@@ -164,8 +163,8 @@ export class Video implements VideoInterface {
   }
 
   // static basic file operations
-  static async isExist(path: string): Promise<boolean> {
-    const result = await isVideo(path);
+  static async isVideo(path: string): Promise<boolean> {
+    const result = await isVideoHelper(path);
     return result;
   }
 
@@ -212,7 +211,7 @@ export class Video implements VideoInterface {
   }
 
   static async delete(path: string): Promise<void> {
-    const check = await isVideo(path);
+    const check = await isVideoHelper(path);
 
     if (!check) {
       raiseError("notvideo");
@@ -226,7 +225,7 @@ export class Video implements VideoInterface {
     type: VideoMimeTypes,
     destination: string,
     options: VideoBasicOption = {
-      logs: true,
+      logs: false,
       onProgres: () => {},
     },
   ): Promise<void> {
@@ -255,7 +254,7 @@ export class Video implements VideoInterface {
     type: AudioMimeTypes,
     destination: string,
     options: VideoBasicOption = {
-      logs: true,
+      logs: false,
       onProgres: () => {},
     },
   ): Promise<void> {
@@ -284,7 +283,7 @@ export class Video implements VideoInterface {
     endSecond: number,
     destination: string,
     options: VideoBasicOption = {
-      logs: true,
+      logs: false,
       onProgres: () => {},
     },
   ): Promise<void> {
@@ -319,7 +318,7 @@ export class Video implements VideoInterface {
     second: number,
     destination: string,
     options: VideoBasicOption = {
-      logs: true,
+      logs: false,
       onProgres: () => {},
     },
   ): Promise<void> {
@@ -354,7 +353,7 @@ export class Video implements VideoInterface {
     second: number,
     destination: string,
     options: VideoBasicOption = {
-      logs: true,
+      logs: false,
       onProgres: () => {},
     },
   ): Promise<void> {
@@ -390,7 +389,7 @@ export class Video implements VideoInterface {
     second: number,
     destination: string,
     options: VideoBasicOption = {
-      logs: true,
+      logs: false,
       onProgres: () => {},
     },
   ): Promise<void> {

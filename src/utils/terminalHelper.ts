@@ -98,14 +98,17 @@ export const runConvertor = (
           `    - ${args[args.length - 1]}${colors.reset}`;
 
         if (finalReport) {
-          process.stdout.write(postProcess);
+          if (logs) {
+            process.stdout.write(postProcess);
+          }
           resolve(postProcess);
         } else {
-          process.stdout.write("\n");
+          if (logs) {
+            process.stdout.write("\n");
+          }
           resolve(`${args[args.length - 1]}`);
         }
       } else {
-        console.log(err);
         reject(new FFmpegError(`FFmpeg exited with code ${code}`));
       }
     });
@@ -206,7 +209,7 @@ export const fileMetaDataPreparer = async (
   const isVideoResult = await isVideo(path);
 
   if (!isVideoResult) {
-    raiseError("notvideo")
+    raiseError("notvideo");
   }
   const fileStat = await stat(path);
 
