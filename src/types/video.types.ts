@@ -8,10 +8,7 @@ export interface VideoInterface {
 
   meta: () => Promise<MetaData>;
 
-  rename: (name: string) => Promise<void>;
-  move: (to: string) => Promise<void>;
-  copy: (to: string) => Promise<void>;
-  delete: () => Promise<void>;
+  isVideo: () => Promise<boolean>;
 
   toMime: (
     type: VideoMimeTypes,

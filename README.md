@@ -410,70 +410,6 @@ type VideoBasicOption = {
 };
 ```
 
-## File Operations
-
-The `Video` class also provides common file operations.
-
-### Check Whether a File Exists and Is a Video
-
-```ts
-const isVideo = await video.isVideo();
-```
-
-Or:
-
-```ts
-const isVideo = await Video.isVideo("./input.mp4");
-```
-
-Returns `true` only if the path is an existing file with a video stream. It returns `false` for missing files, folders, and non-video files. It throws `FFprobeNotFound` if FFprobe is not installed.
-
-### Rename
-
-```ts
-await video.rename("new-video");
-```
-
-Pass the new name **without** an extension. The original extension is kept (`input.mp4` becomes `new-video.mp4`). The instance's `input` path is updated.
-
-### Move
-
-```ts
-await video.move("./videos");
-```
-
-The destination folder is created if it does not exist. The instance's `input` path is updated.
-
-### Copy
-
-```ts
-await video.copy("./backup");
-```
-
-The destination folder is created if it does not exist. The instance keeps pointing to the original file.
-
-### Delete
-
-```ts
-await video.delete();
-```
-
-Permanently deletes the file. The instance still holds the old path afterwards, so don't use it for anything else.
-
-Static versions of these operations are also available:
-
-```ts
-await Video.rename("./input.mp4", "new-video");
-
-await Video.move("./input.mp4", "./videos");
-
-await Video.copy("./input.mp4", "./backup");
-
-await Video.delete("./input.mp4");
-```
-
-> A file with the same name in the target location may be overwritten by `move`, `copy`, and `rename`.
-
 ## Error Handling
 
 The package throws custom errors for common failures:
@@ -567,10 +503,6 @@ new Video(input: string)
 | `formatMeta()` | `Promise<FormatMetaData>` | Get container/format metadata         |
 | `meta()`       | `Promise<MetaData>`       | Get complete metadata                 |
 | `isVideo()`    | `Promise<boolean>`        | Check whether the input is a valid video |
-| `rename(name)` | `Promise<void>`        | Rename the video                         |
-| `move(to)`     | `Promise<void>`        | Move the video                           |
-| `copy(to)`     | `Promise<void>`        | Copy the video                           |
-| `delete()`     | `Promise<void>`        | Delete the video                         |
 | `toMime(type, destination, options?)` | `Promise<void>` | Convert to another video format |
 | `toAudio(type, destination, options?)` | `Promise<void>` | Extract/convert audio          |
 | `trim(start, end, destination, options?)` | `Promise<void>` | Trim between two timestamps |
