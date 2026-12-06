@@ -5,7 +5,6 @@ import type {
   VideoMimeTypes,
 } from "../types/video.types.js";
 import path from "node:path";
-import { isPathExist } from "../utils/fileHelper.js";
 import { generateName, raiseError } from "../utils/helper.js";
 
 export const videoFormats: Record<VideoMimeTypes, VideoFormatConfig> = {

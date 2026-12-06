@@ -8,7 +8,6 @@ import type {
   onProgress,
   VideoMimeTypes,
 } from "../types/video.types.js";
-import { formattedSize, formattedTime } from "../utils/helper.js";
 import { runConverter, runTerminal } from "../utils/terminalHelper.js";
 
 export const metaDataCommand = async (

@@ -1,4 +1,3 @@
-import fs from "node:fs/promises";
 import type {
   VideoInterface,
   VideoMetaData,
@@ -26,24 +25,13 @@ import {
   metaDataPreparer,
   videoMetaDataPreparer,
 } from "../../utils/terminalHelper.js";
-import nodePath from "node:path";
 import { isVideo as isVideoHelper } from "../../commands/checking.js";
 import { checkCommands, isNumber } from "../../utils/validators.js";
 import { raiseError } from "../../utils/helper.js";
-import { isDirectory, isPathExist } from "../../utils/fileHelper.js";
+import { isDirectory } from "../../utils/fileHelper.js";
 
 export class Video implements VideoInterface {
-  #folder: string = "";
-  #filename: string = "";
-
-  constructor(public input: string) {
-    this.#constructPrivates();
-  }
-
-  #constructPrivates() {
-    this.#folder = nodePath.dirname(this.input);
-    this.#filename = nodePath.basename(this.input);
-  }
+  constructor(public input: string) {}
 
   // Meta data related methods
   async #isVideo(): Promise<void | never> {
@@ -153,9 +141,7 @@ export class Video implements VideoInterface {
   async toMime(
     type: VideoMimeTypes,
     destination: string,
-    options: VideoOption = {
-      onProgress: () => {},
-    },
+    options?: VideoOption,
   ): Promise<string> {
     await this.#preProcessing(destination);
 
@@ -166,7 +152,7 @@ export class Video implements VideoInterface {
       destination,
       type,
       video.duration,
-      options.onProgress,
+      options?.onProgress,
     );
 
     return result;
@@ -176,9 +162,7 @@ export class Video implements VideoInterface {
   async toAudio(
     type: AudioMimeTypes,
     destination: string,
-    options: VideoOption = {
-      onProgress: () => {},
-    },
+    options?: VideoOption,
   ): Promise<string> {
     await this.#preProcessing(destination);
 
@@ -189,7 +173,7 @@ export class Video implements VideoInterface {
       destination,
       type,
       video.duration,
-      options.onProgress,
+      options?.onProgress,
     );
 
     return result;
@@ -200,9 +184,7 @@ export class Video implements VideoInterface {
     start: number,
     end: number,
     destination: string,
-    options: VideoOption = {
-      onProgress: () => {},
-    },
+    options?: VideoOption,
   ): Promise<string> {
     await this.#preProcessing(destination);
 
@@ -238,7 +220,7 @@ export class Video implements VideoInterface {
       endSecond - startSecond,
       startSecond,
       endSecond,
-      options.onProgress,
+      options?.onProgress,
     );
 
     return result;
@@ -247,9 +229,7 @@ export class Video implements VideoInterface {
   async trimStart(
     second: number,
     destination: string,
-    options: VideoOption = {
-      onProgress: () => {},
-    },
+    options?: VideoOption,
   ): Promise<string> {
     await this.#preProcessing(destination);
 
@@ -281,7 +261,7 @@ export class Video implements VideoInterface {
       end - start,
       start,
       end,
-      options.onProgress,
+      options?.onProgress,
     );
 
     return result;
@@ -290,9 +270,7 @@ export class Video implements VideoInterface {
   async trimEnd(
     second: number,
     destination: string,
-    options: VideoOption = {
-      onProgress: () => {},
-    },
+    options?: VideoOption,
   ): Promise<string> {
     await this.#preProcessing(destination);
 
@@ -327,7 +305,7 @@ export class Video implements VideoInterface {
       end - start,
       start,
       end,
-      options.onProgress,
+      options?.onProgress,
     );
 
     return result;
@@ -336,10 +314,7 @@ export class Video implements VideoInterface {
   async split(
     second: number,
     destination: string,
-    options: VideoSplitOption = {
-      onProgressV1: () => {},
-      onProgressV2: () => {},
-    },
+    options?: VideoSplitOption,
   ): Promise<Array<string>> {
     await this.#preProcessing(destination);
 
@@ -364,8 +339,8 @@ export class Video implements VideoInterface {
       destination,
       video.duration,
       start,
-      options.onProgressV1,
-      options.onProgressV2,
+      options?.onProgressV1,
+      options?.onProgressV2,
     );
 
     return results;
