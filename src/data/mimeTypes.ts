@@ -229,8 +229,6 @@ export const audioConvertArgs = (
 
   terminalArgs.push(outputPath);
 
-  console.log(terminalArgs);
-
   return terminalArgs;
 };
 

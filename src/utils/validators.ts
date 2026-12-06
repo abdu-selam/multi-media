@@ -1,6 +1,10 @@
 import { isComandExist } from "../comands/checking.js";
 
 export const isNumber = (input: any): boolean => {
+  if (input !== 0 && !input) {
+    return false;
+  }
+
   if (typeof input === "number") return true;
 
   const processing = Number(input);

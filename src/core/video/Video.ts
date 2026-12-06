@@ -56,7 +56,7 @@ export class Video implements VideoInterface {
 
   async videoMeta(): Promise<VideoMetaData> {
     await this.#isVideo();
-    const data = await streamDataCommand(this.input);
+    const data = await metaDataCommand(this.input);
 
     const metaData = videoMetaDataPreparer(data);
 
@@ -65,7 +65,7 @@ export class Video implements VideoInterface {
 
   async audioMeta(): Promise<AudioMetaData> {
     await this.#isVideo();
-    const data = await streamDataCommand(this.input);
+    const data = await metaDataCommand(this.input);
 
     const metaData = audioMetaDataPreparer(data);
 
@@ -354,11 +354,23 @@ export class Video implements VideoInterface {
     const start = Number(startSecond);
     const end = Number(endSecond);
 
+    if (!Number.isFinite(start) || !Number.isFinite(end)) {
+      raiseError("limit");
+    }
+
+    if (start < 0) {
+      raiseError("limit");
+    }
+
     if (end - start <= 0) {
       raiseError("limit");
     }
 
     const { video, file } = await this.#meta();
+
+    if (end >= video.duration) {
+      raiseError("limit");
+    }
 
     await trimCommand(
       this.input,
@@ -398,6 +410,14 @@ export class Video implements VideoInterface {
     }
 
     const start = Number(second);
+
+    if (start < 0) {
+      raiseError("limit");
+    }
+
+    if (!Number.isFinite(start)) {
+      raiseError("limit");
+    }
 
     const { video, file } = await this.#meta();
 
@@ -445,11 +465,21 @@ export class Video implements VideoInterface {
     }
 
     const start = 0;
-    let end = Number(second);
+    const end = Number(second);
+
+    if (end < 0) {
+      raiseError("limit");
+    }
+
+    if (!Number.isFinite(end)) {
+      raiseError("limit");
+    }
 
     const { video, file } = await this.#meta();
 
-    end = video.duration > end ? end : video.duration;
+    if (end >= video.duration) {
+      raiseError("limit");
+    }
 
     if (end === 0) {
       raiseError("limit");

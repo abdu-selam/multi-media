@@ -147,3 +147,13 @@ export type ErrorTypes =
   | "mime"
   | "limitSecond"
   | "nopath";
+
+export interface FFmpegProgressData {
+  frame?: number | undefined;
+  fps?: number | undefined;
+  bitrate?: string | undefined;
+  size?: number | undefined;
+  time: number;
+  speed?: string | undefined;
+  status: "continue" | "end";
+}

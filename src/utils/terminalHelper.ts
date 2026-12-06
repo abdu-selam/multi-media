@@ -10,8 +10,12 @@ import type {
 } from "../types/video.types.js";
 import { stat } from "node:fs/promises";
 import nodePath from "node:path";
-import { isVideo } from "../comands/checking.js";
-import { formatedSize, formatedTime, raiseError } from "./helper.js";
+import {
+  FFmpegProgressParser,
+  formatedSize,
+  formatedTime,
+  raiseError,
+} from "./helper.js";
 import { FFmpegError } from "../errors/video.error.js";
 import { isNumber } from "./validators.js";
 
@@ -37,36 +41,26 @@ export const runConvertor = (
     const ffmpeg = spawn("ffmpeg", args);
 
     let err = "";
-    ffmpeg.stdout.on("data", (data) => {
-      const output = data.toString();
-      // err = output
 
-      const lines = output.split(/\r?\n/);
-      const final: Record<string, string> = {};
-
-      for (const line of lines) {
-        if (!line.includes("=")) continue;
-        const [key, value] = line.replace(/=\s+/g, "=").split("=");
-
-        final[key] = value;
-      }
+    const parser = new FFmpegProgressParser((data) => {
+      const progress =
+        duration > 0 ? Math.min(1, Math.max(0, data.time / duration)) : 0;
 
       const progressData = {
-        time: Number(final.out_time_us) / 1_000_000,
-        speed: final.speed?.trim(),
-        size: Number(final.total_size),
-        status: final.progress,
+        ...data,
+        size: data.size ?? 0,
         duration,
+        progress,
       };
 
-      const progress = (progressData.time / duration) * 100;
+      onProgres?.(progressData);
 
-      if (typeof onProgres === "function") {
-        onProgres({ ...progressData, progress: progress / 100 });
-      }
+      if (!logs) return;
+
+      const percentage = Number((progress * 100).toFixed(2));
 
       let terminalOutput =
-        `${colors.green}${progress >= 100 ? 100.0 : progress.toFixed(2)}%${colors.reset}    ` +
+        `${colors.green}${percentage >= 100 ? 100.0 : percentage}%${colors.reset}    ` +
         `${colors.gray}${formatedSize(progressData.size)}    ` +
         `${colors.gray}${formatedTime(progressData.time)} / ` +
         `${colors.red}${formatedTime(duration)}    ` +
@@ -78,17 +72,23 @@ export const runConvertor = (
         terminalOutput = terminalOutput.slice(0, terminalWidth - 1);
       }
 
-      if (!logs) return;
       process.stdout.write(`\x1b[2K\r${terminalOutput}`);
 
-      if (final.process === "end") {
+      if (data.status === "end") {
         process.stdout.write("\n");
       }
     });
 
-    ffmpeg.stderr.on("data", (data) => {
-      const output = data.toString();
-      err += output;
+    ffmpeg.stdout.on("data", (data: Buffer) => {
+      parser.push(data.toString("utf8"));
+    });
+
+    ffmpeg.stderr.on("data", (chunk: Buffer) => {
+      err += chunk.toString();
+
+      if (err.length > 50_000) {
+        err = err.slice(-50_000);
+      }
     });
 
     ffmpeg.on("close", (code) => {
@@ -110,7 +110,7 @@ export const runConvertor = (
           resolve(`${args[args.length - 1]}`);
         }
       } else {
-        reject(new FFmpegError(`FFmpeg exited with code ${code}`));
+        reject(new FFmpegError(`FFmpeg exited with code ${code}.\n${err}`));
       }
     });
 
@@ -158,7 +158,7 @@ export const formatMetaDataPreparer = (
 export const videoMetaDataPreparer = (
   data: Record<string, any>,
 ): VideoMetaData => {
-  const { streams } = data;
+  const { streams, format } = data;
 
   const video = streams.find(
     (stream: Record<string, string | number>) => stream.codec_type === "video",
@@ -186,6 +186,11 @@ export const videoMetaDataPreparer = (
       : video.bit_rate;
     videoMeta.aspectRatio = video.display_aspect_ratio;
     videoMeta.duration = Number(video.duration);
+
+    if (!Number.isFinite(videoMeta.duration) || videoMeta.duration <= 0) {
+      const formatDuration = Number(format.duration);
+      videoMeta.duration = Number.isFinite(formatDuration) ? formatDuration : 0;
+    }
   }
 
   return videoMeta;
