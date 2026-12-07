@@ -53,18 +53,22 @@ export type onProgress = (
 ) => void;
 
 export type VideoOption = {
-  onProgress: onProgress;
+  onProgress?: onProgress;
+  name?: string;
 };
 
 export type VideoTrimOption = {
-  onProgress: onProgress;
-  copy: boolean;
+  onProgress?: onProgress;
+  copy?: boolean;
+  name?: string;
 };
 
 export type VideoSplitOption = {
-  copy: boolean;
-  onProgressV1: onProgress;
-  onProgressV2: onProgress;
+  copy?: boolean;
+  onProgressV1?: onProgress;
+  onProgressV2?: onProgress;
+  nameV1?: string;
+  nameV2?: string;
 };
 
 export interface FileMetaData {

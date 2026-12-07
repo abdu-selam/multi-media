@@ -1,6 +1,6 @@
 {
   "name": "nodemediajs",
-  "version": "3.1.5",
+  "version": "3.2.5",
   "description": "Powerful video processing package that allow you to handle videos easily with ffmpeg.",
   "license": "MIT",
   "main": "./dist/index.cjs",
@@ -14,6 +14,14 @@
       },
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs"
+    },
+    "./errors": {
+      "types": {
+        "import": "./dist/errors/index.d.mts",
+        "require": "./dist/errors/index.d.cts"
+      },
+      "import": "./dist/errors/index.mjs",
+      "require": "./dist/errors/index.cjs"
     }
   },
   "files": [

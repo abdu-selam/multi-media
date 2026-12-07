@@ -7,6 +7,7 @@ import type {
   AudioMimeTypes,
   onProgress,
   VideoMimeTypes,
+  VideoOption,
   VideoSplitOption,
   VideoTrimOption,
 } from "../types/video.types.js";
@@ -76,8 +77,9 @@ export const conversionCommand = async (
   mime: VideoMimeTypes,
   duration: number,
   onProgress?: onProgress,
+  options?: VideoOption
 ): Promise<string> => {
-  const args: Array<string> = videoConvertArgs(input, output, mime);
+  const args: Array<string> = videoConvertArgs(input, output, mime, options?.name);
 
   const result = await runConverter(args, duration, onProgress);
 
@@ -90,8 +92,9 @@ export const toAudioCommand = async (
   mime: AudioMimeTypes,
   duration: number,
   onProgress?: onProgress,
+  options?: VideoOption
 ): Promise<string> => {
-  const args: Array<string> = audioConvertArgs(input, output, mime);
+  const args: Array<string> = audioConvertArgs(input, output, mime, options?.name);
 
   const result = await runConverter(args, duration, onProgress);
 
@@ -106,6 +109,7 @@ export const trimCommand = async (
   end: number,
   onProgress?: onProgress,
   options?: VideoTrimOption | VideoSplitOption,
+  name?: string
 ): Promise<string> => {
   const args: Array<string> = await trimVideoArgs(
     input,
@@ -113,6 +117,7 @@ export const trimCommand = async (
     start,
     end,
     options,
+    name
   );
 
   const result = await runConverter(args, duration, onProgress);
@@ -135,6 +140,7 @@ export const splitCommand = async (
     0,
     start,
     options,
+    options?.nameV1
   );
   const argsEnd: Array<string> = await trimVideoArgs(
     input,
@@ -142,6 +148,7 @@ export const splitCommand = async (
     start,
     duration,
     options,
+    options?.nameV2
   );
 
   const results = await Promise.all([

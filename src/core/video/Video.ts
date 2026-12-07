@@ -43,7 +43,7 @@ import {
 } from "../../errors/video.error.js";
 
 export class Video implements VideoInterface {
-  constructor(public input: string) {}
+  constructor(public input: string) { }
 
   // Meta data related methods
   async #isVideo(): Promise<void | never> {
@@ -170,6 +170,7 @@ export class Video implements VideoInterface {
       type,
       video.duration,
       options?.onProgress,
+      options
     );
 
     return result;
@@ -191,6 +192,7 @@ export class Video implements VideoInterface {
       type,
       video.duration,
       options?.onProgress,
+      options
     );
 
     return result;
@@ -281,6 +283,7 @@ export class Video implements VideoInterface {
       endSecond,
       options?.onProgress,
       options,
+      options?.name
     );
 
     return result;
@@ -342,6 +345,7 @@ export class Video implements VideoInterface {
       end,
       options?.onProgress,
       options,
+      options?.name
     );
 
     return result;
@@ -410,6 +414,7 @@ export class Video implements VideoInterface {
       end,
       options?.onProgress,
       options,
+      options?.name
     );
 
     return result;

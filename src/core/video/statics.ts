@@ -17,9 +17,7 @@ export const videoToMime = (
   input: string,
   type: VideoMimeTypes,
   destination: string,
-  options: VideoOption = {
-    onProgress: () => {},
-  },
+  options?: VideoOption,
 ): Promise<string> => {
   const video = new Video(input);
 
@@ -30,9 +28,7 @@ export const videoToAudio = (
   input: string,
   type: AudioMimeTypes,
   destination: string,
-  options: VideoOption = {
-    onProgress: () => {},
-  },
+  options?: VideoOption ,
 ): Promise<string> => {
   const video = new Video(input);
 

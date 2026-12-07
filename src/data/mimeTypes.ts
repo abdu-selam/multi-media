@@ -143,6 +143,7 @@ export const videoConvertArgs = (
   input: string,
   output: string,
   mime: VideoMimeTypes,
+  name?: string
 ): Array<string> => {
   const validMimes: Array<VideoMimeTypes> = [
     "mp4",
@@ -166,7 +167,7 @@ export const videoConvertArgs = (
   }
 
   const config: VideoFormatConfig = videoFormats[mime];
-  const videoName = generateName(config.extension);
+  const videoName = typeof name === "string" ? name : generateName(config.extension);
 
   const outputPath = path.join(output, videoName);
 
@@ -190,6 +191,7 @@ export const audioConvertArgs = (
   input: string,
   output: string,
   mime: AudioMimeTypes,
+  name?: string
 ): Array<string> => {
   const validMimes: Array<AudioMimeTypes> = [
     "mp3",
@@ -224,7 +226,7 @@ export const audioConvertArgs = (
     terminalArgs.push(`${config[key as keyof AudioFormatConfig]}`);
   }
 
-  const audioName = generateName(config.extension, "audio");
+  const audioName = typeof name === "string" ? name : generateName(config.extension, "audio");
   const outputPath = path.join(output, audioName);
 
   terminalArgs.push("-progress", "pipe:1", "-nostats", outputPath);
@@ -238,6 +240,7 @@ export const trimVideoArgs = async (
   start: number,
   end: number,
   options?: VideoTrimOption | VideoSplitOption,
+  name?: string
 ): Promise<Array<string>> => {
   const ext = path.parse(input).ext;
   const terminalArgs: Array<string> = [
@@ -255,8 +258,8 @@ export const trimVideoArgs = async (
     terminalArgs.push("-c:v", "libx264", "-c:a", "aac");
   }
 
-  const audioName = generateName(ext);
-  let outputPath = path.join(output, audioName);
+  const videoName = typeof name === "string" ? name : generateName(ext);
+  let outputPath = path.join(output, videoName);
 
   terminalArgs.push("-progress", "pipe:1", "-nostats", outputPath);
 
