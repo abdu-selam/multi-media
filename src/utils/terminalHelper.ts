@@ -10,9 +10,7 @@ import type {
 } from "../types/video.types.js";
 import { stat } from "node:fs/promises";
 import nodePath from "node:path";
-import {
-  FFmpegProgressParser,
-} from "./helper.js";
+import { FFmpegProgressParser } from "./helper.js";
 import { FFmpegError } from "../errors/video.error.js";
 import { isNumber } from "./validators.js";
 
@@ -58,7 +56,7 @@ export const runConverter = (
       if (code === 0) {
         resolve(`${args[args.length - 1]}`);
       } else {
-        reject(new FFmpegError(`FFmpeg exited with code ${code}.\n${err}`));
+        reject(new FFmpegError(`FFmpeg exited with code ${code}.`, err));
       }
     });
 

@@ -1,5 +1,5 @@
+import { FFprobeNotFound, NotFile } from "../errors/video.error.js";
 import { isFile } from "../utils/fileHelper.js";
-import { raiseError } from "../utils/helper.js";
 import { runTerminal } from "../utils/terminalHelper.js";
 import { checkCommands } from "../utils/validators.js";
 
@@ -15,14 +15,11 @@ export const isCommandExist = async (
   }
 };
 
-export const isVideo = async (path: string): Promise<boolean> => {
-  const isFileResult = await isFile(path);
-  if (!isFileResult) return false;
-
+export const isVideoCommand = async (path: string): Promise<boolean> => {
   const checkFFprobe = await checkCommands(["ffprobe"]);
 
   if (checkFFprobe === "ffprobe") {
-    raiseError("ffprobe");
+    throw new FFprobeNotFound();
   }
 
   try {
@@ -64,4 +61,13 @@ export const isVideo = async (path: string): Promise<boolean> => {
   } catch (error) {
     return false;
   }
+};
+
+export const isVideo = async (path: string): Promise<boolean> => {
+  const isFileResult = await isFile(path);
+  if (!isFileResult) return false;
+
+  const isVideoCheck = await isVideoCommand(path);
+
+  return isVideoCheck;
 };

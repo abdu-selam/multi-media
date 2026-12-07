@@ -26,20 +26,34 @@ import {
   metaDataPreparer,
   videoMetaDataPreparer,
 } from "../../utils/terminalHelper.js";
-import { isVideo as isVideoHelper } from "../../commands/checking.js";
+import {
+  isVideoCommand,
+  isVideo as isVideoHelper,
+} from "../../commands/checking.js";
 import { checkCommands, isNumber } from "../../utils/validators.js";
-import { raiseError } from "../../utils/helper.js";
-import { isDirectory } from "../../utils/fileHelper.js";
+import { isDirectory, isFile } from "../../utils/fileHelper.js";
+import {
+  DirectoryNotFound,
+  FFmpegNotFound,
+  FFprobeNotFound,
+  InvalidPath,
+  InvalidSecond,
+  NotFile,
+  NotVideo,
+} from "../../errors/video.error.js";
 
 export class Video implements VideoInterface {
   constructor(public input: string) {}
 
   // Meta data related methods
   async #isVideo(): Promise<void | never> {
-    const isVideoResult = await isVideoHelper(this.input);
+    const isFileResult = await isFile(this.input);
+    if (!isFileResult) throw new NotFile({ input_path: this.input });
+
+    const isVideoResult = await isVideoCommand(this.input);
 
     if (!isVideoResult) {
-      raiseError("notvideo");
+      throw new NotVideo({ input_path: this.input });
     }
   }
 
@@ -119,8 +133,10 @@ export class Video implements VideoInterface {
   async #checkCommands(checks: Array<"ffmpeg" | "ffprobe">) {
     const checking = await checkCommands(checks);
 
-    if (checking) {
-      raiseError(checking);
+    if (checking === "ffmpeg") {
+      throw new FFmpegNotFound();
+    } else if (checking === "ffprobe") {
+      throw new FFprobeNotFound();
     }
   }
 
@@ -129,13 +145,13 @@ export class Video implements VideoInterface {
     await this.#isVideo();
     // check to
     if (typeof destination !== "string") {
-      raiseError("path");
+      throw new InvalidPath({ given: destination });
     }
 
     const isOutputPath = await isDirectory(destination);
 
     if (!isOutputPath) {
-      raiseError("nopath");
+      throw new DirectoryNotFound({ input: destination });
     }
   }
 
@@ -190,29 +206,71 @@ export class Video implements VideoInterface {
     await this.#preProcessing(destination);
 
     // check the start and destination
-    if (!isNumber(start) || !isNumber(end)) {
-      raiseError("second");
+    if (!isNumber(start)) {
+      throw new InvalidSecond({
+        given: start,
+        reason: "start second is not number",
+        type: "second",
+      });
+    }
+
+    if (!isNumber(end)) {
+      throw new InvalidSecond({
+        given: end,
+        reason: "end second is not number",
+        type: "second",
+      });
     }
 
     const startSecond = Number(start);
     const endSecond = Number(end);
 
-    if (!Number.isFinite(startSecond) || !Number.isFinite(endSecond)) {
-      raiseError("limit");
+    if (!Number.isFinite(startSecond)) {
+      throw new InvalidSecond({
+        given: startSecond,
+        reason: "start second is not finite",
+        type: "second",
+      });
+    }
+
+    if (!Number.isFinite(endSecond)) {
+      throw new InvalidSecond({
+        given: endSecond,
+        reason: "end second is not finite",
+        type: "second",
+      });
     }
 
     if (startSecond < 0) {
-      raiseError("limit");
+      throw new InvalidSecond({
+        given: startSecond,
+        reason: "start second is not positive",
+        type: "second",
+      });
     }
 
     if (endSecond - startSecond <= 0) {
-      raiseError("limit");
+      throw new InvalidSecond({
+        given: {
+          start: startSecond,
+          end: endSecond,
+        },
+        reason: "end is less than start",
+        type: "diff",
+      });
     }
 
     const { video } = await this.#meta();
 
     if (endSecond > video.duration) {
-      raiseError("limit");
+      throw new InvalidSecond({
+        given: {
+          duration: video.duration,
+          end: endSecond,
+        },
+        reason: "end is greater than video duration",
+        type: "limit",
+      });
     }
 
     const result = await trimCommand(
@@ -236,17 +294,29 @@ export class Video implements VideoInterface {
     await this.#preProcessing(destination);
 
     if (!isNumber(second)) {
-      raiseError("second");
+      throw new InvalidSecond({
+        given: second,
+        reason: "trim second is not number",
+        type: "second",
+      });
     }
 
     const start = Number(second);
 
     if (start < 0) {
-      raiseError("limit");
+      throw new InvalidSecond({
+        given: start,
+        reason: "start second is not positive",
+        type: "second",
+      });
     }
 
     if (!Number.isFinite(start)) {
-      raiseError("limit");
+      throw new InvalidSecond({
+        given: start,
+        reason: "trim second is not finite",
+        type: "second",
+      });
     }
 
     const { video } = await this.#meta();
@@ -254,7 +324,14 @@ export class Video implements VideoInterface {
     const end = video.duration;
 
     if (end - start <= 0) {
-      raiseError("limit");
+      throw new InvalidSecond({
+        given: {
+          duration: end,
+          second: start,
+        },
+        reason: "second is greater than video duration",
+        type: "limit",
+      });
     }
 
     const result = await trimCommand(
@@ -278,28 +355,51 @@ export class Video implements VideoInterface {
     await this.#preProcessing(destination);
 
     if (!isNumber(second)) {
-      raiseError("second");
+      throw new InvalidSecond({
+        given: second,
+        reason: "trim second is not number",
+        type: "second",
+      });
     }
 
     const start = 0;
     const end = Number(second);
 
     if (end < 0) {
-      raiseError("limit");
+      throw new InvalidSecond({
+        given: end,
+        reason: "end second is not positive",
+        type: "second",
+      });
     }
 
     if (!Number.isFinite(end)) {
-      raiseError("limit");
+      throw new InvalidSecond({
+        given: end,
+        reason: "trim second is not finite",
+        type: "second",
+      });
     }
 
     const { video } = await this.#meta();
 
     if (end > video.duration) {
-      raiseError("limit");
+      throw new InvalidSecond({
+        given: {
+          duration: video.duration,
+          end: end,
+        },
+        reason: "end is greater than video duration",
+        type: "limit",
+      });
     }
 
     if (end === 0) {
-      raiseError("limit");
+      throw new InvalidSecond({
+        given: end,
+        reason: "end is at 0 second",
+        type: "second",
+      });
     }
 
     const result = await trimCommand(
@@ -323,19 +423,34 @@ export class Video implements VideoInterface {
     await this.#preProcessing(destination);
 
     if (!isNumber(second)) {
-      raiseError("second");
+      throw new InvalidSecond({
+        given: second,
+        reason: "split second is not number",
+        type: "second",
+      });
     }
 
     const start = Number(second);
 
     if (start <= 0) {
-      raiseError("limitSecond");
+      throw new InvalidSecond({
+        given: start,
+        reason: "end second is not positive",
+        type: "second",
+      });
     }
 
     const { video } = await this.#meta();
 
     if (video.duration <= start) {
-      raiseError("limitSecond");
+      throw new InvalidSecond({
+        given: {
+          duration: video.duration,
+          second: start,
+        },
+        reason: "split second is greater than video duration",
+        type: "limit",
+      });
     }
 
     const results = await splitCommand(

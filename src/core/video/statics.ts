@@ -3,6 +3,7 @@ import type {
   VideoOption,
   VideoMimeTypes,
   VideoSplitOption,
+  VideoTrimOption,
 } from "../../types/video.types.js";
 import { Video } from "./Video.js";
 
@@ -43,9 +44,7 @@ export const trimVideo = (
   startSecond: number,
   endSecond: number,
   destination: string,
-  options: VideoOption = {
-    onProgress: () => {},
-  },
+  options?: VideoTrimOption,
 ): Promise<string> => {
   const video = new Video(input);
 
@@ -56,10 +55,7 @@ export const splitVideo = (
   input: string,
   second: number,
   destination: string,
-  options: VideoSplitOption = {
-    onProgressV1: () => {},
-    onProgressV2: () => {},
-  },
+  options?: VideoSplitOption,
 ): Promise<Array<string>> => {
   const video = new Video(input);
 

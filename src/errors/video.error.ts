@@ -1,73 +1,140 @@
-export class InvalidVideoError extends Error {
-  constructor(
-    message: string = "Input path is not video file expected video file",
-  ) {
-    super(message);
-    this.name = "InvalidVideoError";
+import { errorCodes, MultimediaError } from "./error.js";
+
+export class NotVideo extends MultimediaError {
+  constructor(details: { input_path: string }) {
+    const code = errorCodes.NotVideo;
+    const message = `${details.input_path} is not video file expected video file`;
+    super({
+      message,
+      code,
+      details: {
+        input_path: details.input_path,
+      },
+    });
+
+    this.name = "NotVideo";
   }
 }
 
-export class FFprobeNotFound extends Error {
-  constructor(message: string = "ffprobe does not exist on this system") {
-    super(message);
-    this.name = "CommandNotFound";
+export class FFprobeNotFound extends MultimediaError {
+  constructor() {
+    super({
+      message: "ffprobe does not exist on this system or on the systems path",
+      code: errorCodes.FFprobeNotFound,
+      suggestion: "Install ffbrobe on your system and add it to path variable",
+    });
+    this.name = "FFprobeNotFound";
   }
 }
 
-export class FFmpegNotFound extends Error {
-  constructor(message: string = "ffmpeg does not exist on this system") {
-    super(message);
-    this.name = "CommandNotFound";
+export class FFmpegNotFound extends MultimediaError {
+  constructor() {
+    super({
+      message: "ffmpeg does not exist on this system or on the systems path",
+      code: errorCodes.FFmpegNotFound,
+      suggestion: "Install ffmpeg on your system and add it to path variable",
+    });
+    this.name = "FFmpegNotFound";
   }
 }
 
-export class InvalidPath extends Error {
-  constructor(message: string = "path should be string only") {
-    super(message);
+export class InvalidPath extends MultimediaError {
+  constructor(details: { given: unknown }) {
+    super({
+      message: `Path passed as ${typeof details.given} Expected string.`,
+      code: errorCodes.InvalidPath,
+      details: {
+        given_data: details.given,
+        given_type: typeof details.given,
+      },
+      suggestion: "Use path of the file in string type only",
+    });
     this.name = "InvalidPath";
   }
 }
 
-export class PathNotExist extends Error {
-  constructor(message: string = "provided path is not exist") {
-    super(message);
-    this.name = "PathNotExist";
+export class DirectoryNotFound extends MultimediaError {
+  constructor(details: { input: string }) {
+    super({
+      message: `${details.input} is not directory`,
+      code: errorCodes.DirectoryNotFound,
+      details: {
+        input_path: details.input,
+      },
+      suggestion: "Pass directory path as string.",
+    });
+    this.name = "DirectoryNotFound";
   }
 }
 
-export class InvalidSecond extends Error {
-  constructor(message: string = "seconds can represent in number") {
-    super(message);
+export class NotFile extends MultimediaError {
+  constructor(details: { input_path: string }) {
+    super({
+      message: `${details.input_path} is not file`,
+      code: errorCodes.NotFile,
+    });
+    this.name = "NotFile";
+  }
+}
+
+export class InvalidSecond extends MultimediaError {
+  constructor(details: {
+    given: unknown;
+    reason: string;
+    type: "second" | "diff" | "limit";
+  }) {
+    const message =
+      details.type === "second"
+        ? `Given ${details.given} but expected positive finite number`
+        : details.type === "limit"
+          ? `End second can't be greater than video duration`
+          : `Start second is greater than End second`;
+
+    const suggestion =
+      details.type === "second"
+        ? `Pass only positive finite numbers. negative numbers and infinite number are not acceptable`
+        : details.type === "limit"
+          ? `Make End second less than or qual to video duration`
+          : `End second must be greater than the start second`;
+
+    super({
+      message,
+      code: errorCodes.InvalidSecond,
+      details: {
+        given_data: details.given,
+        given_type: typeof details.given,
+        reason: details.reason,
+      },
+      suggestion,
+    });
     this.name = "InvalidSecond";
   }
 }
 
-export class InvalidSecondLimit extends Error {
-  constructor(message: string = "end must be greater than start second") {
-    super(message);
-    this.name = "InvalidSecond";
-  }
-}
-
-export class InvalidSecondLimitStart extends Error {
-  constructor(
-    message: string = "second must be greater than 0 and less than the video duration",
-  ) {
-    super(message);
-    this.name = "InvalidSecond";
-  }
-}
-
-export class FFmpegError extends Error {
-  constructor(message: string) {
-    super(message);
+export class FFmpegError extends MultimediaError {
+  constructor(message: string, error: unknown) {
+    super({ message, code: errorCodes.FFmpegError, cause: error });
     this.name = "FFmpegError";
   }
 }
 
-export class InvalidMime extends Error {
-  constructor(message: string) {
-    super(message);
+export class InvalidMime extends MultimediaError {
+  constructor(
+    message: string,
+    details: { valids: string[]; given: string; type: "video" | "audio" },
+  ) {
+    super({
+      message,
+      code:
+        details.type === "audio"
+          ? errorCodes.InvalidAudioMime
+          : errorCodes.InvalidVideoMime,
+      details: {
+        valid_mimes: details.valids,
+        given_mime: details.given,
+      },
+      suggestion: `Use only types of ${details.valids.join(",")}`,
+    });
     this.name = "InvalidMime";
   }
 }

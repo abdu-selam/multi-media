@@ -1,15 +1,4 @@
-import {
-  FFmpegNotFound,
-  FFprobeNotFound,
-  InvalidMime,
-  InvalidPath,
-  InvalidSecond,
-  InvalidSecondLimit,
-  InvalidSecondLimitStart,
-  InvalidVideoError,
-  PathNotExist,
-} from "../errors/video.error.js";
-import type { ErrorTypes, FFmpegProgressData } from "../types/video.types.js";
+import type { FFmpegProgressData } from "../types/video.types.js";
 import { randomInt } from "node:crypto";
 
 export const formattedSize = (byte: number): string => {
@@ -41,33 +30,6 @@ export const formattedTime = (time: number): string => {
   }
 
   return `${(minutes / 60).toFixed(2)} hour`;
-};
-
-export const raiseError = (
-  type: ErrorTypes,
-  message: string = "",
-): never | void => {
-  const errorTypes = {
-    notvideo: InvalidVideoError,
-    ffprobe: FFprobeNotFound,
-    ffmpeg: FFmpegNotFound,
-    path: InvalidPath,
-    nopath: PathNotExist,
-    second: InvalidSecond,
-    limit: InvalidSecondLimit,
-    limitSecond: InvalidSecondLimitStart,
-    mime: InvalidMime,
-  };
-
-  if (Object.keys(errorTypes).includes(type)) {
-    if (type === "mime") {
-      throw new errorTypes[type](message);
-    }
-
-    throw new errorTypes[type]();
-  }
-
-  throw new Error("Invalid Error Type");
 };
 
 export const generateName = (

@@ -7,7 +7,8 @@ import type {
   VideoTrimOption,
 } from "../types/video.types.js";
 import path from "node:path";
-import { generateName, raiseError } from "../utils/helper.js";
+import { generateName } from "../utils/helper.js";
+import { InvalidMime } from "../errors/video.error.js";
 
 export const videoFormats: Record<VideoMimeTypes, VideoFormatConfig> = {
   mp4: {
@@ -157,10 +158,11 @@ export const videoConvertArgs = (
   ];
 
   if (!validMimes.includes(mime)) {
-    raiseError(
-      "mime",
-      `Invalid mime type expected "mp4", "mkv", "webm", "avi", "mov", "mpeg", "ogv", "flv", "m4v", "3gp"`,
-    );
+    throw new InvalidMime(`Invalid video mime type`, {
+      valids: validMimes,
+      given: mime,
+      type: "video",
+    });
   }
 
   const config: VideoFormatConfig = videoFormats[mime];
@@ -199,10 +201,11 @@ export const audioConvertArgs = (
   ];
 
   if (!validMimes.includes(mime)) {
-    raiseError(
-      "mime",
-      `Invalid mime type expected "mp3", "m4a", "wav", "flac", "ogg", "aiff"`,
-    );
+    throw new InvalidMime(`Invalid audio mime type`, {
+      valids: validMimes,
+      given: mime,
+      type: "audio",
+    });
   }
 
   const commandFlags: Record<string, string> = {
