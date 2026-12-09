@@ -76,3 +76,28 @@
   padding-bottom: 12px;
   margin-bottom: 12px;
 }
+
+.vp-doc div[class*='language-'] {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 0.5rem;
+  padding: 0;
+}
+
+.vp-doc div[class*='language-'] pre {
+  font-size: 14px;
+  line-height: 1.7;
+  padding: 1rem;
+}
+
+.vp-doc div[class*='language-'] code {
+  padding: 0;
+}
+
+.vp-doc div[class*='language-'] span.lang {
+  display: none;
+}
+
+.vp-doc div[class*='language-'] button.copy {
+  width: 24px;
+  height: 24px;
+}

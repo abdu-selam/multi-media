@@ -36,12 +36,12 @@ export default defineConfig({
         link: "/guide"
       },
       {
-        text: "API",
-        link: "/api"
-      },
-      {
         text: "Features",
         link: "/features"
+      },
+      {
+        text: "API",
+        link: "/api"
       },
       {
         text: "Examples",
