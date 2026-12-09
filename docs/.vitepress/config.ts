@@ -13,6 +13,31 @@ export default defineConfig({
     ['meta', { property: 'og:title', content: 'NodeMediaJS Documentation' }],
     ['meta', { property: 'og:description', content: 'Documentation for NodeMediaJS video processing library.' }],
     ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:site_name', content: 'NodeMediaJS' }],
+    ['meta', {
+      property: 'og:image',
+      content: 'https://nodemediajs.netlify.app/og-image.png'
+    }],
+    ['meta', {
+      property: 'og:url',
+      content: 'https://nodemediajs.netlify.app/'
+    }],
+    ['meta', { property: 'og:image:width', content: '1200' }],
+    ['meta', { property: 'og:image:height', content: '630' }],
+
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ['meta', {
+      name: 'twitter:image',
+      content: 'https://nodemediajs.netlify.app/og-image.png'
+    }],
+    ['meta', {
+      name: 'twitter:title',
+      content: 'NodeMediaJS Documentation'
+    }],
+    ['meta', {
+      name: 'twitter:description',
+      content: 'Powerful media processing for Node.js using FFmpeg.'
+    }]
   ],
 
   sitemap: {
