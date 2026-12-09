@@ -3,6 +3,7 @@ import Code from "./contents/code.md";
 import Install from "./contents/install.md";
 
 import Icon from "./components/Icon.vue";
+import IconList from "./components/IconList.vue";
 
 const today = new Date().getFullYear();
 </script>
@@ -95,25 +96,7 @@ const today = new Date().getFullYear();
         <p class="footer__p">
           A TypeScript-powered toolkit for multimedia processing in Node.js.
         </p>
-        <ul class="footer__list">
-          <li class="footer__item">
-            <a target="_blank" href="https://github.com/abdu-selam/multi-media">
-              <Icon size="1.5rem" link="/icons/github.svg" />
-            </a>
-          </li>
-          <li class="footer__item">
-            <a target="_blank" href="https://www.npmjs.com/package/nodemediajs">
-              <Icon size="1.5rem" link="/icons/npm.svg" />
-            </a>
-          </li>
-          <li class="footer__item">
-            <a target="_blank"
-              href="https://github.com/abdu-selam/multi-media/blob/main/LICENSE"
-            >
-              <Icon size="1.5rem" link="/icons/scale.svg" />
-            </a>
-          </li>
-        </ul>
+        <IconList />
       </div>
       <hr style="width: 15rem; margin-inline: auto; opacity: 0.6" />
       <p
@@ -232,7 +215,8 @@ const today = new Date().getFullYear();
 
 .up__btn__link:hover {
   translate: -0.3rem -0.3rem;
-  box-shadow: 0.2rem 0.2rem 0.1rem color-mix(in srgb, var(--vp-c-text-1) 40%, transparent 60%);
+  box-shadow: 0.2rem 0.2rem 0.1rem
+    color-mix(in srgb, var(--vp-c-text-1) 40%, transparent 60%);
 }
 
 .main__down {
@@ -277,7 +261,8 @@ const today = new Date().getFullYear();
 
 .down__item:hover {
   translate: -0.4rem -0.4rem;
-  box-shadow: 0.2rem 0.2rem 0.1rem color-mix(in srgb, var(--vp-c-text-1) 40%, transparent 60%);
+  box-shadow: 0.2rem 0.2rem 0.1rem
+    color-mix(in srgb, var(--vp-c-text-1) 40%, transparent 60%);
 }
 
 .down__figure {
@@ -323,18 +308,5 @@ const today = new Date().getFullYear();
 
 .footer__texts .footer__p {
   text-align: center;
-}
-
-.footer__list {
-  display: flex;
-  gap: 1rem;
-}
-
-.footer__item a:hover div {
-  background: color-mix(in srgb, var(--vp-c-text-1) 70%, transparent 30%);
-}
-
-.footer__item a div {
-  transition: 0.2s;
 }
 </style>
