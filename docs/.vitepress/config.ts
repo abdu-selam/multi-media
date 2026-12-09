@@ -113,6 +113,19 @@ export default defineConfig({
             link: "/features/static-methods"
           }
         ]
+      },
+      {
+        text: "API Reference",
+        collapsed: false,
+        items: [
+          { text: "Overview", link: "/api/" },
+          { text: "Video Class", link: "/api/video" },
+          { text: "Standalone Functions", link: "/api/standalone-functions" },
+          { text: "Metadata", link: "/api/metadata" },
+          { text: "Processing Options", link: "/api/options" },
+          { text: "TypeScript Types", link: "/api/types" },
+          { text: "Errors", link: "/api/errors" }
+        ]
       }
     ]
   }
