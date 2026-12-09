@@ -26,6 +26,10 @@ export default defineConfig({
       provider: "local"
     },
 
+    outline: {
+      level: [2, 3]
+    },
+
     nav: [
       {
         text: "Home",
