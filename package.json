@@ -64,7 +64,7 @@
   "bugs": {
     "url": "https://github.com/abdu-selam/multi-media/issues"
   },
-  "homepage": "https://github.com/abdu-selam/multi-media#readme",
+  "homepage": "https://nodemediajs.netlify.app",
   "engines": {
     "node": ">=18"
   },

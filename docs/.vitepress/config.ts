@@ -5,8 +5,19 @@ export default defineConfig({
   description: "Powerful video processing package that allow you to handle videos easily with ffmpeg.",
 
   head: [
-    ["link", { rel: 'icon', type: 'image/svg+xml', href: '/icons/logo-fill.svg' }]
+    ["link", { rel: 'icon', type: 'image/svg+xml', href: '/icons/logo-fill.svg' }],
+    ['meta', { name: 'author', content: 'Abduselam Awel' }],
+    ['meta', { name: 'keywords', content: 'NodeMediaJS, Node.js video processing, FFmpeg, video conversion, audio extraction' }],
+    ['meta', { name: 'robots', content: 'index, follow' }],
+
+    ['meta', { property: 'og:title', content: 'NodeMediaJS Documentation' }],
+    ['meta', { property: 'og:description', content: 'Documentation for NodeMediaJS video processing library.' }],
+    ['meta', { property: 'og:type', content: 'website' }],
   ],
+
+  sitemap: {
+    hostname: "https://nodemediajs.netlify.app"
+  },
 
   markdown: {
     theme: {
