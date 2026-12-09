@@ -70,6 +70,45 @@ export default defineConfig({
             link: "/guide/basic-concepts"
           },
         ]
+      },
+      {
+        text: "Features",
+        collapsed: false,
+        items: [
+          { text: "Overview", link: "/features/" },
+          {
+            text: "Metadata Extraction",
+            link: "/features/metadata"
+          },
+          {
+            text: "Video Conversion",
+            link: "/features/video-conversion"
+          },
+          {
+            text: "Audio Extraction",
+            link: "/features/audio-extraction"
+          },
+          {
+            text: "Video Trimming",
+            link: "/features/trimming"
+          },
+          {
+            text: "Video Splitting",
+            link: "/features/splitting"
+          },
+          {
+            text: "Progress Tracking",
+            link: "/features/progress-tracking"
+          },
+          {
+            text: "Processing Options",
+            link: "/features/processing-options"
+          },
+          {
+            text: "Static Methods",
+            link: "/features/static-methods"
+          }
+        ]
       }
     ]
   }

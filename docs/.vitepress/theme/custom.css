@@ -74,7 +74,6 @@
 .VPSidebarItem.level-0 {
   border-bottom: 1px solid var(--vp-c-divider);
   padding-bottom: 12px;
-  margin-bottom: 12px;
 }
 
 .vp-doc div[class*='language-'] {
