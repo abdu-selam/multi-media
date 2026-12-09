@@ -47,6 +47,30 @@ export default defineConfig({
         text: "Examples",
         link: "/examples"
       },
+    ],
+    sidebar: [
+      {
+        text: "Guides",
+        collapsed: false,
+        items: [
+          {
+            text: "Introduction",
+            link: "/guide/"
+          },
+          {
+            text: "Requirements",
+            link: "/guide/requirements"
+          },
+          {
+            text: "Quick Start",
+            link: "/guide/quick-start"
+          },
+          {
+            text: "Basic Concepts",
+            link: "/guide/basic-concepts"
+          },
+        ]
+      }
     ]
   }
 })

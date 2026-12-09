@@ -97,17 +97,17 @@ const today = new Date().getFullYear();
         </p>
         <ul class="footer__list">
           <li class="footer__item">
-            <a href="https://github.com/abdu-selam/multi-media">
+            <a target="_blank" href="https://github.com/abdu-selam/multi-media">
               <Icon size="1.5rem" link="/icons/github.svg" />
             </a>
           </li>
           <li class="footer__item">
-            <a href="https://www.npmjs.com/package/nodemediajs">
+            <a target="_blank" href="https://www.npmjs.com/package/nodemediajs">
               <Icon size="1.5rem" link="/icons/npm.svg" />
             </a>
           </li>
           <li class="footer__item">
-            <a
+            <a target="_blank"
               href="https://github.com/abdu-selam/multi-media/blob/main/LICENSE"
             >
               <Icon size="1.5rem" link="/icons/scale.svg" />
@@ -195,6 +195,7 @@ const today = new Date().getFullYear();
   font-size: 2rem;
   line-height: 2.5rem;
   max-width: 30rem;
+  font-weight: 800;
 }
 
 .up__closer {
