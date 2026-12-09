@@ -30,7 +30,7 @@
   --vp-c-brand-soft: #008df2;
 
   --vp-c-bg: #0a0a0a;
-  --vp-c-bg-alt: #111111;
+  --vp-c-bg-alt: #0a0a0a;
   --vp-c-bg-elv: #161616;
   --vp-c-bg-soft: #141414;
 
@@ -38,9 +38,9 @@
   --vp-c-text-2: #fffffebb;
   --vp-c-text-3: #fffffe;
 
-  --vp-c-border: #292929;
+  --vp-c-border: #1c1c1c;
   --vp-c-divider: #292929;
-  --vp-c-gutter: #111111;
+  --vp-c-gutter: #0a0a0a;
 }
 
 ::-webkit-scrollbar {
@@ -65,4 +65,14 @@
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--vp-c-text-1) 60%, transparent 40%)
     transparent;
+}
+
+.VPSidebar {
+  border-right: 1px solid var(--vp-c-divider);
+}
+
+.VPSidebarItem.level-0 {
+  border-bottom: 1px solid var(--vp-c-divider);
+  padding-bottom: 12px;
+  margin-bottom: 12px;
 }
