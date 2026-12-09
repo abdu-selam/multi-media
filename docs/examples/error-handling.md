@@ -78,7 +78,7 @@ Some common reasons why media-processing operations may fail include:
 
 ## Related Documentation
 
-- [Installation](../guide/installation.md)
+- [Installation](../guide/)
 - [Requirements](../guide/requirements.md)
-- [Error Handling](/apis/error.md)
+- [Error Handling](../api/errors.md)
 - [Video Conversion](./video-conversion.md)

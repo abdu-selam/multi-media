@@ -53,7 +53,7 @@ try {
 
 ## Related Documentation
 
-- [Installation](../guide/installation.md)
+- [Installation](../guide/)
 - [Quick Start](../guide/quick-start.md)
 - [Audio Extraction](../features/audio-extraction.md)
 - [Error Handling](./error-handling.md)

@@ -56,7 +56,7 @@ try {
 
 ## Related Documentation
 
-- [Installation](../guide/installation.md)
+- [Installation](../guide/)
 - [Quick Start](../guide/quick-start.md)
 - [Video Conversion](../features/video-conversion.md)
 - [Error Handling](./error-handling.md)
