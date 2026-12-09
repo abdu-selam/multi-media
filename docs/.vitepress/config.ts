@@ -126,6 +126,19 @@ export default defineConfig({
           { text: "TypeScript Types", link: "/api/types" },
           { text: "Errors", link: "/api/errors" }
         ]
+      },
+      {
+        text: "Examples",
+        collapsed: false,
+        items: [
+          { text: "Overview", link: "/examples/" },
+          { text: "Video Conversion", link: "/examples/video-conversion" },
+          { text: "audio-extraction", link: "/examples/audio-extraction" },
+          { text: "Video Trimming", link: "/examples/video-trimming" },
+          { text: "Video Splitting", link: "/examples/video-splitting" },
+          { text: "Metadata Extraction", link: "/examples/metadata-extraction" },
+          { text: "Error Handling", link: "/examples/error-handling" }
+        ]
       }
     ]
   }
