@@ -1,4 +1,4 @@
-# Multi-Media
+# Nodemedeajs
 
 A TypeScript/Node.js library for working with video files through **FFmpeg** and **FFprobe**.
 

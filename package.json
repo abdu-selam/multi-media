@@ -32,7 +32,10 @@
     "dev": "tsx watch ./src/index.ts",
     "build": "tsdown",
     "prepublishOnly": "npm run build",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
   },
   "keywords": [
     "video",
@@ -69,6 +72,7 @@
     "@types/node": "^26.4.0",
     "tsdown": "^0.22.14",
     "tsx": "^4.23.13",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitepress": "^1.6.4"
   }
 }
