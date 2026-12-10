@@ -171,7 +171,6 @@ export class Video implements VideoInterface {
       destination,
       type,
       video.duration,
-      options?.onProgress,
       options
     );
 
@@ -193,7 +192,6 @@ export class Video implements VideoInterface {
       destination,
       type,
       video.duration,
-      options?.onProgress,
       options
     );
 

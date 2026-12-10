@@ -2,7 +2,7 @@ import {
   audioConvertArgs,
   trimVideoArgs,
   videoConvertArgs,
-} from "../data/mimeTypes.js";
+} from "../data/genArgs.js";
 import type {
   AudioMimeTypes,
   onProgress,
@@ -76,12 +76,11 @@ export const conversionCommand = async (
   output: string,
   mime: VideoMimeTypes,
   duration: number,
-  onProgress?: onProgress,
   options?: VideoOption
 ): Promise<string> => {
-  const args: Array<string> = videoConvertArgs(input, output, mime, options?.name);
+  const args: Array<string> = videoConvertArgs(input, output, mime, options);
 
-  const result = await runConverter(args, duration, onProgress);
+  const result = await runConverter(args, duration, options?.onProgress);
 
   return result;
 };
@@ -91,12 +90,11 @@ export const toAudioCommand = async (
   output: string,
   mime: AudioMimeTypes,
   duration: number,
-  onProgress?: onProgress,
   options?: VideoOption
 ): Promise<string> => {
-  const args: Array<string> = audioConvertArgs(input, output, mime, options?.name);
+  const args: Array<string> = audioConvertArgs(input, output, mime, options);
 
-  const result = await runConverter(args, duration, onProgress);
+  const result = await runConverter(args, duration, options?.onProgress);
 
   return result;
 };

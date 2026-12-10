@@ -117,13 +117,16 @@ export interface MetaData {
   file: FileMetaData;
 }
 
-export type VideoFormatConfig = {
-  extension: VideoMimeTypes;
+export interface VideoFormatConfig {
+  extension: string;
   mimeType: string;
   ffmpegFormat: string;
   videoCodec: string;
   audioCodec: string;
-};
+  videoArgs?: string[];
+  audioArgs?: string[];
+  outputArgs?: string[];
+}
 
 export type VideoMimeTypes =
   | "mp4"

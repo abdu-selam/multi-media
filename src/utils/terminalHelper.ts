@@ -16,13 +16,16 @@ import { isNumber } from "./validators.js";
 
 export const runTerminal = promisify(execFile);
 
+const baseArgs = ["-nostdin", "-hide_banner", "-loglevel", "error",];
+
 export const runConverter = (
   args: Array<string>,
   duration: number,
   onProgress?: onProgress,
 ): Promise<string> => {
+  const terminalArgs = [...baseArgs, ...args]
   return new Promise((resolve, reject) => {
-    const ffmpeg = spawn("ffmpeg", args);
+    const ffmpeg = spawn("ffmpeg", terminalArgs);
 
     let err = "";
 
