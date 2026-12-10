@@ -8,5 +8,7 @@ export {
   InvalidSecond,
   DirectoryNotFound,
   NotFile,
-  SplitFFmpegError
+  SplitFFmpegError,
 } from "./video.error.js";
+
+export { MultimediaError, errorCodes } from "./error.js"

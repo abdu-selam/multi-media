@@ -3,7 +3,7 @@ import {
   trimVideoArgs,
   videoConvertArgs,
 } from "../data/genArgs.js";
-import { SplitFFmpegError } from "../errors/video.error.js";
+import { FFmpegError, SplitFFmpegError } from "../errors/video.error.js";
 import type {
   AudioMimeTypes,
   onProgress,
@@ -82,9 +82,20 @@ export const conversionCommand = async (
 ): Promise<string> => {
   const args: Array<string> = videoConvertArgs(input, output, mime, options);
 
-  const result = await runConverter(args, duration, options?.onProgress);
+  try {
+    const result = await runConverter(args, duration, options?.onProgress);
 
-  return result;
+    return result;
+  } catch (error) {
+    if (error instanceof FFmpegError) {
+      const file = error.details?.output as string
+      if (file) {
+        await deleteFile(file)
+      }
+    }
+
+    throw error
+  }
 };
 
 export const toAudioCommand = async (
@@ -96,9 +107,20 @@ export const toAudioCommand = async (
 ): Promise<string> => {
   const args: Array<string> = audioConvertArgs(input, output, mime, options);
 
-  const result = await runConverter(args, duration, options?.onProgress);
+  try {
+    const result = await runConverter(args, duration, options?.onProgress);
 
-  return result;
+    return result;
+  } catch (error) {
+    if (error instanceof FFmpegError) {
+      const file = error.details?.output as string
+      if (file) {
+        await deleteFile(file)
+      }
+    }
+
+    throw error
+  }
 };
 
 export const trimCommand = async (
@@ -120,9 +142,20 @@ export const trimCommand = async (
     name
   );
 
-  const result = await runConverter(args, duration, onProgress);
+  try {
+    const result = await runConverter(args, duration, onProgress);
 
-  return result;
+    return result;
+  } catch (error) {
+    if (error instanceof FFmpegError) {
+      const file = error.details?.output as string
+      if (file) {
+        await deleteFile(file)
+      }
+    }
+
+    throw error
+  }
 };
 
 export const splitCommand = async (

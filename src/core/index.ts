@@ -5,4 +5,5 @@ export {
   videoToMime,
   trimVideo,
   splitVideo,
+  meta as videoMeta
 } from "./video/statics.js";

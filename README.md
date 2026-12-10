@@ -8,7 +8,7 @@ A TypeScript/Node.js library for working with video files through **FFmpeg** and
 
 - **_FFmpeg_** (this package is a wrapper around it; without FFmpeg it can't do anything for you)
 - **_FFprobe_** (ships together with FFmpeg)
-- Node.js `>=18`
+- Node.js `>=20`
 
 FFmpeg and FFprobe must be installed and available in your system's `PATH`.
 

@@ -15,6 +15,12 @@ export const isCommandExist = async (
   }
 };
 
+type ProbeStream = {
+  codec_type?: string;
+  codec_name?: string;
+  disposition?: { attached_pic?: number };
+};
+
 export const isVideoCommand = async (path: string): Promise<boolean> => {
   const checkFFprobe = await checkCommands(["ffprobe"]);
 
@@ -29,7 +35,7 @@ export const isVideoCommand = async (path: string): Promise<boolean> => {
       "-show_entries",
       "format=format_name",
       "-show_entries",
-      "stream=codec_type,codec_name",
+      "stream=codec_type,codec_name:stream_disposition=attached_pic",
       "-of",
       "json",
       path,
@@ -55,7 +61,8 @@ export const isVideoCommand = async (path: string): Promise<boolean> => {
 
     return (
       data.streams?.some(
-        (stream: { codec_type: string }) => stream.codec_type === "video",
+        (stream: ProbeStream) =>
+          stream.codec_type === "video" && stream.disposition?.attached_pic !== 1,
       ) ?? false
     );
   } catch (error) {

@@ -7,6 +7,7 @@ export {
   videoToAudio,
   videoToMime,
   Video,
+  videoMeta
 } from "./core/index.js";
 export { default as version } from "./version.js"
 export default Video;
@@ -20,4 +21,9 @@ export type {
   VideoMimeTypes,
   AudioMimeTypes,
   AudioFormatConfig,
+  VideoOption,
+  VideoSplitOption,
+  VideoTrimOption,
+  onProgress,
+  FFmpegProgressData
 } from "./types/video.types.js";

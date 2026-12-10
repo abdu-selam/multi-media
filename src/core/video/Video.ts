@@ -194,7 +194,7 @@ export class Video implements VideoInterface {
       }
     }
 
-    const rechecks = checks.filter(check => this.#checked[check] !== "uncheck")
+    const rechecks = checks.filter(check => this.#checked[check] === "uncheck")
     const checking = await checkCommands(rechecks);
 
     if (checking === "ffmpeg") {
@@ -206,7 +206,7 @@ export class Video implements VideoInterface {
     }
 
     rechecks.forEach(check => {
-      if (check in ["ffmpeg", "ffprobe"]) {
+      if (["ffmpeg", "ffprobe"].includes(check)) {
         this.#checked[check] = true
       }
     });
@@ -505,6 +505,14 @@ export class Video implements VideoInterface {
     }
 
     const start = Number(second);
+
+    if (!Number.isFinite(start)) {
+      throw new InvalidSecond({
+        given: start,
+        reason: "split second is not finite",
+        type: "second",
+      });
+    }
 
     if (start <= 0) {
       throw new InvalidSecond({

@@ -31,7 +31,8 @@
   "scripts": {
     "dev": "tsx watch ./src/index.ts",
     "build": "tsdown",
-    "prepublishOnly": "npm run build",
+    "lint:package": "publint && attw --pack . --profile node16",
+    "prepublishOnly": "npm run build && npm run lint:package",
     "check": "tsc --noEmit",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
@@ -67,7 +68,9 @@
     "node": ">=20"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@types/node": "^26.4.0",
+    "publint": "^0.3.25",
     "tsdown": "^0.22.14",
     "tsx": "^4.23.13",
     "typescript": "^7.0.2",

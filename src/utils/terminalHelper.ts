@@ -59,7 +59,7 @@ export const runConverter = (
       if (code === 0) {
         resolve(`${args[args.length - 1]}`);
       } else {
-        reject(new FFmpegError(`FFmpeg exited with code ${code}.`, err));
+        reject(new FFmpegError(`FFmpeg exited with code ${code}.\n${err}`, { output: String(args[args.length - 1]) }));
       }
     });
 

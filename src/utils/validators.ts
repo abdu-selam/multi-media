@@ -1,7 +1,9 @@
 import { isCommandExist } from "../commands/checking.js";
 
 export const isNumber = (input: unknown): boolean => {
-  if (typeof input === "number") return true;
+  if (typeof input === "number") {
+    return !Number.isNaN(input)
+  };
 
   if (typeof input !== "string")
     return false

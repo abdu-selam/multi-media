@@ -112,8 +112,8 @@ export class InvalidSecond extends MultimediaError {
 }
 
 export class FFmpegError extends MultimediaError {
-  constructor(message: string, error: unknown) {
-    super({ message, code: errorCodes.FFmpegError, cause: error });
+  constructor(message: string, details: { output: string }) {
+    super({ message, code: errorCodes.FFmpegError, details });
     this.name = "FFmpegError";
   }
 }
