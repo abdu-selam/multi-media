@@ -1,5 +1,3 @@
-import { Video } from "./core/index.js";
-
 export {
   isVideo,
   trimVideo,
@@ -10,7 +8,6 @@ export {
   videoMeta
 } from "./core/index.js";
 export { default as version } from "./version.js"
-export default Video;
 export type {
   FileMetaData,
   VideoMetaData,

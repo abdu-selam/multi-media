@@ -42,20 +42,14 @@ import {
   NotVideo,
 } from "../../errors/video.error.js";
 import version from "../../version.js"
+import { ensureTool } from "../../utils/cacheTools.js";
 
 export class Video implements VideoInterface {
   static readonly version = version
   #input: string
 
-  #checked: {
-    ffmpeg: boolean | "uncheck",
-    ffprobe: boolean | "uncheck",
-    isVideo: "uncheck" | "file" | "video" | null
-  } = {
-      ffmpeg: "uncheck",
-      ffprobe: "uncheck",
-      isVideo: "uncheck"
-    }
+  #checked: "uncheck" | "file" | "video" | null = "uncheck"
+
 
   constructor(input: string) {
     this.#input = input
@@ -68,33 +62,29 @@ export class Video implements VideoInterface {
   set input(value: string) {
     this.#input = value
 
-    this.#checked = {
-      ffmpeg: "uncheck",
-      ffprobe: "uncheck",
-      isVideo: "uncheck"
-    }
+    this.#checked = "uncheck"
   }
 
   // Meta data related methods
   async #isVideo(): Promise<void | never> {
-    if (this.#checked.isVideo === "uncheck") {
+    if (this.#checked === "uncheck") {
       const isFileResult = await isFile(this.#input);
       if (!isFileResult) {
-        this.#checked.isVideo = null
+        this.#checked = null
         throw new NotFile({ input_path: this.#input })
       }
 
       const isVideoResult = await isVideoCommand(this.#input);
 
       if (!isVideoResult) {
-        this.#checked.isVideo = "file"
+        this.#checked = "file"
         throw new NotVideo({ input_path: this.#input });
       }
-      this.#checked.isVideo = "video"
+      this.#checked = "video"
       return
     }
 
-    switch (this.#checked.isVideo) {
+    switch (this.#checked) {
       case "file":
         throw new NotVideo({ input_path: this.#input });
         break;
@@ -182,34 +172,16 @@ export class Video implements VideoInterface {
 
   // mime changers
   async #checkCommands(checks: Array<"ffmpeg" | "ffprobe">) {
-    const preCheck = this.#checked.ffmpeg === true && this.#checked.ffprobe === true
-    if (preCheck) {
-      return
+    const ffmpeg = checks.find(check => check === "ffmpeg")
+    const ffprobe = checks.find(check => check === "ffprobe")
+
+    if (ffmpeg) {
+      await ensureTool(ffmpeg, FFmpegNotFound)
     }
 
-    if (checks.length === 1) {
-      const value = checks[0]
-      if (value && this.#checked[value] === true) {
-        return
-      }
+    if (ffprobe) {
+      await ensureTool(ffprobe, FFprobeNotFound)
     }
-
-    const rechecks = checks.filter(check => this.#checked[check] === "uncheck")
-    const checking = await checkCommands(rechecks);
-
-    if (checking === "ffmpeg") {
-      this.#checked.ffmpeg = false
-      throw new FFmpegNotFound();
-    } else if (checking === "ffprobe") {
-      this.#checked.ffprobe = false
-      throw new FFprobeNotFound();
-    }
-
-    rechecks.forEach(check => {
-      if (["ffmpeg", "ffprobe"].includes(check)) {
-        this.#checked[check] = true
-      }
-    });
   }
 
   async #preProcessing(destination: string) {
@@ -267,16 +239,7 @@ export class Video implements VideoInterface {
     return result;
   }
 
-  // trimming the video
-  async trim(
-    start: number,
-    end: number,
-    destination: string,
-    options?: VideoTrimOption,
-  ): Promise<string> {
-    await this.#preProcessing(destination);
-
-    // check the start and destination
+  async #checkSeconds(start: unknown, end: unknown, duration: number): Promise<{ start: number, end: number }> {
     if (!isNumber(start)) {
       throw new InvalidSecond({
         given: start,
@@ -293,8 +256,8 @@ export class Video implements VideoInterface {
       });
     }
 
-    const startSecond = Number(start);
-    const endSecond = Number(end);
+    const startSecond = Number(start)
+    const endSecond = Number(start)
 
     if (!Number.isFinite(startSecond)) {
       throw new InvalidSecond({
@@ -331,25 +294,38 @@ export class Video implements VideoInterface {
       });
     }
 
-    const { video } = await this.#meta();
-
-    if (endSecond > video.duration) {
+    if (endSecond > duration) {
       throw new InvalidSecond({
         given: {
-          duration: video.duration,
-          end: endSecond,
+          duration: duration,
+          end: end,
         },
         reason: "end is greater than video duration",
         type: "limit",
       });
     }
 
+    return { start: startSecond, end: endSecond }
+  }
+
+  // trimming the video
+  async trim(
+    start: number,
+    end: number,
+    destination: string,
+    options?: VideoTrimOption,
+  ): Promise<string> {
+    await this.#preProcessing(destination);
+    const { video } = await this.#meta();
+
+    const seconds = await this.#checkSeconds(start, end, video.duration)
+
     const result = await trimCommand(
       this.#input,
       destination,
-      endSecond - startSecond,
-      startSecond,
-      endSecond,
+      seconds.end - seconds.start,
+      seconds.start,
+      seconds.end,
       options?.onProgress,
       options,
       options?.name
@@ -365,46 +341,8 @@ export class Video implements VideoInterface {
   ): Promise<string> {
     await this.#preProcessing(destination);
 
-    if (!isNumber(second)) {
-      throw new InvalidSecond({
-        given: second,
-        reason: "trim second is not number",
-        type: "second",
-      });
-    }
-
-    const start = Number(second);
-
-    if (start < 0) {
-      throw new InvalidSecond({
-        given: start,
-        reason: "start second is not positive",
-        type: "second",
-      });
-    }
-
-    if (!Number.isFinite(start)) {
-      throw new InvalidSecond({
-        given: start,
-        reason: "trim second is not finite",
-        type: "second",
-      });
-    }
-
     const { video } = await this.#meta();
-
-    const end = video.duration;
-
-    if (end - start <= 0) {
-      throw new InvalidSecond({
-        given: {
-          duration: end,
-          second: start,
-        },
-        reason: "second is greater than video duration",
-        type: "limit",
-      });
-    }
+    const { start, end } = await this.#checkSeconds(second, video.duration, video.duration)
 
     const result = await trimCommand(
       this.#input,
@@ -427,53 +365,8 @@ export class Video implements VideoInterface {
   ): Promise<string> {
     await this.#preProcessing(destination);
 
-    if (!isNumber(second)) {
-      throw new InvalidSecond({
-        given: second,
-        reason: "trim second is not number",
-        type: "second",
-      });
-    }
-
-    const start = 0;
-    const end = Number(second);
-
-    if (end < 0) {
-      throw new InvalidSecond({
-        given: end,
-        reason: "end second is not positive",
-        type: "second",
-      });
-    }
-
-    if (!Number.isFinite(end)) {
-      throw new InvalidSecond({
-        given: end,
-        reason: "trim second is not finite",
-        type: "second",
-      });
-    }
-
     const { video } = await this.#meta();
-
-    if (end > video.duration) {
-      throw new InvalidSecond({
-        given: {
-          duration: video.duration,
-          end: end,
-        },
-        reason: "end is greater than video duration",
-        type: "limit",
-      });
-    }
-
-    if (end === 0) {
-      throw new InvalidSecond({
-        given: end,
-        reason: "end is at 0 second",
-        type: "second",
-      });
-    }
+    const { start, end } = await this.#checkSeconds(0, second, video.duration)
 
     const result = await trimCommand(
       this.#input,
@@ -496,44 +389,8 @@ export class Video implements VideoInterface {
   ): Promise<Array<string>> {
     await this.#preProcessing(destination);
 
-    if (!isNumber(second)) {
-      throw new InvalidSecond({
-        given: second,
-        reason: "split second is not number",
-        type: "second",
-      });
-    }
-
-    const start = Number(second);
-
-    if (!Number.isFinite(start)) {
-      throw new InvalidSecond({
-        given: start,
-        reason: "split second is not finite",
-        type: "second",
-      });
-    }
-
-    if (start <= 0) {
-      throw new InvalidSecond({
-        given: start,
-        reason: "end second is not positive",
-        type: "second",
-      });
-    }
-
     const { video } = await this.#meta();
-
-    if (video.duration <= start) {
-      throw new InvalidSecond({
-        given: {
-          duration: video.duration,
-          second: start,
-        },
-        reason: "split second is greater than video duration",
-        type: "limit",
-      });
-    }
+    const { start } = await this.#checkSeconds(second, video.duration, video.duration)
 
     const results = await splitCommand(
       this.#input,
