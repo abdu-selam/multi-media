@@ -92,14 +92,14 @@ export const audioConvertArgs = (
   return terminalArgs;
 };
 
-export const trimVideoArgs = async (
+export const trimVideoArgs = (
   input: string,
   output: string,
   start: number,
   end: number,
   options?: VideoTrimOption | VideoSplitOption,
   name?: string
-): Promise<Array<string>> => {
+): Array<string> => {
   const ext = path.parse(input).ext.slice(1).toLowerCase()
 
   const key = (Object.hasOwn(videoFormats, ext) ? ext : "mp4") as VideoMimeTypes;

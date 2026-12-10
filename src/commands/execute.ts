@@ -117,7 +117,7 @@ export const conversionCommand = async (
     return result;
   } catch (error) {
     if (error instanceof FFmpegError) {
-      const file = error.details?.output as string
+      const file = error.details?.path as string
       if (file) {
         await deleteFile(file)
       }
@@ -142,7 +142,7 @@ export const toAudioCommand = async (
     return result;
   } catch (error) {
     if (error instanceof FFmpegError) {
-      const file = error.details?.output as string
+      const file = error.details?.path as string
       if (file) {
         await deleteFile(file)
       }
@@ -162,7 +162,7 @@ export const trimCommand = async (
   options?: VideoTrimOption | VideoSplitOption,
   name?: string
 ): Promise<string> => {
-  const args: Array<string> = await trimVideoArgs(
+  const args: Array<string> = trimVideoArgs(
     input,
     output,
     start,
@@ -177,7 +177,7 @@ export const trimCommand = async (
     return result;
   } catch (error) {
     if (error instanceof FFmpegError) {
-      const file = error.details?.output as string
+      const file = error.details?.path as string
       if (file) {
         await deleteFile(file)
       }
@@ -196,7 +196,7 @@ export const splitCommand = async (
   onProgressV2?: onProgress,
   options?: VideoSplitOption,
 ): Promise<Array<string>> => {
-  const argsStart: Array<string> = await trimVideoArgs(
+  const argsStart: Array<string> = trimVideoArgs(
     input,
     output,
     0,
@@ -204,7 +204,7 @@ export const splitCommand = async (
     options,
     options?.nameV1
   );
-  const argsEnd: Array<string> = await trimVideoArgs(
+  const argsEnd: Array<string> = trimVideoArgs(
     input,
     output,
     start,
@@ -226,7 +226,10 @@ export const splitCommand = async (
       succeeded.map(s => deleteFile(s.value))
     )
 
-    const errors = failed.map(f => f.reason)
+    const errors: FFmpegError[] = failed.map(f => f.reason)
+    await Promise.allSettled(
+      errors.map(e => deleteFile(e.details?.path as string))
+    )
 
     throw new SplitFFmpegError(`Error on splitting video \`${input}\``, errors)
   }

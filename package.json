@@ -1,7 +1,7 @@
 {
   "name": "nodemediajs",
   "version": "3.2.5",
-  "description": "Powerful video processing package that allow you to handle videos easily with ffmpeg.",
+  "description": "Powerful video processing package on top of ffmpeg.",
   "license": "MIT",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
@@ -40,20 +40,12 @@
   },
   "keywords": [
     "video",
-    "video-processing",
     "nodemediajs",
-    "video processing",
-    "processor",
     "ffmpeg",
     "ffprobe",
-    "video-converter",
-    "video-metadata",
-    "video-trimmer",
-    "video-splitter",
-    "audio-extraction",
-    "media-processing",
     "node-media",
-    "node-media-js"
+    "multimedia",
+    "audio"
   ],
   "author": "Abduselam Awel",
   "repository": {

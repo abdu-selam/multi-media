@@ -241,67 +241,63 @@ export class Video implements VideoInterface {
 
   async #checkSeconds(start: unknown, end: unknown, duration: number): Promise<{ start: number, end: number }> {
     if (!isNumber(start)) {
-      throw new InvalidSecond({
-        given: start,
-        reason: "start second is not number",
-        type: "second",
-      });
+      throw new InvalidSecond(
+        "Expected a non-negative finite number for the timestamp.",
+        {
+          start: start,
+          end: end,
+          duration,
+        });
     }
 
     if (!isNumber(end)) {
-      throw new InvalidSecond({
-        given: end,
-        reason: "end second is not number",
-        type: "second",
+      throw new InvalidSecond("Expected a non-negative finite number for the timestamp.", {
+        start: start,
+        end: end,
+        duration,
       });
     }
 
     const startSecond = Number(start)
-    const endSecond = Number(start)
+    const endSecond = Number(end)
 
     if (!Number.isFinite(startSecond)) {
-      throw new InvalidSecond({
-        given: startSecond,
-        reason: "start second is not finite",
-        type: "second",
+      throw new InvalidSecond("Expected a non-negative finite number for the timestamp.", {
+        start: startSecond,
+        end: endSecond,
+        duration,
       });
     }
 
     if (!Number.isFinite(endSecond)) {
-      throw new InvalidSecond({
-        given: endSecond,
-        reason: "end second is not finite",
-        type: "second",
+      throw new InvalidSecond("Expected a non-negative finite number for the timestamp.", {
+        start: startSecond,
+        end: endSecond,
+        duration,
       });
     }
 
     if (startSecond < 0) {
-      throw new InvalidSecond({
-        given: startSecond,
-        reason: "start second is not positive",
-        type: "second",
+      throw new InvalidSecond("Expected a non-negative finite number for the timestamp.", {
+        start: startSecond,
+        end: endSecond,
+        duration,
       });
     }
 
     if (endSecond - startSecond <= 0) {
-      throw new InvalidSecond({
-        given: {
-          start: startSecond,
-          end: endSecond,
-        },
-        reason: "end is less than start",
-        type: "diff",
+      throw new InvalidSecond("Start time must be less than end time.", {
+        start: startSecond,
+        end: endSecond,
+        duration,
       });
     }
 
     if (endSecond > duration) {
-      throw new InvalidSecond({
-        given: {
-          duration: duration,
-          end: end,
-        },
-        reason: "end is greater than video duration",
-        type: "limit",
+      throw new InvalidSecond("End time exceeds the video duration.", {
+        start: startSecond,
+        end: endSecond,
+        duration,
       });
     }
 

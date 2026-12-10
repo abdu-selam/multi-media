@@ -49,12 +49,16 @@ export const runConverter = (
             if (code === 0) {
                 resolve(`${args[args.length - 1]}`);
             } else {
-                reject(new FFmpegError(`FFmpeg exited with code ${code}.\n${err}`, { output: String(args[args.length - 1]) }));
+                reject(new FFmpegError(`FFmpeg process failed with exit code ${code}.\n${err}`, {
+                    output: err,
+                    path: String(args.at(-1))
+                }));
             }
         });
 
         ffmpeg.on("error", (error) => {
-            reject(error);
+            const finalErr = new FFmpegError("Failed to execute FFmpeg.", { output: err, path: String(args.at(-1)) }, error)
+            reject(finalErr);
         });
     });
 };

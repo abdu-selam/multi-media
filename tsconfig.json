@@ -10,6 +10,12 @@
     "module": "nodenext",
     "target": "esnext",
     "types": ["node"],
+    "strict": true,
+    "noImplicitReturns": true,
+    "noImplicitOverride": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
     // For nodejs:
     // "lib": ["esnext"],
     // "types": ["node"],

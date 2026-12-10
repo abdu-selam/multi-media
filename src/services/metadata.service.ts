@@ -58,10 +58,6 @@ export const videoMetaDataPreparer = (
 ): VideoMetaData => {
   const { streams, format } = data;
 
-  const video = streams.find(
-    (stream: Record<string, string | number>) => stream.codec_type === "video",
-  );
-
   const videoMeta: VideoMetaData = {
     codecName: "",
     codecLongName: "",
@@ -72,6 +68,14 @@ export const videoMetaDataPreparer = (
     aspectRatio: undefined,
     duration: 0,
   };
+
+  if (!streams) {
+    return videoMeta
+  }
+
+  const video = streams.find(
+    (stream: Record<string, string | number>) => stream.codec_type === "video",
+  );
 
   if (!!video) {
     videoMeta.codecName = video.codec_name;
@@ -98,11 +102,6 @@ export const audioMetaDataPreparer = (
   data: Record<string, any>,
 ): AudioMetaData => {
   const { streams } = data;
-
-  const audio = streams.find(
-    (stream: Record<string, string | number>) => stream.codec_type === "audio",
-  );
-
   const audioMeta: AudioMetaData = {
     codecName: "",
     codecLongName: "",
@@ -111,6 +110,14 @@ export const audioMetaDataPreparer = (
     bitrate: undefined,
     duration: undefined,
   };
+
+  if (!streams) {
+    return audioMeta
+  }
+
+  const audio = streams.find(
+    (stream: Record<string, string | number>) => stream.codec_type === "audio",
+  );
 
   if (!!audio) {
     audioMeta.codecName = audio.codec_name;
