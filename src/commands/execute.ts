@@ -2,18 +2,66 @@ import {
   audioConvertArgs,
   trimVideoArgs,
   videoConvertArgs,
-} from "../data/genArgs.js";
-import { FFmpegError, SplitFFmpegError } from "../errors/video.error.js";
+} from "../services/args.service.js";
+import { FFmpegError, FFprobeNotFound, SplitFFmpegError } from "../errors/video.error.js";
 import type {
   AudioMimeTypes,
   onProgress,
+  ProbeStream,
   VideoMimeTypes,
   VideoOption,
   VideoSplitOption,
   VideoTrimOption,
 } from "../types/video.types.js";
+import { ensureTool } from "../utils/cacheTools.js";
 import { deleteFile } from "../utils/fileHelper.js";
-import { runConverter, runTerminal } from "../utils/terminalHelper.js";
+import { runConverter, runTerminal } from "./terminal.js";
+
+export const isVideoCommand = async (path: string): Promise<boolean> => {
+  await ensureTool("ffprobe", FFprobeNotFound)
+
+
+  try {
+    const { stdout } = await runTerminal("ffprobe", [
+      "-v",
+      "error",
+      "-show_entries",
+      "format=format_name",
+      "-show_entries",
+      "stream=codec_type,codec_name:stream_disposition=attached_pic",
+      "-of",
+      "json",
+      path,
+    ]);
+
+    const data = JSON.parse(stdout);
+
+    const imageFormats = [
+      "webp",
+      "gif",
+      "apng",
+      "png_pipe",
+      "jpeg_pipe",
+      "webp_pipe",
+      "image2",
+    ];
+
+    const formats = data.format?.format_name?.split(",") ?? [];
+
+    if (formats.some((format: string) => imageFormats.includes(format))) {
+      return false;
+    }
+
+    return (
+      data.streams?.some(
+        (stream: ProbeStream) =>
+          stream.codec_type === "video" && stream.disposition?.attached_pic !== 1,
+      ) ?? false
+    );
+  } catch (error) {
+    return false;
+  }
+};
 
 export const metaDataCommand = async (
   path: string,
@@ -44,25 +92,6 @@ export const formatDataCommand = async (
     "-print_format",
     "json",
     "-show_format",
-    path,
-  ]);
-
-  const metadata = JSON.parse(stdout);
-
-  return {
-    ...metadata,
-  };
-};
-
-export const streamDataCommand = async (
-  path: string,
-): Promise<object | never> => {
-  const { stdout } = await runTerminal("ffprobe", [
-    "-v",
-    "quiet",
-    "-print_format",
-    "json",
-    "-show_streams",
     path,
   ]);
 

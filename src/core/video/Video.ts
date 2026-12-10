@@ -14,6 +14,7 @@ import type {
 import {
   conversionCommand,
   formatDataCommand,
+  isVideoCommand,
   metaDataCommand,
   splitCommand,
   toAudioCommand,
@@ -25,12 +26,11 @@ import {
   formatMetaDataPreparer,
   metaDataPreparer,
   videoMetaDataPreparer,
-} from "../../utils/terminalHelper.js";
+} from "../../services/metadata.service.js";
 import {
-  isVideoCommand,
   isVideo as isVideoHelper,
 } from "../../commands/checking.js";
-import { checkCommands, isNumber } from "../../utils/validators.js";
+import { isNumber } from "../../utils/validators.js";
 import { isDirectory, isFile } from "../../utils/fileHelper.js";
 import {
   DirectoryNotFound,

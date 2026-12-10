@@ -170,3 +170,9 @@ export interface FFmpegProgressData {
   speed?: string | undefined;
   status: "continue" | "end";
 }
+
+export type ProbeStream = {
+  codec_type?: string;
+  codec_name?: string;
+  disposition?: { attached_pic?: number };
+};

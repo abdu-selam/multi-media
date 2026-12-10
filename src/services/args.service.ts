@@ -10,7 +10,7 @@ import type {
 import path from "node:path";
 import { generateName } from "../utils/helper.js";
 import { InvalidMime } from "../errors/video.error.js";
-import { AUDIO_COMMAND_FLAGS, audioFormats, videoFormats } from "./formats.js";
+import { AUDIO_COMMAND_FLAGS, audioFormats, videoFormats } from "../data/formats.js";
 
 export const videoConvertArgs = (
   input: string,
