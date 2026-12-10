@@ -40,21 +40,19 @@
   "keywords": [
     "video",
     "video-processing",
-    "multi-media",
+    "nodemediajs",
     "video processing",
     "processor",
-    "typescript",
-    "nodejs",
     "ffmpeg",
     "ffprobe",
     "video-converter",
     "video-metadata",
     "video-trimmer",
     "video-splitter",
-    "audio",
     "audio-extraction",
     "media-processing",
-    "multimedia"
+    "node-media",
+    "node-media-js"
   ],
   "author": "Abduselam Awel",
   "repository": {

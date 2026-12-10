@@ -37,16 +37,12 @@ pnpm add nodemediajs
 
 ### Verify Installation
 
-After installing the package, you can verify that it has been added successfully by checking your `package.json` file.
+After installing the package, you can verify with `version` property exported from nodemediajs.
 
-You should see `nodemediajs` listed under your project dependencies:
+```ts
+import { version } from "nodemediajs";
 
-```json
-{
-  "dependencies": {
-    "nodemediajs": "^3.*.*"
-  }
-}
+console.log(version) // logs version of nodemediajs
 ```
 
 ## Guide Overview

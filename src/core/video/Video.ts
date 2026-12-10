@@ -41,8 +41,10 @@ import {
   NotFile,
   NotVideo,
 } from "../../errors/video.error.js";
+import version from "../../version.js"
 
 export class Video implements VideoInterface {
+  static readonly version = version
   constructor(public input: string) { }
 
   // Meta data related methods
