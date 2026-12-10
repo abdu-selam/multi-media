@@ -3,6 +3,7 @@ import {
   trimVideoArgs,
   videoConvertArgs,
 } from "../data/genArgs.js";
+import { SplitFFmpegError } from "../errors/video.error.js";
 import type {
   AudioMimeTypes,
   onProgress,
@@ -11,6 +12,7 @@ import type {
   VideoSplitOption,
   VideoTrimOption,
 } from "../types/video.types.js";
+import { deleteFile } from "../utils/fileHelper.js";
 import { runConverter, runTerminal } from "../utils/terminalHelper.js";
 
 export const metaDataCommand = async (
@@ -149,10 +151,24 @@ export const splitCommand = async (
     options?.nameV2
   );
 
-  const results = await Promise.all([
+  const results = await Promise.allSettled([
     runConverter(argsStart, start, onProgressV1),
     runConverter(argsEnd, duration - start, onProgressV2),
   ]);
 
-  return results;
+  const succeeded = results.filter(r => r.status === "fulfilled")
+  const failed = results.filter(r => r.status === "rejected")
+
+  if (failed.length > 0) {
+    await Promise.allSettled(
+      succeeded.map(s => deleteFile(s.value))
+    )
+
+    const errors = failed.map(f => f.reason)
+
+    throw new SplitFFmpegError(`Error on splitting video \`${input}\``, errors)
+  }
+
+  return succeeded.map(s => s.value);
+
 };

@@ -38,4 +38,5 @@ export const errorCodes = {
   InvalidVideoMime: "INVALID_VIDEO_MIME",
   InvalidAudioMime: "INVALID_AUDIO_MIME",
   FFmpegError: "FFMPEG_ERROR",
+  SplitFFmpegError: "SPLIT_ERROR",
 };

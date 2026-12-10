@@ -1,17 +1,12 @@
 import { defineConfig } from "tsdown";
 
 export default defineConfig({
-  entry: ["./src/**/*ts"],
+  entry: ["./src/index.ts", "./src/errors/index.ts"],
   dts: true,
-  minify: true,
   clean: true,
-  treeshake: true,
-  format: {
-    esm: {
-      target: ["es2015"],
-    },
-    cjs: {
-      target: ["node20"],
-    },
-  },
+  sourcemap: true,
+  minify: false,
+  format: ["esm", "cjs"],
+  target: "node20",
+  platform: "node"
 });

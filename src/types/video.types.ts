@@ -49,7 +49,7 @@ export interface VideoInterface {
 }
 
 export type onProgress = (
-  progressData: Record<string, string | number | undefined>,
+  progressData: FFmpegProgressData,
 ) => void;
 
 export type VideoOption = {

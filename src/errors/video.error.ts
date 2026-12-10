@@ -21,7 +21,7 @@ export class FFprobeNotFound extends MultimediaError {
     super({
       message: "ffprobe does not exist on this system or on the systems path",
       code: errorCodes.FFprobeNotFound,
-      suggestion: "Install ffbrobe on your system and add it to path variable",
+      suggestion: "Install ffprobe on your system and add it to path variable",
     });
     this.name = "FFprobeNotFound";
   }
@@ -94,7 +94,7 @@ export class InvalidSecond extends MultimediaError {
       details.type === "second"
         ? `Pass only positive finite numbers. negative numbers and infinite number are not acceptable`
         : details.type === "limit"
-          ? `Make End second less than or qual to video duration`
+          ? `Make End second less than or equal to video duration`
           : `End second must be greater than the start second`;
 
     super({
@@ -115,6 +115,13 @@ export class FFmpegError extends MultimediaError {
   constructor(message: string, error: unknown) {
     super({ message, code: errorCodes.FFmpegError, cause: error });
     this.name = "FFmpegError";
+  }
+}
+
+export class SplitFFmpegError extends MultimediaError {
+  constructor(message: string, errors: unknown[]) {
+    super({ message, code: errorCodes.SplitFFmpegError, details: { errors } });
+    this.name = "SplitFFmpegError";
   }
 }
 

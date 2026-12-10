@@ -64,7 +64,7 @@
   },
   "homepage": "https://nodemediajs.netlify.app",
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "devDependencies": {
     "@types/node": "^26.4.0",

@@ -100,26 +100,46 @@ export const trimVideoArgs = async (
   options?: VideoTrimOption | VideoSplitOption,
   name?: string
 ): Promise<Array<string>> => {
-  const ext = path.parse(input).ext;
+  const ext = path.parse(input).ext.slice(1).toLowerCase()
+
+  const key = (Object.hasOwn(videoFormats, ext) ? ext : "mp4") as VideoMimeTypes;
+  const config = videoFormats[key]
+
+  const baseName =
+    name && name.trim()
+      ? path.basename(name.trim())
+      : generateName(config.extension);
+
+  const videoName = baseName.endsWith(`.${config.extension}`) ?
+    baseName : `${baseName}.${config.extension}`
+  let outputPath = path.join(output, videoName);
+
+  const duration = end - start
+
   const terminalArgs: Array<string> = [
+    "-y",
+    "-ss", start.toFixed(3),
     "-i",
     input,
-    "-ss",
-    `${start}`,
-    "-t",
-    `${end - start}`,
+    "-t", duration.toFixed(3),
+    "-map", "0:v?",
+    "-map", "0:a?",
   ];
 
   if (options?.copy) {
-    terminalArgs.push("-c", "copy");
+    terminalArgs.push("-c", "copy", "-avoid_negative_ts", "make_zero");
   } else {
-    terminalArgs.push("-c:v", "libx264", "-c:a", "aac");
+    terminalArgs.push(
+      "-c:v", config.videoCodec, ...(config.videoArgs ?? []),
+      "-c:a", config.audioCodec, ...(config.audioArgs ?? [])
+    );
   }
 
-  const videoName = typeof name === "string" ? name : generateName(ext);
-  let outputPath = path.join(output, videoName);
 
-  terminalArgs.push("-progress", "pipe:1", "-nostats", outputPath);
+  terminalArgs.push(
+    ...(config.outputArgs ?? []), "-f", config.ffmpegFormat,
+    "-progress", "pipe:1", "-nostats", outputPath
+  );
 
   return terminalArgs;
 };

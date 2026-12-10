@@ -45,23 +45,72 @@ import version from "../../version.js"
 
 export class Video implements VideoInterface {
   static readonly version = version
-  constructor(public input: string) { }
+  #input: string
+
+  #checked: {
+    ffmpeg: boolean | "uncheck",
+    ffprobe: boolean | "uncheck",
+    isVideo: "uncheck" | "file" | "video" | null
+  } = {
+      ffmpeg: "uncheck",
+      ffprobe: "uncheck",
+      isVideo: "uncheck"
+    }
+
+  constructor(input: string) {
+    this.#input = input
+  }
+
+  get input(): string {
+    return this.#input
+  }
+
+  set input(value: string) {
+    this.#input = value
+
+    this.#checked = {
+      ffmpeg: "uncheck",
+      ffprobe: "uncheck",
+      isVideo: "uncheck"
+    }
+  }
 
   // Meta data related methods
   async #isVideo(): Promise<void | never> {
-    const isFileResult = await isFile(this.input);
-    if (!isFileResult) throw new NotFile({ input_path: this.input });
+    if (this.#checked.isVideo === "uncheck") {
+      const isFileResult = await isFile(this.#input);
+      if (!isFileResult) {
+        this.#checked.isVideo = null
+        throw new NotFile({ input_path: this.#input })
+      }
 
-    const isVideoResult = await isVideoCommand(this.input);
+      const isVideoResult = await isVideoCommand(this.#input);
 
-    if (!isVideoResult) {
-      throw new NotVideo({ input_path: this.input });
+      if (!isVideoResult) {
+        this.#checked.isVideo = "file"
+        throw new NotVideo({ input_path: this.#input });
+      }
+      this.#checked.isVideo = "video"
+      return
+    }
+
+    switch (this.#checked.isVideo) {
+      case "file":
+        throw new NotVideo({ input_path: this.#input });
+        break;
+
+      case null:
+        throw new NotFile({ input_path: this.#input })
+        break;
+
+      default:
+        break;
     }
   }
 
   async videoMeta(): Promise<VideoMetaData> {
     await this.#isVideo();
-    const data = await metaDataCommand(this.input);
+    const data = await metaDataCommand(this.#input);
 
     const metaData = videoMetaDataPreparer(data);
 
@@ -70,7 +119,7 @@ export class Video implements VideoInterface {
 
   async audioMeta(): Promise<AudioMetaData> {
     await this.#isVideo();
-    const data = await metaDataCommand(this.input);
+    const data = await metaDataCommand(this.#input);
 
     const metaData = audioMetaDataPreparer(data);
 
@@ -79,14 +128,14 @@ export class Video implements VideoInterface {
 
   async fileMeta(): Promise<FileMetaData> {
     await this.#isVideo();
-    const data = await fileMetaDataPreparer(this.input);
+    const data = await fileMetaDataPreparer(this.#input);
 
     return data;
   }
 
   async formatMeta(): Promise<FormatMetaData> {
     await this.#isVideo();
-    const data = await formatDataCommand(this.input);
+    const data = await formatDataCommand(this.#input);
 
     const metaData = formatMetaDataPreparer(data);
 
@@ -95,9 +144,9 @@ export class Video implements VideoInterface {
 
   async meta(): Promise<MetaData> {
     await this.#isVideo();
-    const data = await metaDataCommand(this.input);
+    const data = await metaDataCommand(this.#input);
 
-    const metaData = await metaDataPreparer(data, this.input);
+    const metaData = await metaDataPreparer(data, this.#input);
 
     return metaData;
   }
@@ -112,16 +161,16 @@ export class Video implements VideoInterface {
   }
 
   async #meta(): Promise<MetaData> {
-    const data = await metaDataCommand(this.input);
+    const data = await metaDataCommand(this.#input);
 
-    const metaData = await metaDataPreparer(data, this.input);
+    const metaData = await metaDataPreparer(data, this.#input);
 
     return metaData;
   }
 
   // basic file operations
   async isVideo(): Promise<boolean> {
-    const result = await isVideoHelper(this.input);
+    const result = await isVideoHelper(this.#input);
     return result;
   }
 
@@ -133,19 +182,37 @@ export class Video implements VideoInterface {
 
   // mime changers
   async #checkCommands(checks: Array<"ffmpeg" | "ffprobe">) {
-    const checking = await checkCommands(checks);
+    const preCheck = this.#checked.ffmpeg === true && this.#checked.ffprobe === true
+    if (preCheck) {
+      return
+    }
+
+    if (checks.length === 1) {
+      const value = checks[0]
+      if (value && this.#checked[value] === true) {
+        return
+      }
+    }
+
+    const rechecks = checks.filter(check => this.#checked[check] !== "uncheck")
+    const checking = await checkCommands(rechecks);
 
     if (checking === "ffmpeg") {
+      this.#checked.ffmpeg = false
       throw new FFmpegNotFound();
     } else if (checking === "ffprobe") {
+      this.#checked.ffprobe = false
       throw new FFprobeNotFound();
     }
+
+    rechecks.forEach(check => {
+      if (check in ["ffmpeg", "ffprobe"]) {
+        this.#checked[check] = true
+      }
+    });
   }
 
   async #preProcessing(destination: string) {
-    await this.#checkCommands(["ffmpeg"]);
-    await this.#isVideo();
-    // check to
     if (typeof destination !== "string") {
       throw new InvalidPath({ given: destination });
     }
@@ -155,6 +222,9 @@ export class Video implements VideoInterface {
     if (!isOutputPath) {
       throw new DirectoryNotFound({ input: destination });
     }
+
+    await this.#checkCommands(["ffmpeg"]);
+    await this.#isVideo();
   }
 
   async toMime(
@@ -167,7 +237,7 @@ export class Video implements VideoInterface {
     const { video } = await this.#meta();
 
     const result = await conversionCommand(
-      this.input,
+      this.#input,
       destination,
       type,
       video.duration,
@@ -177,7 +247,6 @@ export class Video implements VideoInterface {
     return result;
   }
 
-  // video to audio changer
   async toAudio(
     type: AudioMimeTypes,
     destination: string,
@@ -188,7 +257,7 @@ export class Video implements VideoInterface {
     const { video } = await this.#meta();
 
     const result = await toAudioCommand(
-      this.input,
+      this.#input,
       destination,
       type,
       video.duration,
@@ -276,7 +345,7 @@ export class Video implements VideoInterface {
     }
 
     const result = await trimCommand(
-      this.input,
+      this.#input,
       destination,
       endSecond - startSecond,
       startSecond,
@@ -338,7 +407,7 @@ export class Video implements VideoInterface {
     }
 
     const result = await trimCommand(
-      this.input,
+      this.#input,
       destination,
       end - start,
       start,
@@ -407,7 +476,7 @@ export class Video implements VideoInterface {
     }
 
     const result = await trimCommand(
-      this.input,
+      this.#input,
       destination,
       end - start,
       start,
@@ -459,7 +528,7 @@ export class Video implements VideoInterface {
     }
 
     const results = await splitCommand(
-      this.input,
+      this.#input,
       destination,
       video.duration,
       start,

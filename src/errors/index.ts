@@ -8,4 +8,5 @@ export {
   InvalidSecond,
   DirectoryNotFound,
   NotFile,
+  SplitFFmpegError
 } from "./video.error.js";
