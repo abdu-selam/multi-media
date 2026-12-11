@@ -226,7 +226,7 @@ export const splitCommand = async (
       succeeded.map(s => deleteFile(s.value))
     )
 
-    const errors: FFmpegError[] = failed.map(f => f.reason)
+    const errors: unknown[] = failed.map(f => f.reason)
 
     throw new SplitFFmpegError(`Error on splitting video \`${input}\``, errors)
   }

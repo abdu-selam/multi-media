@@ -5,15 +5,15 @@ type Tool = "ffmpeg" | "ffprobe";
 const toolChecks = new Map<Tool, Promise<void>>();
 
 const isCommandExist = async (
-  tool: string,
-  args: Array<string>,
+    tool: string,
+    args: Array<string>,
 ): Promise<boolean> => {
-  try {
-    await runTerminal(tool, args);
-    return true;
-  } catch (error) {
-    return false;
-  }
+    try {
+        await runTerminal(tool, args);
+        return true;
+    } catch (error) {
+        return false;
+    }
 };
 
 const checkCommands = async (
