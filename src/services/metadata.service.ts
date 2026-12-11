@@ -36,21 +36,16 @@ export const formatMetaDataPreparer = (
 ): FormatMetaData => {
   const { format } = data;
 
-  const formatMeta: FormatMetaData = {
-    name: "",
-    longName: "",
-    duration: undefined,
-    bitrate: undefined,
-  }
-
   if (format) {
-    formatMeta.name = format.format_name
-    formatMeta.longName = format.format_long_name
-    formatMeta.duration = isNumber(format.duration) ? Number(format.duration) : undefined
-    formatMeta.bitrate = isNumber(format.bit_rate) ? Number(format.bit_rate) : undefined
+    return {
+      name: format.format_name,
+      longName: format.format_long_name,
+      duration: isNumber(format.duration) ? Number(format.duration) : undefined,
+      bitrate: isNumber(format.bit_rate) ? Number(format.bit_rate) : undefined
+    }
   }
 
-  return formatMeta;
+  return {};
 };
 
 export const videoMetaDataPreparer = (
@@ -58,24 +53,15 @@ export const videoMetaDataPreparer = (
 ): VideoMetaData => {
   const { streams, format } = data;
 
-  const videoMeta: VideoMetaData = {
-    codecName: "",
-    codecLongName: "",
-    width: 0,
-    height: 0,
-    frameRate: "",
-    bitrate: undefined,
-    aspectRatio: undefined,
-    duration: 0,
-  };
+  if (!streams)
+    return {}
 
-  if (!streams) {
-    return videoMeta
-  }
 
   const video = streams.find(
     (stream: Record<string, string | number>) => stream.codec_type === "video",
   );
+
+  const videoMeta: VideoMetaData = {};
 
   if (!!video) {
     videoMeta.codecName = video.codec_name;
@@ -102,23 +88,16 @@ export const audioMetaDataPreparer = (
   data: Record<string, any>,
 ): AudioMetaData => {
   const { streams } = data;
-  const audioMeta: AudioMetaData = {
-    codecName: "",
-    codecLongName: "",
-    sampleRate: 0,
-    channels: 0,
-    bitrate: undefined,
-    duration: undefined,
-  };
 
-  if (!streams) {
-    return audioMeta
-  }
+  if (!streams)
+    return {}
+
 
   const audio = streams.find(
     (stream: Record<string, string | number>) => stream.codec_type === "audio",
   );
 
+  const audioMeta: AudioMetaData = {};
   if (!!audio) {
     audioMeta.codecName = audio.codec_name;
     audioMeta.codecLongName = audio.codec_long_name;
@@ -132,9 +111,7 @@ export const audioMetaDataPreparer = (
       : audio.duration;
   }
 
-  return {
-    ...audioMeta,
-  };
+  return audioMeta;
 };
 
 export const fileMetaDataPreparer = async (

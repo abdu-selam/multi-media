@@ -78,6 +78,8 @@ export class NotFile extends MultimediaError {
       },
       suggestion: "Provide a valid file path.",
     });
+
+    this.name = "NotFile"
   }
 }
 
@@ -85,7 +87,7 @@ export class InvalidSecond extends MultimediaError {
   constructor(message: string, details: {
     start: unknown,
     end: unknown,
-    duration: number,
+    duration: number | undefined,
   }) {
     super({
       message,
@@ -115,6 +117,8 @@ export class FFmpegError extends MultimediaError {
         "Check the FFmpeg output for additional information.",
       cause,
     });
+
+    this.name = "FFmpegError"
   }
 }
 
@@ -133,6 +137,8 @@ export class SplitFFmpegError extends MultimediaError {
       suggestion:
         "Inspect individual processing errors to identify which segments failed.",
     });
+
+    this.name = "SplitFFmpegError"
   }
 }
 

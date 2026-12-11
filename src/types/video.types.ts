@@ -55,12 +55,14 @@ export type onProgress = (
 export type VideoOption = {
   onProgress?: onProgress;
   name?: string;
+  overide?: boolean
 };
 
 export type VideoTrimOption = {
   onProgress?: onProgress;
   copy?: boolean;
   name?: string;
+  overide?: boolean
 };
 
 export type VideoSplitOption = {
@@ -69,6 +71,7 @@ export type VideoSplitOption = {
   onProgressV2?: onProgress;
   nameV1?: string;
   nameV2?: string;
+  overide?: boolean
 };
 
 export interface FileMetaData {
@@ -83,30 +86,30 @@ export interface FileMetaData {
 }
 
 export interface FormatMetaData {
-  name: string;
-  longName: string;
-  duration: number | undefined;
-  bitrate: number | undefined;
+  name?: string;
+  longName?: string;
+  duration?: number | undefined;
+  bitrate?: number | undefined;
 }
 
 export interface VideoMetaData {
-  codecName: string;
-  codecLongName: string;
-  width: number;
-  height: number;
-  frameRate: string;
-  bitrate: number | undefined;
-  aspectRatio: string | undefined;
-  duration: number;
+  codecName?: string;
+  codecLongName?: string;
+  width?: number;
+  height?: number;
+  frameRate?: string;
+  bitrate?: number | undefined;
+  aspectRatio?: string | undefined;
+  duration?: number;
 }
 
 export interface AudioMetaData {
-  codecName: string;
-  codecLongName: string;
-  sampleRate: number;
-  channels: number;
-  bitrate: number | undefined;
-  duration: number | undefined;
+  codecName?: string;
+  codecLongName?: string;
+  sampleRate?: number;
+  channels?: number;
+  bitrate?: number | undefined;
+  duration?: number | undefined;
 }
 
 export interface MetaData {

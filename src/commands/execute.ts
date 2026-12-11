@@ -227,9 +227,6 @@ export const splitCommand = async (
     )
 
     const errors: FFmpegError[] = failed.map(f => f.reason)
-    await Promise.allSettled(
-      errors.map(e => deleteFile(e.details?.path as string))
-    )
 
     throw new SplitFFmpegError(`Error on splitting video \`${input}\``, errors)
   }

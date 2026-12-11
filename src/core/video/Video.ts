@@ -207,6 +207,13 @@ export class Video implements VideoInterface {
     await this.#preProcessing(destination);
 
     const { video } = await this.#meta();
+    if (!video.duration) {
+      throw new InvalidSecond("Could not extract the video duration", {
+        start: null,
+        end: null,
+        duration: video.duration
+      });
+    }
 
     const result = await conversionCommand(
       this.#input,
@@ -227,6 +234,14 @@ export class Video implements VideoInterface {
     await this.#preProcessing(destination);
 
     const { video } = await this.#meta();
+
+    if (!video.duration) {
+      throw new InvalidSecond("Could not extract the video duration", {
+        start: null,
+        end: null,
+        duration: video.duration
+      });
+    }
 
     const result = await toAudioCommand(
       this.#input,
@@ -313,6 +328,13 @@ export class Video implements VideoInterface {
   ): Promise<string> {
     await this.#preProcessing(destination);
     const { video } = await this.#meta();
+    if (!video.duration) {
+      throw new InvalidSecond("Could not extract the video duration", {
+        start: null,
+        end: null,
+        duration: video.duration
+      });
+    }
 
     const seconds = await this.#checkSeconds(start, end, video.duration)
 
@@ -338,6 +360,14 @@ export class Video implements VideoInterface {
     await this.#preProcessing(destination);
 
     const { video } = await this.#meta();
+    if (!video.duration) {
+      throw new InvalidSecond("Could not extract the video duration", {
+        start: null,
+        end: null,
+        duration: video.duration
+      });
+    }
+
     const { start, end } = await this.#checkSeconds(second, video.duration, video.duration)
 
     const result = await trimCommand(
@@ -362,6 +392,14 @@ export class Video implements VideoInterface {
     await this.#preProcessing(destination);
 
     const { video } = await this.#meta();
+    if (!video.duration) {
+      throw new InvalidSecond("Could not extract the video duration", {
+        start: null,
+        end: null,
+        duration: video.duration
+      });
+    }
+
     const { start, end } = await this.#checkSeconds(0, second, video.duration)
 
     const result = await trimCommand(
@@ -386,6 +424,14 @@ export class Video implements VideoInterface {
     await this.#preProcessing(destination);
 
     const { video } = await this.#meta();
+    if (!video.duration) {
+      throw new InvalidSecond("Could not extract the video duration", {
+        start: null,
+        end: null,
+        duration: video.duration
+      });
+    }
+
     const { start } = await this.#checkSeconds(second, video.duration, video.duration)
 
     const results = await splitCommand(

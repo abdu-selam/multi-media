@@ -4,7 +4,31 @@ import { FFmpegProgressParser } from "../utils/helper.js";
 import type { onProgress } from "../types/video.types.js";
 import { FFmpegError } from "../errors/video.error.js";
 
-export const runTerminal = promisify(execFile);
+import {
+    type ExecFileOptionsWithStringEncoding,
+} from "node:child_process";
+
+const execFileAsync = promisify(execFile);
+
+const DEFAULT_EXEC_OPTIONS: ExecFileOptionsWithStringEncoding = {
+    encoding: "utf8",
+    maxBuffer: 2 * 1024 * 1024,
+    timeout: 15_000,
+    killSignal: "SIGTERM",
+    windowsHide: true,
+};
+
+export const runTerminal = (
+    command: string,
+    args: string[],
+    options: ExecFileOptionsWithStringEncoding = {},
+) => {
+    return execFileAsync(command, args, {
+        ...DEFAULT_EXEC_OPTIONS,
+        ...options,
+    });
+};
+
 
 const baseArgs = ["-nostdin", "-hide_banner", "-loglevel", "error",];
 
@@ -18,6 +42,29 @@ export const runConverter = (
         const ffmpeg = spawn("ffmpeg", terminalArgs);
 
         let err = "";
+        let settled = false;
+        let callbackError: Error | undefined;
+
+        const outputPath = String(args.at(-1))
+
+        const cleanup = () => {
+            ffmpeg.stdout.off("data", onStdout);
+            ffmpeg.stderr.off("data", onStderr);
+            ffmpeg.off("error", onError);
+            ffmpeg.off("close", onClose);
+        };
+
+        const settle = (error?: Error) => {
+            if (settled) return;
+
+            settled = true;
+            cleanup()
+            if (error) {
+                reject(error)
+            } else {
+                resolve(outputPath)
+            }
+        }
 
         const parser = new FFmpegProgressParser((data) => {
             const progress =
@@ -30,35 +77,66 @@ export const runConverter = (
                 progress,
             };
 
-            onProgress?.(progressData);
+            try {
+                onProgress?.(progressData);
+            } catch (error) {
+                callbackError = error instanceof Error
+                    ? error
+                    : new Error(String(error));
+
+                ffmpeg.kill("SIGTERM");
+            }
         });
 
-        ffmpeg.stdout.on("data", (data: Buffer) => {
+        const onStdout = (data: Buffer) => {
             parser.push(data.toString("utf8"));
-        });
+        }
 
-        ffmpeg.stderr.on("data", (chunk: Buffer) => {
+        const onStderr = (chunk: Buffer) => {
             err += chunk.toString();
 
             if (err.length > 50_000) {
                 err = err.slice(-50_000);
             }
-        });
+        }
 
-        ffmpeg.on("close", (code) => {
-            if (code === 0) {
-                resolve(`${args[args.length - 1]}`);
-            } else {
-                reject(new FFmpegError(`FFmpeg process failed with exit code ${code}.\n${err}`, {
-                    output: err,
-                    path: String(args.at(-1))
-                }));
+        const onClose = (code: number | null, signal: NodeJS.Signals | null) => {
+            if (callbackError) {
+                settle(callbackError);
+                return;
             }
-        });
 
-        ffmpeg.on("error", (error) => {
-            const finalErr = new FFmpegError("Failed to execute FFmpeg.", { output: err, path: String(args.at(-1)) }, error)
-            reject(finalErr);
-        });
+            if (code === 0) {
+                settle()
+                return
+            }
+            settle(
+                new FFmpegError(
+                    `FFmpeg process terminated unexpectedly.
+                    Exit code: ${code}
+                    Signal: ${signal ?? "None"}
+                    ${err}`,
+                    {
+                        output: err,
+                        path: String(args.at(-1))
+                    }
+                )
+            )
+        }
+
+        const onError = (error: Error) => {
+            settle(
+                new FFmpegError(
+                    "Failed to execute FFmpeg.",
+                    { output: err, path: outputPath },
+                    error
+                )
+            )
+        }
+
+        ffmpeg.stdout.on("data", onStdout);
+        ffmpeg.stderr.on("data", onStderr);
+        ffmpeg.on("close", onClose);
+        ffmpeg.on("error", onError);
     });
 };

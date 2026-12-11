@@ -36,8 +36,10 @@ export const videoConvertArgs = (
     baseName : `${baseName}.${config.extension}`
   const outputPath = path.join(output, videoName);
 
+  const overide = typeof options?.overide === "boolean" && !options.overide ? "-n" : "-y"
+
   return [
-    "-y",
+    overide,
     "-i", input,
     "-c:v", config.videoCodec,
     ...(config.videoArgs ?? []),
@@ -69,7 +71,9 @@ export const audioConvertArgs = (
   }
 
   const config: AudioFormatConfig = audioFormats[mime];
-  const terminalArgs: string[] = ["-y", "-i", input, "-vn", "-map", "0:a:0"];
+
+  const overide = typeof options?.overide === "boolean" && !options.overide ? "-n" : "-y"
+  const terminalArgs: string[] = [overide, "-i", input, "-vn", "-map", "0:a:0"];
 
   for (const [key, flag] of Object.entries(AUDIO_COMMAND_FLAGS)) {
     const value = config[key as keyof AudioFormatConfig]
@@ -116,8 +120,9 @@ export const trimVideoArgs = (
 
   const duration = end - start
 
+  const overide = typeof options?.overide === "boolean" && !options.overide ? "-n" : "-y"
   const terminalArgs: Array<string> = [
-    "-y",
+    overide,
     "-ss", start.toFixed(3),
     "-i",
     input,
