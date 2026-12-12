@@ -1,7 +1,7 @@
 import { runTerminal } from "../commands/terminal.js";
 import type { Tool } from "../types/video.types.js";
 
-const toolChecks = new Map<Tool, Promise<void>>();
+const toolChecks = new Map<string, Promise<void>>();
 
 const isCommandExist = async (
     tool: string,
@@ -41,7 +41,8 @@ export const ensureTool = (
     tool: Tool,
     NotFoundError: new () => Error,
 ): Promise<void> => {
-    let check = toolChecks.get(tool);
+    const neededTool = `${tool.type}:${tool.tool}`
+    let check = toolChecks.get(neededTool);
 
     if (!check) {
         check = (async () => {
@@ -49,9 +50,9 @@ export const ensureTool = (
             if (missing === tool.type) throw new NotFoundError();
         })();
 
-        toolChecks.set(tool, check);
+        toolChecks.set(neededTool, check);
 
-        check.catch(() => toolChecks.delete(tool));
+        check.catch(() => toolChecks.delete(neededTool));
     }
 
     return check;

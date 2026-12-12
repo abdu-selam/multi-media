@@ -37,6 +37,7 @@ const baseArgs = ["-nostdin", "-hide_banner", "-loglevel", "error",];
 export const runConverter = (
     args: Array<string>,
     duration: number,
+    ffmpegPath: string = "ffmpeg",
     onProgress?: onProgress,
     option?: TerminalOption
 ): Promise<string> => {
@@ -47,8 +48,18 @@ export const runConverter = (
     const timeout = option?.timeout
     const signal = option?.signal
     const killTimeout = 5000
+    const overide = typeof option?.overwrite === "boolean" && !option.overwrite ? false : true
 
     return new Promise((resolve, reject) => {
+        const onAbort = () => {
+            abortError = new AbortError({
+                output_path: outputPath,
+                reason: signal && signal.reason instanceof Error ? signal.reason.message : undefined
+            });
+            terminate();
+        };
+        signal?.addEventListener("abort", onAbort, { once: true });
+
         if (signal?.aborted) {
             reject(
                 new AbortError({
@@ -59,7 +70,7 @@ export const runConverter = (
             return;
         }
 
-        const ffmpeg = spawn("ffmpeg", terminalArgs);
+        const ffmpeg = spawn(ffmpegPath, terminalArgs);
         let timer: NodeJS.Timeout | undefined
         let killTimer: NodeJS.Timeout | undefined
 
@@ -77,15 +88,6 @@ export const runConverter = (
         let settled = false;
         let callbackError: Error | undefined;
         let abortError: AbortError | undefined;
-
-        const onAbort = () => {
-            abortError = new AbortError({
-                output_path: outputPath,
-                reason: signal && signal.reason instanceof Error ? signal.reason.message : undefined
-            });
-            terminate();
-        };
-        signal?.addEventListener("abort", onAbort, { once: true });
 
         const cleanup = () => {
             clearTimeout(timer);
@@ -116,7 +118,12 @@ export const runConverter = (
                 reject(error)
             } else {
                 try {
-                    await fs.rename(tempName, outputPath)
+                    if (overide) {
+                        await fs.rename(tempName, outputPath)
+                    } else {
+                        await fs.link(tempName, outputPath)
+                        await fs.unlink(tempName)
+                    }
                     resolve(outputPath)
                 } catch (error) {
                     resolve(tempName)
@@ -134,7 +141,7 @@ export const runConverter = (
                 onProgress?.(progressData);
             } catch (error) {
                 callbackError = error instanceof Error ? error : new Error(String(error));
-                terminate();                                       // 🔄
+                terminate();
             }
         });
 
@@ -171,7 +178,7 @@ export const runConverter = (
                     Exit code: ${code}
                     Signal: ${signal ?? "None"}
                     ${err}`,
-                    { output: err, path: String(args.at(-1)), exit_code: code, signal }
+                    { output: err, path: outputPath, exit_code: code, signal }
                 )
             )
         }

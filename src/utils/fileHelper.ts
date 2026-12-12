@@ -82,7 +82,7 @@ export const createTempName = (name: string): string => {
   const extension = path.extname(name)
   const index = extension.length * -1 || name.length
 
-  const newName = `${name.slice(0, index)}.temp-${crypto.randomUUID}${extension}`
+  const newName = `${name.slice(0, index)}.temp-${crypto.randomUUID()}${extension}`
 
   return newName
 }

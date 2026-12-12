@@ -61,7 +61,7 @@ export class Video implements VideoInterface {
 
   async #preMeta(): Promise<FFprobePrintResult> {
     const input = await isValidVideo(this.input, this.#excutePath.ffprobe);
-    const data = await metaDataCommand(input);
+    const data = await metaDataCommand(input, this.#excutePath.ffprobe);
 
     return data
   }
@@ -89,7 +89,7 @@ export class Video implements VideoInterface {
 
   async formatMeta(): Promise<FormatMetaData> {
     const input = await isValidVideo(this.input, this.#excutePath.ffprobe);
-    const data = await formatDataCommand(input);
+    const data = await formatDataCommand(input, this.#excutePath.ffprobe);
 
     const metaData = formatMetaDataPreparer(data);
 
@@ -104,13 +104,13 @@ export class Video implements VideoInterface {
   }
 
   static async meta(path: string, ffprobeExcPath: string = "ffprobe"): Promise<MetaData> {
-    const meta = await new this(path, {ffprobe: ffprobeExcPath}).meta()
+    const meta = await new this(path, { ffprobe: ffprobeExcPath }).meta()
 
     return meta;
   }
 
   async #meta(input: string): Promise<MetaData> {
-    const data = await metaDataCommand(input);
+    const data = await metaDataCommand(input, this.#excutePath.ffprobe);
 
     const metaData = await metaDataPreparer(data, input);
 
@@ -150,6 +150,7 @@ export class Video implements VideoInterface {
       destination,
       type,
       video.duration,
+      this.#excutePath.ffmpeg,
       options
     );
 
@@ -178,6 +179,7 @@ export class Video implements VideoInterface {
       destination,
       type,
       video.duration,
+      this.#excutePath.ffmpeg,
       options
     );
 
@@ -202,6 +204,7 @@ export class Video implements VideoInterface {
       seconds.end - seconds.start,
       seconds.start,
       seconds.end,
+      this.#excutePath.ffmpeg,
       options?.onProgress,
       options,
       options?.name
@@ -226,6 +229,7 @@ export class Video implements VideoInterface {
       end - start,
       start,
       end,
+      this.#excutePath.ffmpeg,
       options?.onProgress,
       options,
       options?.name
@@ -250,6 +254,7 @@ export class Video implements VideoInterface {
       end - start,
       start,
       end,
+      this.#excutePath.ffmpeg,
       options?.onProgress,
       options,
       options?.name
@@ -273,6 +278,7 @@ export class Video implements VideoInterface {
       destination,
       duration,
       start,
+      this.#excutePath.ffmpeg,
       options?.onProgressV1,
       options?.onProgressV2,
       options,
