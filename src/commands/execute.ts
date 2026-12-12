@@ -117,7 +117,7 @@ export const conversionCommand = async (
   options?: VideoOption
 ): Promise<string> => {
   const args: Array<string> = await videoConvertArgs(input, output, mime, options);
-  const result = await runConverter(args, duration, options?.onProgress);
+  const result = await runConverter(args, duration, options?.onProgress, options);
 
   return result;
 };
@@ -130,7 +130,7 @@ export const toAudioCommand = async (
   options?: VideoOption
 ): Promise<string> => {
   const args: Array<string> = await audioConvertArgs(input, output, mime, options);
-  const result = await runConverter(args, duration, options?.onProgress);
+  const result = await runConverter(args, duration, options?.onProgress, options);
 
   return result;
 };
@@ -153,7 +153,7 @@ export const trimCommand = async (
     options,
     name
   );
-  const result = await runConverter(args, duration, onProgress);
+  const result = await runConverter(args, duration, onProgress, options);
 
   return result;
 };
@@ -185,8 +185,8 @@ export const splitCommand = async (
   );
 
   const results = await Promise.allSettled([
-    runConverter(argsStart, start, onProgressV1),
-    runConverter(argsEnd, duration - start, onProgressV2),
+    runConverter(argsStart, start, onProgressV1, options),
+    runConverter(argsEnd, duration - start, onProgressV2, options),
   ]);
 
   const succeeded = results.filter(r => r.status === "fulfilled")

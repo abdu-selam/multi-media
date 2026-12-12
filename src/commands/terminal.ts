@@ -3,7 +3,7 @@ import { promisify } from "node:util";
 import fs from "node:fs/promises"
 
 import { FFmpegProgressParser } from "../utils/helper.js";
-import type { onProgress } from "../types/video.types.js";
+import type { onProgress, TerminalOption } from "../types/video.types.js";
 import { FFmpegError } from "../errors/video.error.js";
 
 import {
@@ -39,14 +39,23 @@ export const runConverter = (
     args: Array<string>,
     duration: number,
     onProgress?: onProgress,
+    option?: TerminalOption
 ): Promise<string> => {
     const outputPath = String(args.pop())
     const tempName = createTempName(outputPath)
 
     const terminalArgs = [...baseArgs, ...args, tempName]
+    const timeout = option?.timeout
 
     return new Promise((resolve, reject) => {
         const ffmpeg = spawn("ffmpeg", terminalArgs);
+        let timer: NodeJS.Timeout
+
+        if (timeout) {
+            timer = setTimeout(() => {
+                ffmpeg.kill("SIGTERM")
+            }, timeout * 1000);
+        }
 
         let err = "";
         let settled = false;
@@ -121,6 +130,7 @@ export const runConverter = (
         }
 
         const onClose = (code: number | null, signal: NodeJS.Signals | null) => {
+            clearTimeout(timer)
             parser.flush()
             if (callbackError) {
                 settle(callbackError);

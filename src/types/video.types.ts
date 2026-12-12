@@ -55,6 +55,7 @@ export type onProgress = (
 interface VideoBaseOptions {
   overwrite?: boolean
   mkdir?: boolean
+  timeout?: number 
 }
 
 export interface VideoOption extends VideoBaseOptions {
@@ -73,6 +74,8 @@ export interface VideoSplitOption extends VideoBaseOptions {
   nameV1?: string;
   nameV2?: string;
 };
+
+export type TerminalOption = VideoOption | VideoTrimOption | VideoSplitOption
 
 export interface FileMetaData {
   filename: string;
