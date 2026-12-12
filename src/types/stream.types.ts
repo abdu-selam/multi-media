@@ -64,17 +64,16 @@ export interface FFprobePrintResult {
   format: FormatInfo;
 }
 
+export type ProbeStream = {
+  codec_type?: string;
+  codec_name?: string;
+  disposition?: { attached_pic?: number };
+};
+
 export interface VideoCheckResult {
   format?: {
     format_name?: string
   },
 
-  streams?: {
-    codec_name: string,
-    codec_type: string,
-
-    disposition?: {
-      attached_pic: number
-    }
-  }[]
+  streams?: ProbeStream[]
 }

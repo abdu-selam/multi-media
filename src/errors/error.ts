@@ -32,8 +32,7 @@ export class MultimediaError extends Error {
       message: this.message,
       code: this.code,
       details: this.details,
-      suggestion: this.suggestion,
-      cause: this.cause
+      suggestion: this.suggestion
     };
   }
 }

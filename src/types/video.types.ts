@@ -55,7 +55,7 @@ export type onProgress = (
 export interface VideoOption {
   onProgress?: onProgress;
   name?: string;
-  overide?: boolean
+  overwrite?: boolean
 };
 
 export interface VideoTrimOption extends VideoOption {
@@ -68,7 +68,7 @@ export type VideoSplitOption = {
   onProgressV2?: onProgress;
   nameV1?: string;
   nameV2?: string;
-  overide?: boolean
+  overwrite?: boolean
 };
 
 export interface FileMetaData {
@@ -92,19 +92,19 @@ export interface FormatMetaData {
 export interface VideoMetaData {
   codecName?: string;
   codecLongName?: string;
-  width?: number;
-  height?: number;
+  width?: number | undefined;
+  height?: number | undefined;
   frameRate?: string;
   bitrate?: number | undefined;
   aspectRatio?: string | undefined;
-  duration?: number;
+  duration?: number | undefined;
 }
 
 export interface AudioMetaData {
   codecName?: string;
   codecLongName?: string;
-  sampleRate?: number;
-  channels?: number;
+  sampleRate?: number | undefined;
+  channels?: number | undefined;
   bitrate?: number | undefined;
   duration?: number | undefined;
 }
@@ -169,10 +169,6 @@ export interface FFmpegProgressData {
   time: number;
   speed?: string | undefined;
   status: "continue" | "end";
+  duration?: number,
+  progress?: number
 }
-
-export type ProbeStream = {
-  codec_type?: string;
-  codec_name?: string;
-  disposition?: { attached_pic?: number };
-};

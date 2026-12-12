@@ -118,7 +118,8 @@ export const runConverter = (
                     ${err}`,
                     {
                         output: err,
-                        path: String(args.at(-1))
+                        path: String(args.at(-1)),
+                        exit_code: code
                     }
                 )
             )

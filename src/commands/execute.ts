@@ -7,7 +7,6 @@ import { FFmpegError, FFprobeNotFound, SplitFFmpegError } from "../errors/video.
 import type {
   AudioMimeTypes,
   onProgress,
-  ProbeStream,
   VideoMimeTypes,
   VideoOption,
   VideoSplitOption,
@@ -21,9 +20,9 @@ import type { FFprobePrintResult, FormatInfo, VideoCheckResult } from "../types/
 export const isVideoCommand = async (path: string): Promise<boolean> => {
   await ensureTool("ffprobe", FFprobeNotFound)
 
-
+  let stdout: string
   try {
-    const { stdout } = await runTerminal("ffprobe", [
+    const result = await runTerminal("ffprobe", [
       "-v",
       "error",
       "-show_entries",
@@ -35,33 +34,41 @@ export const isVideoCommand = async (path: string): Promise<boolean> => {
       path,
     ]);
 
-    const data: VideoCheckResult = JSON.parse(stdout);
+    stdout = result.stdout
+  } catch (error: any) {
+    if (error.killed || error.signal) throw error;
 
-    const imageFormats = [
-      "webp",
-      "gif",
-      "apng",
-      "png_pipe",
-      "jpeg_pipe",
-      "webp_pipe",
-      "image2",
-    ];
-
-    const formats = data.format?.format_name?.split(",") ?? [];
-
-    if (formats.some((format: string) => imageFormats.includes(format))) {
+    if (/Invalid data found|moov atom not found/i.test(error.stderr ?? "")) {
       return false;
     }
-
-    return (
-      data.streams?.some(
-        (stream: ProbeStream) =>
-          stream.codec_type === "video" && stream.disposition?.attached_pic !== 1,
-      ) ?? false
-    );
-  } catch (error) {
-    return false;
+    throw error;
   }
+
+  let data: VideoCheckResult;
+  try {
+    data = JSON.parse(stdout);
+  } catch {
+    throw new Error("ffprobe returned invalid JSON");
+  }
+
+  const imageFormats = new Set([
+    "webp", "gif", "apng", "image2", "ico",
+    "png_pipe", "jpeg_pipe", "webp_pipe", "bmp_pipe",
+    "tiff_pipe", "svg_pipe", "jpegxl_pipe",
+  ]);
+
+  const formats: string[] = data.format?.format_name?.split(",") ?? [];
+
+  if (formats.some((format) => imageFormats.has(format)))
+    return false;
+
+
+  return (
+    data.streams?.some(
+      (stream) =>
+        stream.codec_type === "video" && stream.disposition?.attached_pic !== 1,
+    ) ?? false
+  );
 };
 
 export const metaDataCommand = async (

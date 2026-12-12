@@ -18,7 +18,7 @@ export const videoConvertArgs = (
   mime: VideoMimeTypes,
   options?: VideoOption
 ): Array<string> => {
-  if (!Object.hasOwn(videoFormats, mime)) {
+  if (!Object.hasOwn(videoFormats, mime.toLowerCase())) {
     throw new InvalidMime(`Invalid video mime type`, {
       valids: Object.keys(videoFormats),
       given: mime,
@@ -36,7 +36,7 @@ export const videoConvertArgs = (
     baseName : `${baseName}.${config.extension}`
   const outputPath = path.join(output, videoName);
 
-  const overide = typeof options?.overide === "boolean" && !options.overide ? "-n" : "-y"
+  const overide = typeof options?.overwrite === "boolean" && !options.overwrite ? "-n" : "-y"
 
   return [
     overide,
@@ -62,7 +62,7 @@ export const audioConvertArgs = (
 ): Array<string> => {
   const validMimes: Array<AudioMimeTypes> = Object.keys(audioFormats) as AudioMimeTypes[];
 
-  if (!validMimes.includes(mime)) {
+  if (!validMimes.includes(mime.toLowerCase() as AudioMimeTypes)) {
     throw new InvalidMime(`Invalid audio mime type`, {
       valids: validMimes,
       given: mime,
@@ -72,7 +72,7 @@ export const audioConvertArgs = (
 
   const config: AudioFormatConfig = audioFormats[mime];
 
-  const overide = typeof options?.overide === "boolean" && !options.overide ? "-n" : "-y"
+  const overide = typeof options?.overwrite === "boolean" && !options.overwrite ? "-n" : "-y"
   const terminalArgs: string[] = [overide, "-i", input, "-vn", "-map", "0:a:0"];
 
   for (const [key, flag] of Object.entries(AUDIO_COMMAND_FLAGS)) {
@@ -120,7 +120,7 @@ export const trimVideoArgs = (
 
   const duration = end - start
 
-  const overide = typeof options?.overide === "boolean" && !options.overide ? "-n" : "-y"
+  const overide = typeof options?.overwrite === "boolean" && !options.overwrite ? "-n" : "-y"
   const terminalArgs: Array<string> = [
     overide,
     "-ss", start.toFixed(3),

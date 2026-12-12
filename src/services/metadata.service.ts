@@ -7,8 +7,8 @@ import type {
 } from "../types/video.types.js";
 import { stat } from "node:fs/promises";
 import nodePath from "node:path";
-import { isNumber } from "../utils/validators.js";
 import type { FFprobePrintResult, FormatInfo } from "../types/stream.types.js";
+import { toOptionalNumber } from "../utils/helper.js";
 
 export const metaDataPreparer = async (
   data: FFprobePrintResult,
@@ -41,8 +41,8 @@ export const formatMetaDataPreparer = (
     return {
       name: format.format_name,
       longName: format.format_long_name,
-      duration: isNumber(format.duration) ? Number(format.duration) : undefined,
-      bitrate: isNumber(format.bit_rate) ? Number(format.bit_rate) : undefined
+      duration: toOptionalNumber(format.duration),
+      bitrate: toOptionalNumber(format.bit_rate)
     }
   }
 
@@ -62,22 +62,25 @@ export const videoMetaDataPreparer = (
     (stream) => stream.codec_type === "video",
   );
 
-  const videoMeta: VideoMetaData = {};
+  if (!video) {
+    return {}
+  }
 
-  if (!!video) {
-    video.codec_name && (videoMeta.codecName = video.codec_name);
-    video.codec_long_name && (videoMeta.codecLongName = video.codec_long_name);
-    videoMeta.width = Number(video.width);
-    videoMeta.height = Number(video.height);
-    videoMeta.frameRate = video.avg_frame_rate;
-    isNumber(video.bit_rate) && (videoMeta.bitrate = Number(video.bit_rate))
-    videoMeta.aspectRatio = video.display_aspect_ratio;
-    videoMeta.duration = Number(video.duration);
+  const videoMeta: VideoMetaData = {
+    width: toOptionalNumber(video.width),
+    height: toOptionalNumber(video.height),
+    frameRate: video.avg_frame_rate,
+    bitrate: toOptionalNumber(video.bit_rate),
+    aspectRatio: video.display_aspect_ratio,
+    duration: toOptionalNumber(video.duration)
+  };
 
-    if (!Number.isFinite(videoMeta.duration) || videoMeta.duration <= 0) {
-      const formatDuration = Number(format.duration);
-      videoMeta.duration = Number.isFinite(formatDuration) ? formatDuration : 0;
-    }
+  video.codec_name && (videoMeta.codecName = video.codec_name);
+  video.codec_long_name && (videoMeta.codecLongName = video.codec_long_name);
+
+  if (!videoMeta.duration || videoMeta.duration <= 0) {
+    const formatDuration = Number(format.duration);
+    videoMeta.duration = Number.isFinite(formatDuration) ? formatDuration : 0;
   }
 
   return videoMeta;
@@ -96,24 +99,27 @@ export const audioMetaDataPreparer = (
     (stream) => stream.codec_type === "audio",
   );
 
-  const audioMeta: AudioMetaData = {};
-  if (!!audio) {
-    audio.codec_name && (audioMeta.codecName = audio.codec_name);
-    audio.codec_long_name && (audioMeta.codecLongName = audio.codec_long_name);
-    audioMeta.sampleRate = Number(audio.sample_rate);
-    audioMeta.channels = Number(audio.channels);
+  if (!audio) {
+    return {}
+  }
 
-    audioMeta.bitrate = Number(audio.bit_rate)
-    if (!Number.isFinite(audioMeta.bitrate) || audioMeta.bitrate <= 0) {
-      const formatDuration = Number(audio.bit_rate);
-      audioMeta.bitrate = Number.isFinite(formatDuration) ? formatDuration : 0;
-    }
+  const audioMeta: AudioMetaData = {
+    sampleRate: Number(audio.sample_rate),
+    channels: Number(audio.channels),
+    bitrate: Number(audio.bit_rate),
+    duration: Number(audio.duration)
+  };
+  audio.codec_name && (audioMeta.codecName = audio.codec_name);
+  audio.codec_long_name && (audioMeta.codecLongName = audio.codec_long_name);
 
-    audioMeta.duration = Number(audio.duration)
-    if (!Number.isFinite(audioMeta.duration) || audioMeta.duration <= 0) {
-      const formatDuration = Number(audio.duration);
-      audioMeta.duration = Number.isFinite(formatDuration) ? formatDuration : 0;
-    }
+  audioMeta.sampleRate = toOptionalNumber(audio.sample_rate);
+  audioMeta.channels = toOptionalNumber(audio.channels);
+  audioMeta.bitrate = toOptionalNumber(audio.bit_rate);
+  audioMeta.duration = toOptionalNumber(audio.duration)
+
+  if (!audioMeta.duration || audioMeta.duration <= 0) {
+    const formatDuration = Number(audio.duration);
+    audioMeta.duration = Number.isFinite(formatDuration) ? formatDuration : 0;
   }
 
   return audioMeta;

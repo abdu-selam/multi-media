@@ -158,7 +158,7 @@ export class Video implements VideoInterface {
     }
 
     const result = await toAudioCommand(
-      this.input,
+      input,
       destination,
       type,
       video.duration,

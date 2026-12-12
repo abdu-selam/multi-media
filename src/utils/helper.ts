@@ -135,3 +135,17 @@ export class FFmpegProgressParser {
     );
   }
 }
+
+export const toOptionalNumber = (
+  value: unknown
+): number | undefined => {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+
+  const number = Number(value);
+
+  return Number.isFinite(number)
+    ? number
+    : undefined;
+};
