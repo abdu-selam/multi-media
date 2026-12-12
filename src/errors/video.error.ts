@@ -70,6 +70,51 @@ export class PathExist extends MultimediaError {
   }
 }
 
+export class PathNotDirectory extends MultimediaError {
+  constructor(details: { path: string }) {
+    super({
+      message: `Path is invalid: "${details.path}". A part of this path is a file, not a directory.`,
+      code: errorCodes.PathNotDirectory,
+      details: {
+        path: details.path,
+      },
+      suggestion:
+        "Check each parent segment of the path, then rename or remove the file that is blocking it, or choose a different path.",
+    });
+    this.name = "PathNotDirectory";
+  }
+}
+
+export class PathPermissionDenied extends MultimediaError {
+  constructor(details: { path: string }) {
+    super({
+      message: `Permission denied: "${details.path}". The process isn't allowed to write to this location.`,
+      code: errorCodes.PathPermissionDenied,
+      details: {
+        path: details.path,
+      },
+      suggestion:
+        "Check the permissions of the path and its parent folder, run with the right user, or choose a location you can write to.",
+    });
+    this.name = "PathPermissionDenied";
+  }
+}
+
+export class DiskFull extends MultimediaError {
+  constructor(details: { path: string }) {
+    super({
+      message: `Not enough disk space to write to: "${details.path}".`,
+      code: errorCodes.DiskFull,
+      details: {
+        path: details.path,
+      },
+      suggestion:
+        "Free up disk space, remove temporary or unused files, or choose a path on a different disk.",
+    });
+    this.name = "DiskFull";
+  }
+}
+
 export class DirectoryNotFound extends MultimediaError {
   constructor(details: { input: string }) {
     super({

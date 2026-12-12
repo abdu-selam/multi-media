@@ -52,23 +52,26 @@ export type onProgress = (
   progressData: FFmpegProgressData,
 ) => void;
 
-export interface VideoOption {
+interface VideoBaseOptions {
+  overwrite?: boolean
+  mkdir?: boolean
+}
+
+export interface VideoOption extends VideoBaseOptions {
   onProgress?: onProgress;
   name?: string;
-  overwrite?: boolean
 };
 
 export interface VideoTrimOption extends VideoOption {
   copy?: boolean;
 };
 
-export type VideoSplitOption = {
+export interface VideoSplitOption extends VideoBaseOptions {
   copy?: boolean;
   onProgressV1?: onProgress;
   onProgressV2?: onProgress;
   nameV1?: string;
   nameV2?: string;
-  overwrite?: boolean
 };
 
 export interface FileMetaData {

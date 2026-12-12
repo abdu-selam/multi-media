@@ -1,5 +1,7 @@
 import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
+import fs from "node:fs/promises"
+
 import { FFmpegProgressParser } from "../utils/helper.js";
 import type { onProgress } from "../types/video.types.js";
 import { FFmpegError } from "../errors/video.error.js";
@@ -7,7 +9,7 @@ import { FFmpegError } from "../errors/video.error.js";
 import {
     type ExecFileOptionsWithStringEncoding,
 } from "node:child_process";
-import { deleteFile } from "../utils/fileHelper.js";
+import { createTempName, deleteFile } from "../utils/fileHelper.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -38,15 +40,17 @@ export const runConverter = (
     duration: number,
     onProgress?: onProgress,
 ): Promise<string> => {
-    const terminalArgs = [...baseArgs, ...args]
+    const outputPath = String(args.pop())
+    const tempName = createTempName(outputPath)
+
+    const terminalArgs = [...baseArgs, ...args, tempName]
+
     return new Promise((resolve, reject) => {
         const ffmpeg = spawn("ffmpeg", terminalArgs);
 
         let err = "";
         let settled = false;
         let callbackError: Error | undefined;
-
-        const outputPath = String(args.at(-1))
 
         const cleanup = () => {
             ffmpeg.stdout.off("data", onStdout);
@@ -62,7 +66,7 @@ export const runConverter = (
             cleanup()
             if (error) {
                 try {
-                    await deleteFile(outputPath);
+                    await deleteFile(tempName);
                 } catch (cleanupError) {
                     if (error instanceof FFmpegError) {
                         error.details.cleanup_error =
@@ -73,7 +77,12 @@ export const runConverter = (
                 }
                 reject(error)
             } else {
-                resolve(outputPath)
+                try {
+                    await fs.rename(tempName, outputPath)
+                    resolve(outputPath)
+                } catch (error) {
+                    resolve(tempName)
+                }
             }
         }
 

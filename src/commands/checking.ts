@@ -1,6 +1,6 @@
 import { DirectoryNotFound, FFmpegNotFound, FFprobeNotFound, InvalidPath, InvalidSecond, NotFile, NotVideo } from "../errors/video.error.js";
 import { ensureTool } from "../utils/cacheTools.js";
-import { isDirectory, isFile } from "../utils/fileHelper.js";
+import { createFolder, isDirectory, isFile } from "../utils/fileHelper.js";
 import { isNumber } from "../utils/validators.js";
 import { isVideoCommand } from "./execute.js";
 
@@ -40,15 +40,20 @@ export const isValidVideo = async (input_path: string): Promise<string> => {
   return structuredClone(input_path)
 }
 
-export const checkDestination = async (destination: string, input: string): Promise<string> => {
+export const checkDestination = async (destination: string, input: string, mkdir?: boolean): Promise<string> => {
   if (typeof destination !== "string") {
     throw new InvalidPath({ given: destination });
   }
 
+  const makeDir = !mkdir ? !!mkdir : mkdir === true
   const isOutputPath = await isDirectory(destination);
 
   if (!isOutputPath) {
-    throw new DirectoryNotFound({ input: destination });
+    if (makeDir) {
+      await createFolder(destination)
+    } else {
+      throw new DirectoryNotFound({ input: destination });
+    }
   }
 
   await isToolExist(["ffmpeg"]);

@@ -49,7 +49,10 @@ export const errorCodes = {
   InvalidAudioMime: "INVALID_AUDIO_MIME",
   FFmpegError: "FFMPEG_ERROR",
   SplitFFmpegError: "SPLIT_FFMPEG_ERROR",
-  PathExist: "PATH_EXIST"
+  PathExist: "PATH_EXIST",
+  PathNotDirectory: "PATH_NOT_DIRECTORY",
+  PathPermissionDenied: "PATH_PERMISSION_DENIED",
+  DiskFull: "DISK_FULL",
 } as const;
 
 export type ErrorCode = (typeof errorCodes)[keyof typeof errorCodes]

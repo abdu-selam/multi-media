@@ -118,7 +118,7 @@ export class Video implements VideoInterface {
     destination: string,
     options?: VideoOption,
   ): Promise<string> {
-    const input = await checkDestination(destination, this.input)
+    const input = await checkDestination(destination, this.input, options?.mkdir)
 
     const { video } = await this.#meta(input);
     if (!video.duration) {
@@ -145,7 +145,7 @@ export class Video implements VideoInterface {
     destination: string,
     options?: VideoOption,
   ): Promise<string> {
-    const input = await checkDestination(destination, this.input)
+    const input = await checkDestination(destination, this.input, options?.mkdir)
 
     const { video } = await this.#meta(input);
 
@@ -175,7 +175,7 @@ export class Video implements VideoInterface {
     destination: string,
     options?: VideoTrimOption,
   ): Promise<string> {
-    const input = await checkDestination(destination, this.input)
+    const input = await checkDestination(destination, this.input, options?.mkdir)
     const { video } = await this.#meta(input);
 
     const seconds = checkSeconds(start, end, video.duration)
@@ -199,7 +199,7 @@ export class Video implements VideoInterface {
     destination: string,
     options?: VideoTrimOption,
   ): Promise<string> {
-    const input = await checkDestination(destination, this.input)
+    const input = await checkDestination(destination, this.input, options?.mkdir)
 
     const { video } = await this.#meta(input);
     const { start, end } = checkSeconds(second, video.duration, video.duration)
@@ -223,7 +223,7 @@ export class Video implements VideoInterface {
     destination: string,
     options?: VideoTrimOption,
   ): Promise<string> {
-    const input = await checkDestination(destination, this.input)
+    const input = await checkDestination(destination, this.input, options?.mkdir)
 
     const { video } = await this.#meta(input);
     const { start, end } = checkSeconds(0, second, video.duration)
@@ -247,7 +247,7 @@ export class Video implements VideoInterface {
     destination: string,
     options?: VideoSplitOption,
   ): Promise<Array<string>> {
-    const input = await checkDestination(destination, this.input)
+    const input = await checkDestination(destination, this.input, options?.mkdir)
 
     const { video } = await this.#meta(input);
     const { start, duration } = checkSeconds(second, video.duration, video.duration)
