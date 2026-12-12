@@ -54,6 +54,22 @@ export class InvalidPath extends MultimediaError {
   }
 }
 
+export class PathExist extends MultimediaError {
+  constructor(details: { path: string; }) {
+
+    super({
+      message: `Path already exists: "${details.path}". This operation needs a path that doesn't exist yet.`,
+      code: errorCodes.PathExist,
+      details: {
+        path: details.path,
+      },
+      suggestion:
+        "Choose a different path, rename or delete the existing one, or use an overwrite option if this operation supports it.",
+    });
+    this.name = "PathExist";
+  }
+}
+
 export class DirectoryNotFound extends MultimediaError {
   constructor(details: { input: string }) {
     super({

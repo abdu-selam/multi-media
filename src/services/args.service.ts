@@ -9,15 +9,16 @@ import type {
 } from "../types/video.types.js";
 import path from "node:path";
 import { parseFileName } from "../utils/helper.js";
-import { InvalidMime } from "../errors/video.error.js";
+import { InvalidMime, PathExist } from "../errors/video.error.js";
 import { AUDIO_COMMAND_FLAGS, audioFormats, videoFormats } from "../data/formats.js";
+import { isPathExist } from "../utils/fileHelper.js";
 
-export const videoConvertArgs = (
+export const videoConvertArgs = async (
   input: string,
   output: string,
   mime: VideoMimeTypes,
   options?: VideoOption
-): Array<string> => {
+): Promise<Array<string>> => {
   const mimeFormal = mime.toLowerCase() as VideoMimeTypes
   if (!Object.hasOwn(videoFormats, mimeFormal)) {
     throw new InvalidMime(`Invalid video mime type`, {
@@ -33,6 +34,13 @@ export const videoConvertArgs = (
   const outputPath = path.join(output, videoName);
 
   const overide = typeof options?.overwrite === "boolean" && !options.overwrite ? "-n" : "-y"
+
+  if (overide === "-n") {
+    const isExist = await isPathExist(outputPath)
+    if (isExist) {
+      throw new PathExist({ path: outputPath })
+    }
+  }
 
   return [
     overide,
@@ -50,12 +58,12 @@ export const videoConvertArgs = (
   ];
 };
 
-export const audioConvertArgs = (
+export const audioConvertArgs = async (
   input: string,
   output: string,
   mime: AudioMimeTypes,
   options?: VideoOption
-): Array<string> => {
+): Promise<Array<string>> => {
   const validMimes: Array<AudioMimeTypes> = Object.keys(audioFormats) as AudioMimeTypes[];
   const mimeFormal = mime.toLowerCase() as AudioMimeTypes
 
@@ -82,19 +90,26 @@ export const audioConvertArgs = (
 
   const outputPath = path.join(output, audioName);
 
+  if (overide === "-n") {
+    const isExist = await isPathExist(outputPath)
+    if (isExist) {
+      throw new PathExist({ path: outputPath })
+    }
+  }
+
   terminalArgs.push("-progress", "pipe:1", "-nostats", outputPath);
 
   return terminalArgs;
 };
 
-export const trimVideoArgs = (
+export const trimVideoArgs = async (
   input: string,
   output: string,
   start: number,
   end: number,
   options?: VideoTrimOption | VideoSplitOption,
   name?: string
-): Array<string> => {
+): Promise<Array<string>> => {
   const ext = path.parse(input).ext.slice(1).toLowerCase()
 
   const key = (Object.hasOwn(videoFormats, ext) ? ext : "mp4") as VideoMimeTypes;
@@ -106,6 +121,14 @@ export const trimVideoArgs = (
   const duration = end - start
 
   const overide = typeof options?.overwrite === "boolean" && !options.overwrite ? "-n" : "-y"
+
+  if (overide === "-n") {
+    const isExist = await isPathExist(outputPath)
+    if (isExist) {
+      throw new PathExist({ path: outputPath })
+    }
+  }
+
   const terminalArgs: Array<string> = [
     overide,
     "-ss", start.toFixed(3),

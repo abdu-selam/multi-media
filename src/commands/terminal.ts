@@ -112,6 +112,7 @@ export const runConverter = (
         }
 
         const onClose = (code: number | null, signal: NodeJS.Signals | null) => {
+            parser.flush()
             if (callbackError) {
                 settle(callbackError);
                 return;

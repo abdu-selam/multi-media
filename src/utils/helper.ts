@@ -69,6 +69,15 @@ export class FFmpegProgressParser {
     }
   }
 
+  flush(): void {
+    if (!this.buffer) return
+
+    const remained = this.buffer
+    this.buffer = ""
+
+    this.parseLine(remained)
+  }
+
   private current: Record<string, string> = {};
 
   private parseLine(line: string): void {
