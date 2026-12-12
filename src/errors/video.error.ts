@@ -185,6 +185,24 @@ export class FFmpegError extends MultimediaError {
   }
 }
 
+export class AbortError extends MultimediaError {
+  constructor(details: { output_path?: string; reason?: string | undefined } = {}) {
+    super({
+      message: details.reason
+        ? `The operation was aborted: ${details.reason}`
+        : "The operation was aborted",
+      code: errorCodes.AbortError,
+      details: {
+        output_path: details.output_path,
+        reason: details.reason,
+      },
+      suggestion: "Do not abort the signal if you want the operation to complete.",
+    });
+
+    this.name = "AbortError"; 
+  }
+}
+
 export class SplitFFmpegError extends MultimediaError {
   constructor(
     message: string,

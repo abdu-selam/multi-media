@@ -62,6 +62,7 @@ interface VideoBaseOptions {
   overwrite?: boolean
   mkdir?: boolean
   timeout?: number
+  signal?: AbortSignal
 }
 
 export interface VideoOption extends VideoBaseOptions {

@@ -53,6 +53,7 @@ export const errorCodes = {
   PathNotDirectory: "PATH_NOT_DIRECTORY",
   PathPermissionDenied: "PATH_PERMISSION_DENIED",
   DiskFull: "DISK_FULL",
+  AbortError: "ABORT_ERROR"
 } as const;
 
 export type ErrorCode = (typeof errorCodes)[keyof typeof errorCodes]

@@ -4,7 +4,7 @@ import fs from "node:fs/promises"
 
 import { FFmpegProgressParser } from "../utils/helper.js";
 import type { onProgress, TerminalOption } from "../types/video.types.js";
-import { FFmpegError } from "../errors/video.error.js";
+import { AbortError, FFmpegError } from "../errors/video.error.js";
 
 import {
     type ExecFileOptionsWithStringEncoding,
@@ -32,7 +32,6 @@ export const runTerminal = (
     });
 };
 
-
 const baseArgs = ["-nostdin", "-hide_banner", "-loglevel", "error",];
 
 export const runConverter = (
@@ -46,22 +45,52 @@ export const runConverter = (
 
     const terminalArgs = [...baseArgs, ...args, tempName]
     const timeout = option?.timeout
+    const signal = option?.signal
+    const killTimeout = 5000
 
     return new Promise((resolve, reject) => {
+        if (signal?.aborted) {
+            reject(
+                new AbortError({
+                    output_path: outputPath,
+                    reason: signal.reason instanceof Error ? signal.reason.message : undefined
+                })
+            );
+            return;
+        }
+
         const ffmpeg = spawn("ffmpeg", terminalArgs);
-        let timer: NodeJS.Timeout
+        let timer: NodeJS.Timeout | undefined
+        let killTimer: NodeJS.Timeout | undefined
+
+        const terminate = () => {
+            ffmpeg.kill("SIGTERM");
+            killTimer ??= setTimeout(() => ffmpeg.kill("SIGKILL"), killTimeout);
+            killTimer.unref();
+        };
 
         if (timeout) {
-            timer = setTimeout(() => {
-                ffmpeg.kill("SIGTERM")
-            }, timeout * 1000);
+            timer = setTimeout(terminate, timeout * 1000);
         }
 
         let err = "";
         let settled = false;
         let callbackError: Error | undefined;
+        let abortError: AbortError | undefined;
+
+        const onAbort = () => {
+            abortError = new AbortError({
+                output_path: outputPath,
+                reason: signal && signal.reason instanceof Error ? signal.reason.message : undefined
+            });
+            terminate();
+        };
+        signal?.addEventListener("abort", onAbort, { once: true });
 
         const cleanup = () => {
+            clearTimeout(timer);
+            clearTimeout(killTimer);
+            signal?.removeEventListener("abort", onAbort);
             ffmpeg.stdout.off("data", onStdout);
             ffmpeg.stderr.off("data", onStderr);
             ffmpeg.off("error", onError);
@@ -99,21 +128,13 @@ export const runConverter = (
             const progress =
                 duration > 0 ? Math.min(1, Math.max(0, data.time / duration)) : 0;
 
-            const progressData = {
-                ...data,
-                size: data.size ?? 0,
-                duration,
-                progress,
-            };
+            const progressData = { ...data, size: data.size ?? 0, duration, progress };
 
             try {
                 onProgress?.(progressData);
             } catch (error) {
-                callbackError = error instanceof Error
-                    ? error
-                    : new Error(String(error));
-
-                ffmpeg.kill("SIGTERM");
+                callbackError = error instanceof Error ? error : new Error(String(error));
+                terminate();                                       // 🔄
             }
         });
 
@@ -123,15 +144,17 @@ export const runConverter = (
 
         const onStderr = (chunk: Buffer) => {
             err += chunk.toString();
-
-            if (err.length > 50_000) {
-                err = err.slice(-50_000);
-            }
+            if (err.length > 50_000) err = err.slice(-50_000);
         }
 
         const onClose = (code: number | null, signal: NodeJS.Signals | null) => {
-            clearTimeout(timer)
             parser.flush()
+
+            if (abortError) {
+                settle(abortError);
+                return;
+            }
+
             if (callbackError) {
                 settle(callbackError);
                 return;
@@ -141,18 +164,14 @@ export const runConverter = (
                 settle()
                 return
             }
+
             settle(
                 new FFmpegError(
                     `FFmpeg process terminated unexpectedly.
                     Exit code: ${code}
                     Signal: ${signal ?? "None"}
                     ${err}`,
-                    {
-                        output: err,
-                        path: String(args.at(-1)),
-                        exit_code: code,
-                        signal
-                    }
+                    { output: err, path: String(args.at(-1)), exit_code: code, signal }
                 )
             )
         }
