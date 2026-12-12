@@ -7,6 +7,7 @@ import { FFmpegError } from "../errors/video.error.js";
 import {
     type ExecFileOptionsWithStringEncoding,
 } from "node:child_process";
+import { deleteFile } from "../utils/fileHelper.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -54,12 +55,22 @@ export const runConverter = (
             ffmpeg.off("close", onClose);
         };
 
-        const settle = (error?: Error) => {
+        const settle = async (error?: Error) => {
             if (settled) return;
 
             settled = true;
             cleanup()
             if (error) {
+                try {
+                    await deleteFile(outputPath);
+                } catch (cleanupError) {
+                    if (error instanceof FFmpegError) {
+                        error.details.cleanup_error =
+                            cleanupError instanceof Error
+                                ? cleanupError.message
+                                : String(cleanupError);
+                    }
+                }
                 reject(error)
             } else {
                 resolve(outputPath)
@@ -119,7 +130,8 @@ export const runConverter = (
                     {
                         output: err,
                         path: String(args.at(-1)),
-                        exit_code: code
+                        exit_code: code,
+                        signal
                     }
                 )
             )

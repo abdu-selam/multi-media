@@ -112,8 +112,7 @@ export const audioMetaDataPreparer = (
   audio.codec_long_name && (audioMeta.codecLongName = audio.codec_long_name);
 
   if (!audioMeta.duration || audioMeta.duration <= 0) {
-    const formatDuration = Number(format.duration);
-    audioMeta.duration = Number.isFinite(formatDuration) ? formatDuration : 0;
+    audioMeta.duration = toOptionalNumber(format.duration);
   }
 
   return audioMeta;

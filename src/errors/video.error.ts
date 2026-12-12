@@ -105,7 +105,9 @@ export class FFmpegError extends MultimediaError {
     details: {
       output: string;
       exit_code?: number | null;
-      path?: string
+      path?: string;
+      signal?: NodeJS.Signals | null
+      cleanup_error?: unknown
     },
     cause?: unknown,
   ) {

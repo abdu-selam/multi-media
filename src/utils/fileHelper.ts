@@ -30,10 +30,19 @@ export const isFile = async (path: string): Promise<boolean> => {
 };
 
 export const deleteFile = async (path: string): Promise<void> => {
-  if (!path) return
+    if (!path) return;
 
-  const file = await isFile(path)
-  if (file) {
-    await fs.unlink(path);
-  }
+    try {
+        await fs.unlink(path);
+    } catch (error) {
+        if (
+            error instanceof Error &&
+            "code" in error &&
+            error.code === "ENOENT"
+        ) {
+            return;
+        }
+
+        throw error;
+    }
 };

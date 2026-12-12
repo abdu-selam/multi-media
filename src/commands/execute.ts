@@ -3,7 +3,7 @@ import {
   trimVideoArgs,
   videoConvertArgs,
 } from "../services/args.service.js";
-import { FFmpegError, FFprobeNotFound, SplitFFmpegError } from "../errors/video.error.js";
+import { FFprobeNotFound, SplitFFmpegError } from "../errors/video.error.js";
 import type {
   AudioMimeTypes,
   onProgress,
@@ -13,7 +13,6 @@ import type {
   VideoTrimOption,
 } from "../types/video.types.js";
 import { ensureTool } from "../utils/cacheTools.js";
-import { deleteFile } from "../utils/fileHelper.js";
 import { runConverter, runTerminal } from "./terminal.js";
 import type { FFprobePrintResult, FormatInfo, VideoCheckResult } from "../types/stream.types.js";
 
@@ -118,21 +117,9 @@ export const conversionCommand = async (
   options?: VideoOption
 ): Promise<string> => {
   const args: Array<string> = videoConvertArgs(input, output, mime, options);
+  const result = await runConverter(args, duration, options?.onProgress);
 
-  try {
-    const result = await runConverter(args, duration, options?.onProgress);
-
-    return result;
-  } catch (error) {
-    if (error instanceof FFmpegError) {
-      const file = error.details?.path as string
-      if (file) {
-        await deleteFile(file)
-      }
-    }
-
-    throw error
-  }
+  return result;
 };
 
 export const toAudioCommand = async (
@@ -143,21 +130,9 @@ export const toAudioCommand = async (
   options?: VideoOption
 ): Promise<string> => {
   const args: Array<string> = audioConvertArgs(input, output, mime, options);
+  const result = await runConverter(args, duration, options?.onProgress);
 
-  try {
-    const result = await runConverter(args, duration, options?.onProgress);
-
-    return result;
-  } catch (error) {
-    if (error instanceof FFmpegError) {
-      const file = error.details?.path as string
-      if (file) {
-        await deleteFile(file)
-      }
-    }
-
-    throw error
-  }
+  return result;
 };
 
 export const trimCommand = async (
@@ -178,21 +153,9 @@ export const trimCommand = async (
     options,
     name
   );
+  const result = await runConverter(args, duration, onProgress);
 
-  try {
-    const result = await runConverter(args, duration, onProgress);
-
-    return result;
-  } catch (error) {
-    if (error instanceof FFmpegError) {
-      const file = error.details?.path as string
-      if (file) {
-        await deleteFile(file)
-      }
-    }
-
-    throw error
-  }
+  return result;
 };
 
 export const splitCommand = async (
@@ -230,10 +193,6 @@ export const splitCommand = async (
   const failed = results.filter(r => r.status === "rejected")
 
   if (failed.length > 0) {
-    await Promise.allSettled(
-      succeeded.map(s => deleteFile(s.value))
-    )
-
     const errors: unknown[] = failed.map(f => f.reason)
 
     throw new SplitFFmpegError(`Error on splitting video \`${input}\``, errors)
