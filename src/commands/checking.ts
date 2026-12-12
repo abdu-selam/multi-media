@@ -57,11 +57,11 @@ export const checkDestination = async (destination: string, input: string): Prom
   return input_path
 }
 
-export const checkSeconds = async (
+export const checkSeconds = (
   start: unknown,
   end: unknown,
   duration: number | undefined
-): Promise<{ start: number, end: number, duration: number }> => {
+): { start: number, end: number, duration: number } => {
   if (!duration) {
     throw new InvalidSecond("Could not extract the video duration", {
       start: null,

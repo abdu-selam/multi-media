@@ -16,6 +16,7 @@ import type {
 import { ensureTool } from "../utils/cacheTools.js";
 import { deleteFile } from "../utils/fileHelper.js";
 import { runConverter, runTerminal } from "./terminal.js";
+import type { FFprobePrintResult, FormatInfo, VideoCheckResult } from "../types/stream.types.js";
 
 export const isVideoCommand = async (path: string): Promise<boolean> => {
   await ensureTool("ffprobe", FFprobeNotFound)
@@ -34,7 +35,7 @@ export const isVideoCommand = async (path: string): Promise<boolean> => {
       path,
     ]);
 
-    const data = JSON.parse(stdout);
+    const data: VideoCheckResult = JSON.parse(stdout);
 
     const imageFormats = [
       "webp",
@@ -65,7 +66,7 @@ export const isVideoCommand = async (path: string): Promise<boolean> => {
 
 export const metaDataCommand = async (
   path: string,
-): Promise<object | never> => {
+): Promise<FFprobePrintResult> => {
   const { stdout } = await runTerminal("ffprobe", [
     "-v",
     "quiet",
@@ -76,7 +77,7 @@ export const metaDataCommand = async (
     path,
   ]);
 
-  const metadata = JSON.parse(stdout);
+  const metadata: FFprobePrintResult = JSON.parse(stdout);
 
   return {
     ...metadata,
@@ -85,7 +86,7 @@ export const metaDataCommand = async (
 
 export const formatDataCommand = async (
   path: string,
-): Promise<object | never> => {
+): Promise<{ format: FormatInfo }> => {
   const { stdout } = await runTerminal("ffprobe", [
     "-v",
     "quiet",
@@ -95,7 +96,7 @@ export const formatDataCommand = async (
     path,
   ]);
 
-  const metadata = JSON.parse(stdout);
+  const metadata: { format: FormatInfo } = JSON.parse(stdout);
 
   return {
     ...metadata,

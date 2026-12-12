@@ -10,21 +10,23 @@ export const isPathExist = async (path: string): Promise<boolean> => {
 };
 
 export const isDirectory = async (path: string): Promise<boolean> => {
-  const isExist = await isPathExist(path);
-  if (!isExist) return false;
+  try {
+    const stat = await fs.stat(path);
 
-  const stat = await fs.stat(path);
-
-  return stat.isDirectory();
+    return stat.isDirectory();
+  } catch (error) {
+    return false
+  }
 };
 
 export const isFile = async (path: string): Promise<boolean> => {
-  const isExist = await isPathExist(path);
-  if (!isExist) return false;
+  try {
+    const stat = await fs.stat(path);
 
-  const stat = await fs.stat(path);
-
-  return stat.isFile();
+    return stat.isFile();
+  } catch (error) {
+    return false
+  }
 };
 
 export const deleteFile = async (path: string): Promise<void> => {

@@ -52,17 +52,14 @@ export type onProgress = (
   progressData: FFmpegProgressData,
 ) => void;
 
-export type VideoOption = {
+export interface VideoOption {
   onProgress?: onProgress;
   name?: string;
   overide?: boolean
 };
 
-export type VideoTrimOption = {
-  onProgress?: onProgress;
+export interface VideoTrimOption extends VideoOption {
   copy?: boolean;
-  name?: string;
-  overide?: boolean
 };
 
 export type VideoSplitOption = {
@@ -87,7 +84,7 @@ export interface FileMetaData {
 
 export interface FormatMetaData {
   name?: string;
-  longName?: string;
+  longName?: string | undefined;
   duration?: number | undefined;
   bitrate?: number | undefined;
 }

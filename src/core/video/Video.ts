@@ -36,13 +36,14 @@ import {
   InvalidSecond,
 } from "../../errors/video.error.js";
 import version from "../../version.js"
+import type { FFprobePrintResult } from "../../types/stream.types.js";
 
 export class Video implements VideoInterface {
   static readonly version = version
 
   constructor(public input: string) { }
 
-  async #preMeta() {
+  async #preMeta(): Promise<FFprobePrintResult> {
     const input = await isValidVideo(this.input);
     const data = await metaDataCommand(input);
 
@@ -177,7 +178,7 @@ export class Video implements VideoInterface {
     const input = await checkDestination(destination, this.input)
     const { video } = await this.#meta(input);
 
-    const seconds = await checkSeconds(start, end, video.duration)
+    const seconds = checkSeconds(start, end, video.duration)
 
     const result = await trimCommand(
       input,
@@ -201,7 +202,7 @@ export class Video implements VideoInterface {
     const input = await checkDestination(destination, this.input)
 
     const { video } = await this.#meta(input);
-    const { start, end } = await checkSeconds(second, video.duration, video.duration)
+    const { start, end } = checkSeconds(second, video.duration, video.duration)
 
     const result = await trimCommand(
       input,
@@ -225,7 +226,7 @@ export class Video implements VideoInterface {
     const input = await checkDestination(destination, this.input)
 
     const { video } = await this.#meta(input);
-    const { start, end } = await checkSeconds(0, second, video.duration)
+    const { start, end } = checkSeconds(0, second, video.duration)
 
     const result = await trimCommand(
       input,
@@ -249,7 +250,7 @@ export class Video implements VideoInterface {
     const input = await checkDestination(destination, this.input)
 
     const { video } = await this.#meta(input);
-    const { start, duration } = await checkSeconds(second, video.duration, video.duration)
+    const { start, duration } = checkSeconds(second, video.duration, video.duration)
 
     const results = await splitCommand(
       input,
