@@ -1,5 +1,6 @@
 export interface VideoInterface {
   input: string;
+  excutePath: CommandOptions
 
   videoMeta: () => Promise<VideoMetaData>;
   audioMeta: () => Promise<AudioMetaData>;
@@ -48,6 +49,11 @@ export interface VideoInterface {
   ) => Promise<Array<string>>;
 }
 
+export type CommandOptions = {
+  ffmpeg?: string,
+  ffprobe?: string
+}
+
 export type onProgress = (
   progressData: FFmpegProgressData,
 ) => void;
@@ -55,7 +61,7 @@ export type onProgress = (
 interface VideoBaseOptions {
   overwrite?: boolean
   mkdir?: boolean
-  timeout?: number 
+  timeout?: number
 }
 
 export interface VideoOption extends VideoBaseOptions {
@@ -63,9 +69,17 @@ export interface VideoOption extends VideoBaseOptions {
   name?: string;
 };
 
+export interface VideoExtendedOption extends VideoOption {
+  excutePath?: CommandOptions
+}
+
 export interface VideoTrimOption extends VideoOption {
   copy?: boolean;
 };
+
+export interface VideoTrimExtendedOption extends VideoTrimOption {
+  excutePath?: CommandOptions
+}
 
 export interface VideoSplitOption extends VideoBaseOptions {
   copy?: boolean;
@@ -74,6 +88,10 @@ export interface VideoSplitOption extends VideoBaseOptions {
   nameV1?: string;
   nameV2?: string;
 };
+
+export interface VideoSplitExtendedOption extends VideoSplitOption {
+  excutePath?: CommandOptions
+}
 
 export type TerminalOption = VideoOption | VideoTrimOption | VideoSplitOption
 
@@ -178,3 +196,8 @@ export interface FFmpegProgressData {
   duration?: number,
   progress?: number
 }
+
+export type Tool = {
+  type: "ffmpeg" | "ffprobe",
+  tool: string
+};

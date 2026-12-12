@@ -16,8 +16,8 @@ import { ensureTool } from "../utils/cacheTools.js";
 import { runConverter, runTerminal } from "./terminal.js";
 import type { FFprobePrintResult, FormatInfo, VideoCheckResult } from "../types/stream.types.js";
 
-export const isVideoCommand = async (path: string): Promise<boolean> => {
-  await ensureTool("ffprobe", FFprobeNotFound)
+export const isVideoCommand = async (path: string, ffprobe: string): Promise<boolean> => {
+  await ensureTool({type: "ffprobe", tool: ffprobe}, FFprobeNotFound)
 
   let stdout: string
   try {

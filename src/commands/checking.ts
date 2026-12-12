@@ -1,21 +1,22 @@
 import { DirectoryNotFound, FFmpegNotFound, FFprobeNotFound, InvalidPath, InvalidSecond, NotFile, NotVideo } from "../errors/video.error.js";
+import type { Tool } from "../types/video.types.js";
 import { ensureTool } from "../utils/cacheTools.js";
 import { createFolder, isDirectory, isFile } from "../utils/fileHelper.js";
 import { isNumber } from "../utils/validators.js";
 import { isVideoCommand } from "./execute.js";
 
-export const isVideo = async (path: string): Promise<boolean> => {
+export const isVideo = async (path: string, ffprobeExcPath: string): Promise<boolean> => {
   const isFileResult = await isFile(path);
   if (!isFileResult) return false;
 
-  const isVideoCheck = await isVideoCommand(path);
+  const isVideoCheck = await isVideoCommand(path, ffprobeExcPath);
 
   return isVideoCheck;
 };
 
-export const isToolExist = async (checks: Array<"ffmpeg" | "ffprobe">) => {
-  const ffmpeg = checks.find(check => check === "ffmpeg")
-  const ffprobe = checks.find(check => check === "ffprobe")
+export const isToolExist = async (checks: Array<Tool>) => {
+  const ffmpeg = checks.find(check => check.type === "ffmpeg")
+  const ffprobe = checks.find(check => check.type === "ffprobe")
 
   if (ffmpeg) {
     await ensureTool(ffmpeg, FFmpegNotFound)
@@ -26,13 +27,13 @@ export const isToolExist = async (checks: Array<"ffmpeg" | "ffprobe">) => {
   }
 }
 
-export const isValidVideo = async (input_path: string): Promise<string> => {
+export const isValidVideo = async (input_path: string, ffprobeExcPath: string): Promise<string> => {
   const isFileResult = await isFile(input_path);
   if (!isFileResult)
     throw new NotFile({ input_path })
 
 
-  const isVideoResult = await isVideoCommand(input_path);
+  const isVideoResult = await isVideoCommand(input_path, ffprobeExcPath);
 
   if (!isVideoResult)
     throw new NotVideo({ input_path });
@@ -40,7 +41,7 @@ export const isValidVideo = async (input_path: string): Promise<string> => {
   return structuredClone(input_path)
 }
 
-export const checkDestination = async (destination: string, input: string, mkdir?: boolean): Promise<string> => {
+export const checkDestination = async (destination: string, input: string, ffmpegExcPath: string ,mkdir?: boolean): Promise<string> => {
   if (typeof destination !== "string") {
     throw new InvalidPath({ given: destination });
   }
@@ -56,8 +57,8 @@ export const checkDestination = async (destination: string, input: string, mkdir
     }
   }
 
-  await isToolExist(["ffmpeg"]);
-  const input_path = await isValidVideo(input);
+  await isToolExist([{type: "ffmpeg", tool: ffmpegExcPath}]);
+  const input_path = await isValidVideo(input, ffmpegExcPath);
 
   return input_path
 }

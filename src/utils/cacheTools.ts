@@ -1,6 +1,5 @@
 import { runTerminal } from "../commands/terminal.js";
-
-type Tool = "ffmpeg" | "ffprobe";
+import type { Tool } from "../types/video.types.js";
 
 const toolChecks = new Map<Tool, Promise<void>>();
 
@@ -17,17 +16,19 @@ const isCommandExist = async (
 };
 
 const checkCommands = async (
-    types: Array<"ffmpeg" | "ffprobe">,
+    types: Array<Tool>
 ): Promise<"ffmpeg" | "ffprobe" | null> => {
-    if (types.includes("ffmpeg")) {
-        const isFfmpegExist = await isCommandExist("ffmpeg", ["-version"]);
+    const ffmpeg = types.find(t => t.type === "ffmpeg")
+    const ffprobe = types.find(t => t.type === "ffprobe")
+    if (ffmpeg) {
+        const isFfmpegExist = await isCommandExist(ffmpeg.tool, ["-version"]);
         if (!isFfmpegExist) {
             return "ffmpeg";
         }
     }
 
-    if (types.includes("ffprobe")) {
-        const isFbrobeExist = await isCommandExist("ffprobe", ["-version"]);
+    if (ffprobe) {
+        const isFbrobeExist = await isCommandExist(ffprobe.tool, ["-version"]);
         if (!isFbrobeExist) {
             return "ffprobe";
         }
@@ -45,7 +46,7 @@ export const ensureTool = (
     if (!check) {
         check = (async () => {
             const missing = await checkCommands([tool]);
-            if (missing === tool) throw new NotFoundError();
+            if (missing === tool.type) throw new NotFoundError();
         })();
 
         toolChecks.set(tool, check);

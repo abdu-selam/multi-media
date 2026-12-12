@@ -10,6 +10,7 @@ import type {
   VideoOption,
   VideoSplitOption,
   VideoTrimOption,
+  CommandOptions,
 } from "../../types/video.types.js";
 import {
   conversionCommand,
@@ -40,11 +41,26 @@ import type { FFprobePrintResult } from "../../types/stream.types.js";
 
 export class Video implements VideoInterface {
   static readonly version = version
+  #excutePath = {
+    ffmpeg: "ffmpeg",
+    ffprobe: "ffprobe"
+  }
 
-  constructor(public input: string) { }
+  constructor(public input: string, public readonly excutePath: CommandOptions = {
+    ffmpeg: "ffmpeg",
+    ffprobe: "ffprobe"
+  }) {
+    if (typeof excutePath?.ffmpeg === "string" && excutePath.ffmpeg) {
+      this.#excutePath.ffmpeg = excutePath.ffmpeg
+    }
+
+    if (typeof excutePath?.ffprobe === "string" && excutePath.ffprobe) {
+      this.#excutePath.ffprobe = excutePath.ffprobe
+    }
+  }
 
   async #preMeta(): Promise<FFprobePrintResult> {
-    const input = await isValidVideo(this.input);
+    const input = await isValidVideo(this.input, this.#excutePath.ffprobe);
     const data = await metaDataCommand(input);
 
     return data
@@ -65,14 +81,14 @@ export class Video implements VideoInterface {
   }
 
   async fileMeta(): Promise<FileMetaData> {
-    const input = await isValidVideo(this.input);
+    const input = await isValidVideo(this.input, this.#excutePath.ffprobe);
     const data = await fileMetaDataPreparer(input);
 
     return data;
   }
 
   async formatMeta(): Promise<FormatMetaData> {
-    const input = await isValidVideo(this.input);
+    const input = await isValidVideo(this.input, this.#excutePath.ffprobe);
     const data = await formatDataCommand(input);
 
     const metaData = formatMetaDataPreparer(data);
@@ -87,8 +103,8 @@ export class Video implements VideoInterface {
     return metaData;
   }
 
-  static async meta(path: string): Promise<MetaData> {
-    const meta = await new this(path).meta()
+  static async meta(path: string, ffprobeExcPath: string = "ffprobe"): Promise<MetaData> {
+    const meta = await new this(path, {ffprobe: ffprobeExcPath}).meta()
 
     return meta;
   }
@@ -103,13 +119,13 @@ export class Video implements VideoInterface {
 
   // basic file operations
   async isVideo(): Promise<boolean> {
-    const result = await isVideoHelper(this.input);
+    const result = await isVideoHelper(this.input, this.#excutePath.ffprobe);
     return result;
   }
 
   // static basic file operations
-  static async isVideo(path: string): Promise<boolean> {
-    const result = await isVideoHelper(path);
+  static async isVideo(path: string, ffprobeExcPath: string = "ffprobe"): Promise<boolean> {
+    const result = await isVideoHelper(path, ffprobeExcPath);
     return result;
   }
 
@@ -118,7 +134,7 @@ export class Video implements VideoInterface {
     destination: string,
     options?: VideoOption,
   ): Promise<string> {
-    const input = await checkDestination(destination, this.input, options?.mkdir)
+    const input = await checkDestination(destination, this.input, this.#excutePath.ffmpeg, options?.mkdir)
 
     const { video } = await this.#meta(input);
     if (!video.duration) {
@@ -145,7 +161,7 @@ export class Video implements VideoInterface {
     destination: string,
     options?: VideoOption,
   ): Promise<string> {
-    const input = await checkDestination(destination, this.input, options?.mkdir)
+    const input = await checkDestination(destination, this.input, this.#excutePath.ffmpeg, options?.mkdir)
 
     const { video } = await this.#meta(input);
 
@@ -175,7 +191,7 @@ export class Video implements VideoInterface {
     destination: string,
     options?: VideoTrimOption,
   ): Promise<string> {
-    const input = await checkDestination(destination, this.input, options?.mkdir)
+    const input = await checkDestination(destination, this.input, this.#excutePath.ffmpeg, options?.mkdir)
     const { video } = await this.#meta(input);
 
     const seconds = checkSeconds(start, end, video.duration)
@@ -199,7 +215,7 @@ export class Video implements VideoInterface {
     destination: string,
     options?: VideoTrimOption,
   ): Promise<string> {
-    const input = await checkDestination(destination, this.input, options?.mkdir)
+    const input = await checkDestination(destination, this.input, this.#excutePath.ffmpeg, options?.mkdir)
 
     const { video } = await this.#meta(input);
     const { start, end } = checkSeconds(second, video.duration, video.duration)
@@ -223,7 +239,7 @@ export class Video implements VideoInterface {
     destination: string,
     options?: VideoTrimOption,
   ): Promise<string> {
-    const input = await checkDestination(destination, this.input, options?.mkdir)
+    const input = await checkDestination(destination, this.input, this.#excutePath.ffmpeg, options?.mkdir)
 
     const { video } = await this.#meta(input);
     const { start, end } = checkSeconds(0, second, video.duration)
@@ -247,7 +263,7 @@ export class Video implements VideoInterface {
     destination: string,
     options?: VideoSplitOption,
   ): Promise<Array<string>> {
-    const input = await checkDestination(destination, this.input, options?.mkdir)
+    const input = await checkDestination(destination, this.input, this.#excutePath.ffmpeg, options?.mkdir)
 
     const { video } = await this.#meta(input);
     const { start, duration } = checkSeconds(second, video.duration, video.duration)
