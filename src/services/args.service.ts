@@ -8,7 +8,7 @@ import type {
   VideoTrimOption,
 } from "../types/video.types.js";
 import path from "node:path";
-import { generateName } from "../utils/helper.js";
+import { parseFileName } from "../utils/helper.js";
 import { InvalidMime } from "../errors/video.error.js";
 import { AUDIO_COMMAND_FLAGS, audioFormats, videoFormats } from "../data/formats.js";
 
@@ -27,13 +27,8 @@ export const videoConvertArgs = (
   }
 
   const config: VideoFormatConfig = videoFormats[mime];
-  const baseName =
-    options?.name && options?.name.trim()
-      ? path.basename(options?.name.trim())
-      : generateName(config.extension);
 
-  const videoName = baseName.endsWith(`.${config.extension}`) ?
-    baseName : `${baseName}.${config.extension}`
+  const videoName = parseFileName(config.extension, options?.name)
   const outputPath = path.join(output, videoName);
 
   const overide = typeof options?.overwrite === "boolean" && !options.overwrite ? "-n" : "-y"
@@ -81,13 +76,7 @@ export const audioConvertArgs = (
     terminalArgs.push(flag, String(value));
   }
 
-  const baseName = options?.name
-    ? path.basename(options.name)
-    : generateName(config.extension, "audio");
-
-  const audioName = baseName.toLowerCase().endsWith(`.${config.extension}`)
-    ? baseName
-    : `${baseName}.${config.extension}`;
+  const audioName = parseFileName(config.extension, options?.name, "audio");
 
   const outputPath = path.join(output, audioName);
 
@@ -109,13 +98,7 @@ export const trimVideoArgs = (
   const key = (Object.hasOwn(videoFormats, ext) ? ext : "mp4") as VideoMimeTypes;
   const config = videoFormats[key]
 
-  const baseName =
-    name && name.trim()
-      ? path.basename(name.trim())
-      : generateName(config.extension);
-
-  const videoName = baseName.endsWith(`.${config.extension}`) ?
-    baseName : `${baseName}.${config.extension}`
+  const videoName = parseFileName(config.extension, name)
   let outputPath = path.join(output, videoName);
 
   const duration = end - start

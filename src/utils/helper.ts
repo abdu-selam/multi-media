@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { FFmpegProgressData } from "../types/video.types.js";
 import { randomInt } from "node:crypto";
 
@@ -54,7 +55,7 @@ export class FFmpegProgressParser {
 
   constructor(
     private readonly onProgress: (data: FFmpegProgressData) => void,
-  ) {}
+  ) { }
 
   push(chunk: string): void {
     this.buffer += chunk;
@@ -149,3 +150,20 @@ export const toOptionalNumber = (
     ? number
     : undefined;
 };
+
+export const parseFileName = (ext: string, name: string | undefined = undefined, prefix: "video" | "audio" = "video"): string => {
+  if (!name || !name.trim()) {
+    return generateName(ext, prefix)
+  }
+  const baseName = path.basename(name.trim())
+  const extension = path.extname(baseName)
+
+  if (ext !== extension.slice(1)) {
+    const index = extension.length * -1 || baseName.length;
+
+    const newName = `${baseName.slice(0, index)}.${ext}`
+    return newName
+  }
+
+  return baseName
+}

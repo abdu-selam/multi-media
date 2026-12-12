@@ -79,8 +79,7 @@ export const videoMetaDataPreparer = (
   video.codec_long_name && (videoMeta.codecLongName = video.codec_long_name);
 
   if (!videoMeta.duration || videoMeta.duration <= 0) {
-    const formatDuration = Number(format.duration);
-    videoMeta.duration = Number.isFinite(formatDuration) ? formatDuration : 0;
+    videoMeta.duration = toOptionalNumber(format.duration)
   }
 
   return videoMeta;
@@ -89,7 +88,7 @@ export const videoMetaDataPreparer = (
 export const audioMetaDataPreparer = (
   data: FFprobePrintResult,
 ): AudioMetaData => {
-  const { streams } = data;
+  const { streams, format } = data;
 
   if (!streams)
     return {}
@@ -104,21 +103,16 @@ export const audioMetaDataPreparer = (
   }
 
   const audioMeta: AudioMetaData = {
-    sampleRate: Number(audio.sample_rate),
-    channels: Number(audio.channels),
-    bitrate: Number(audio.bit_rate),
-    duration: Number(audio.duration)
+    sampleRate: toOptionalNumber(audio.sample_rate),
+    channels: toOptionalNumber(audio.channels),
+    bitrate: toOptionalNumber(audio.bit_rate),
+    duration: toOptionalNumber(audio.duration)
   };
   audio.codec_name && (audioMeta.codecName = audio.codec_name);
   audio.codec_long_name && (audioMeta.codecLongName = audio.codec_long_name);
 
-  audioMeta.sampleRate = toOptionalNumber(audio.sample_rate);
-  audioMeta.channels = toOptionalNumber(audio.channels);
-  audioMeta.bitrate = toOptionalNumber(audio.bit_rate);
-  audioMeta.duration = toOptionalNumber(audio.duration)
-
   if (!audioMeta.duration || audioMeta.duration <= 0) {
-    const formatDuration = Number(audio.duration);
+    const formatDuration = Number(format.duration);
     audioMeta.duration = Number.isFinite(formatDuration) ? formatDuration : 0;
   }
 
