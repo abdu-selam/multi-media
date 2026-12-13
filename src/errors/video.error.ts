@@ -19,9 +19,10 @@ export class FFprobeNotFound extends MultimediaError {
   constructor() {
     super({
       message: "FFprobe executable could not be found.",
-      suggestion: "Install FFprobe and ensure its executable is accessible through your system PATH.",
+      suggestion:
+        "Install FFprobe and ensure its executable is accessible through your system PATH.",
       code: errorCodes.FFprobeNotFound,
-      details: {}
+      details: {},
     });
     this.name = "FFprobeNotFound";
   }
@@ -31,9 +32,10 @@ export class FFmpegNotFound extends MultimediaError {
   constructor() {
     super({
       message: "FFmpeg executable could not be found.",
-      suggestion: "Install FFmpeg and ensure its executable is accessible through your system PATH.",
+      suggestion:
+        "Install FFmpeg and ensure its executable is accessible through your system PATH.",
       code: errorCodes.FFmpegNotFound,
-      details: {}
+      details: {},
     });
     this.name = "FFmpegNotFound";
   }
@@ -55,8 +57,7 @@ export class InvalidPath extends MultimediaError {
 }
 
 export class PathExist extends MultimediaError {
-  constructor(details: { path: string; }) {
-
+  constructor(details: { path: string }) {
     super({
       message: `Path already exists: "${details.path}". This operation needs a path that doesn't exist yet.`,
       code: errorCodes.PathExist,
@@ -140,16 +141,19 @@ export class NotFile extends MultimediaError {
       suggestion: "Provide a valid file path.",
     });
 
-    this.name = "NotFile"
+    this.name = "NotFile";
   }
 }
 
 export class InvalidSecond extends MultimediaError {
-  constructor(message: string, details: {
-    start: unknown,
-    end: unknown,
-    duration: number | undefined,
-  }) {
+  constructor(
+    message: string,
+    details: {
+      start: unknown;
+      end: unknown;
+      duration: number | undefined;
+    },
+  ) {
     super({
       message,
       code: errorCodes.InvalidSecond,
@@ -167,8 +171,8 @@ export class FFmpegError extends MultimediaError {
       output: string;
       exit_code?: number | null;
       path?: string;
-      signal?: NodeJS.Signals | null
-      cleanup_error?: unknown
+      signal?: NodeJS.Signals | null;
+      cleanup_error?: unknown;
     },
     cause?: unknown,
   ) {
@@ -176,17 +180,18 @@ export class FFmpegError extends MultimediaError {
       message,
       code: errorCodes.FFmpegError,
       details,
-      suggestion:
-        "Check the FFmpeg output for additional information.",
+      suggestion: "Check the FFmpeg output for additional information.",
       cause,
     });
 
-    this.name = "FFmpegError"
+    this.name = "FFmpegError";
   }
 }
 
 export class AbortError extends MultimediaError {
-  constructor(details: { output_path?: string; reason?: string | undefined } = {}) {
+  constructor(
+    details: { output_path?: string; reason?: string | undefined } = {},
+  ) {
     super({
       message: details.reason
         ? `The operation was aborted: ${details.reason}`
@@ -196,18 +201,30 @@ export class AbortError extends MultimediaError {
         output_path: details.output_path,
         reason: details.reason,
       },
-      suggestion: "Do not abort the signal if you want the operation to complete.",
+      suggestion:
+        "Do not abort the signal if you want the operation to complete.",
     });
 
-    this.name = "AbortError"; 
+    this.name = "AbortError";
+  }
+}
+
+export class FFmpegTimeoutError extends MultimediaError {
+  constructor(details: { output_path?: string; } = {}) {
+    super({
+      message: "The operation was timeout",
+      code: errorCodes.FFmpegTimeoutError,
+      details: {
+        output_path: details.output_path,
+      },
+    });
+
+    this.name = "FFmpegTimeoutError";
   }
 }
 
 export class SplitFFmpegError extends MultimediaError {
-  constructor(
-    message: string,
-    errors: unknown[],
-  ) {
+  constructor(message: string, errors: unknown[]) {
     super({
       message,
       code: errorCodes.SplitFFmpegError,
@@ -219,7 +236,7 @@ export class SplitFFmpegError extends MultimediaError {
         "Inspect individual processing errors to identify which segments failed.",
     });
 
-    this.name = "SplitFFmpegError"
+    this.name = "SplitFFmpegError";
   }
 }
 

@@ -9,18 +9,22 @@ export {
 } from "./core/index.js";
 export { default as version } from "./version.js"
 export type {
+  CommandOptions,
+  onProgress,
+  VideoOption,
+  VideoExtendedOption,
+  VideoTrimOption,
+  VideoTrimExtendedOption,
+  VideoSplitOption,
+  VideoSplitExtendedOption,
   FileMetaData,
+  FormatMetaData,
   VideoMetaData,
   AudioMetaData,
-  FormatMetaData,
   MetaData,
   VideoFormatConfig,
   VideoMimeTypes,
   AudioMimeTypes,
+  FFmpegProgressData,
   AudioFormatConfig,
-  VideoOption,
-  VideoSplitOption,
-  VideoTrimOption,
-  onProgress,
-  FFmpegProgressData
 } from "./types/video.types.js";

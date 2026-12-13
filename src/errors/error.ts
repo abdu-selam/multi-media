@@ -53,7 +53,8 @@ export const errorCodes = {
   PathNotDirectory: "PATH_NOT_DIRECTORY",
   PathPermissionDenied: "PATH_PERMISSION_DENIED",
   DiskFull: "DISK_FULL",
-  AbortError: "ABORT_ERROR"
+  AbortError: "ABORT_ERROR",
+  FFmpegTimeoutError: "FFMPEG_TIMEOUT"
 } as const;
 
 export type ErrorCode = (typeof errorCodes)[keyof typeof errorCodes]

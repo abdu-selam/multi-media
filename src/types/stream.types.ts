@@ -72,8 +72,8 @@ export type ProbeStream = {
 
 export interface VideoCheckResult {
   format?: {
-    format_name?: string
-  },
+    format_name?: string;
+  };
 
-  streams?: ProbeStream[]
+  streams?: ProbeStream[];
 }

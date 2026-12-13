@@ -1,6 +1,6 @@
 export interface VideoInterface {
   input: string;
-  excutePath: CommandOptions
+  excutePath: CommandOptions;
 
   videoMeta: () => Promise<VideoMetaData>;
   audioMeta: () => Promise<AudioMetaData>;
@@ -50,36 +50,34 @@ export interface VideoInterface {
 }
 
 export type CommandOptions = {
-  ffmpeg?: string,
-  ffprobe?: string
-}
+  ffmpeg?: string;
+  ffprobe?: string;
+};
 
-export type onProgress = (
-  progressData: FFmpegProgressData,
-) => void;
+export type onProgress = (progressData: FFmpegProgressData) => void;
 
 interface VideoBaseOptions {
-  overwrite?: boolean
-  mkdir?: boolean
-  timeout?: number
-  signal?: AbortSignal
+  overwrite?: boolean;
+  mkdir?: boolean;
+  timeout?: number;
+  signal?: AbortSignal;
 }
 
 export interface VideoOption extends VideoBaseOptions {
   onProgress?: onProgress;
   name?: string;
-};
+}
 
 export interface VideoExtendedOption extends VideoOption {
-  excutePath?: CommandOptions
+  excutePath?: CommandOptions;
 }
 
 export interface VideoTrimOption extends VideoOption {
   copy?: boolean;
-};
+}
 
 export interface VideoTrimExtendedOption extends VideoTrimOption {
-  excutePath?: CommandOptions
+  excutePath?: CommandOptions;
 }
 
 export interface VideoSplitOption extends VideoBaseOptions {
@@ -88,13 +86,13 @@ export interface VideoSplitOption extends VideoBaseOptions {
   onProgressV2?: onProgress;
   nameV1?: string;
   nameV2?: string;
-};
-
-export interface VideoSplitExtendedOption extends VideoSplitOption {
-  excutePath?: CommandOptions
 }
 
-export type TerminalOption = VideoOption | VideoTrimOption | VideoSplitOption
+export interface VideoSplitExtendedOption extends VideoSplitOption {
+  excutePath?: CommandOptions;
+}
+
+export type TerminalOption = VideoOption | VideoTrimOption | VideoSplitOption;
 
 export interface FileMetaData {
   filename: string;
@@ -175,17 +173,6 @@ export type AudioFormatConfig = {
   channels: number;
 };
 
-export type ErrorTypes =
-  | "notvideo"
-  | "ffprobe"
-  | "ffmpeg"
-  | "path"
-  | "second"
-  | "limit"
-  | "mime"
-  | "limitSecond"
-  | "nopath";
-
 export interface FFmpegProgressData {
   frame?: number | undefined;
   fps?: number | undefined;
@@ -194,11 +181,11 @@ export interface FFmpegProgressData {
   time: number;
   speed?: string | undefined;
   status: "continue" | "end";
-  duration?: number,
-  progress?: number
+  duration?: number;
+  progress?: number;
 }
 
 export type Tool = {
-  type: "ffmpeg" | "ffprobe",
-  tool: string
+  type: "ffmpeg" | "ffprobe";
+  tool: string;
 };
