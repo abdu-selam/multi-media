@@ -3,7 +3,7 @@ import {
   trimVideoArgs,
   videoConvertArgs,
 } from "../services/args.service.js";
-import { FFprobeNotFound, SplitFFmpegError } from "../errors/video.error.js";
+import { FFprobeNotFound, SplitFFmpegError } from "../errors/index.js";
 import type {
   AudioMimeTypes,
   onProgress,
@@ -14,13 +14,20 @@ import type {
 } from "../types/video.types.js";
 import { ensureTool } from "../utils/cacheTools.js";
 import { runConverter, runTerminal } from "./terminal.js";
-import type { FFprobePrintResult, FormatInfo, VideoCheckResult } from "../types/stream.types.js";
+import type {
+  FFprobePrintResult,
+  FormatInfo,
+  VideoCheckResult,
+} from "../types/stream.types.js";
 import { deleteFile } from "../utils/fileHelper.js";
 
-export const isVideoCommand = async (path: string, ffprobe: string): Promise<boolean> => {
-  await ensureTool({ type: "ffprobe", tool: ffprobe }, FFprobeNotFound)
+export const isVideoCommand = async (
+  path: string,
+  ffprobe: string,
+): Promise<boolean> => {
+  await ensureTool({ type: "ffprobe", tool: ffprobe }, FFprobeNotFound);
 
-  let stdout: string
+  let stdout: string;
   try {
     const result = await runTerminal(ffprobe, [
       "-v",
@@ -34,7 +41,7 @@ export const isVideoCommand = async (path: string, ffprobe: string): Promise<boo
       path,
     ]);
 
-    stdout = result.stdout
+    stdout = result.stdout;
   } catch (error: any) {
     if (error.killed || error.signal) throw error;
 
@@ -52,16 +59,23 @@ export const isVideoCommand = async (path: string, ffprobe: string): Promise<boo
   }
 
   const imageFormats = new Set([
-    "webp", "gif", "apng", "image2", "ico",
-    "png_pipe", "jpeg_pipe", "webp_pipe", "bmp_pipe",
-    "tiff_pipe", "svg_pipe", "jpegxl_pipe",
+    "webp",
+    "gif",
+    "apng",
+    "image2",
+    "ico",
+    "png_pipe",
+    "jpeg_pipe",
+    "webp_pipe",
+    "bmp_pipe",
+    "tiff_pipe",
+    "svg_pipe",
+    "jpegxl_pipe",
   ]);
 
   const formats: string[] = data.format?.format_name?.split(",") ?? [];
 
-  if (formats.some((format) => imageFormats.has(format)))
-    return false;
-
+  if (formats.some((format) => imageFormats.has(format))) return false;
 
   return (
     data.streams?.some(
@@ -73,7 +87,7 @@ export const isVideoCommand = async (path: string, ffprobe: string): Promise<boo
 
 export const metaDataCommand = async (
   path: string,
-  ffprobeExcPath: string
+  ffprobeExcPath: string,
 ): Promise<FFprobePrintResult> => {
   const { stdout } = await runTerminal(ffprobeExcPath, [
     "-v",
@@ -94,7 +108,7 @@ export const metaDataCommand = async (
 
 export const formatDataCommand = async (
   path: string,
-  ffprobeExcPath: string
+  ffprobeExcPath: string,
 ): Promise<{ format: FormatInfo }> => {
   const { stdout } = await runTerminal(ffprobeExcPath, [
     "-v",
@@ -118,10 +132,21 @@ export const conversionCommand = async (
   mime: VideoMimeTypes,
   duration: number,
   ffmpegPath: string,
-  options?: VideoOption
+  options?: VideoOption,
 ): Promise<string> => {
-  const args: Array<string> = await videoConvertArgs(input, output, mime, options);
-  const result = await runConverter(args, duration, ffmpegPath, options?.onProgress, options);
+  const args: Array<string> = await videoConvertArgs(
+    input,
+    output,
+    mime,
+    options,
+  );
+  const result = await runConverter(
+    args,
+    duration,
+    ffmpegPath,
+    options?.onProgress,
+    options,
+  );
 
   return result;
 };
@@ -132,10 +157,21 @@ export const toAudioCommand = async (
   mime: AudioMimeTypes,
   duration: number,
   ffmpegPath: string,
-  options?: VideoOption
+  options?: VideoOption,
 ): Promise<string> => {
-  const args: Array<string> = await audioConvertArgs(input, output, mime, options);
-  const result = await runConverter(args, duration, ffmpegPath, options?.onProgress, options);
+  const args: Array<string> = await audioConvertArgs(
+    input,
+    output,
+    mime,
+    options,
+  );
+  const result = await runConverter(
+    args,
+    duration,
+    ffmpegPath,
+    options?.onProgress,
+    options,
+  );
 
   return result;
 };
@@ -149,7 +185,7 @@ export const trimCommand = async (
   ffmpegPath: string,
   onProgress?: onProgress,
   options?: VideoTrimOption | VideoSplitOption,
-  name?: string
+  name?: string,
 ): Promise<string> => {
   const args: Array<string> = await trimVideoArgs(
     input,
@@ -157,9 +193,15 @@ export const trimCommand = async (
     start,
     end,
     options,
-    name
+    name,
   );
-  const result = await runConverter(args, duration, ffmpegPath, onProgress, options);
+  const result = await runConverter(
+    args,
+    duration,
+    ffmpegPath,
+    onProgress,
+    options,
+  );
 
   return result;
 };
@@ -180,7 +222,7 @@ export const splitCommand = async (
     0,
     start,
     options,
-    options?.nameV1
+    options?.nameV1,
   );
   const argsEnd: Array<string> = await trimVideoArgs(
     input,
@@ -188,7 +230,7 @@ export const splitCommand = async (
     start,
     duration,
     options,
-    options?.nameV2
+    options?.nameV2,
   );
 
   const results = await Promise.allSettled([
@@ -196,18 +238,15 @@ export const splitCommand = async (
     runConverter(argsEnd, duration - start, ffmpegPath, onProgressV2, options),
   ]);
 
-  const succeeded = results.filter(r => r.status === "fulfilled")
-  const failed = results.filter(r => r.status === "rejected")
+  const succeeded = results.filter((r) => r.status === "fulfilled");
+  const failed = results.filter((r) => r.status === "rejected");
 
   if (failed.length > 0) {
-    await Promise.allSettled(
-      succeeded.map(s => deleteFile(s.value))
-    )
-    const errors: unknown[] = failed.map(f => f.reason)
+    await Promise.allSettled(succeeded.map((s) => deleteFile(s.value)));
+    const errors: unknown[] = failed.map((f) => f.reason);
 
-    throw new SplitFFmpegError(`Error on splitting video \`${input}\``, errors)
+    throw new SplitFFmpegError(`Error on splitting video \`${input}\``, errors);
   }
 
-  return succeeded.map(s => s.value);
-
+  return succeeded.map((s) => s.value);
 };

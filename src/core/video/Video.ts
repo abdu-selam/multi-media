@@ -33,48 +33,53 @@ import {
   isValidVideo,
   isVideo as isVideoHelper,
 } from "../../commands/checking.js";
-import {
-  InvalidSecond,
-} from "../../errors/video.error.js";
-import version from "../../version.js"
+import { InvalidSecond } from "../../errors/index.js";
+import version from "../../version.js";
 import type { FFprobePrintResult } from "../../types/stream.types.js";
 
 export class Video implements VideoInterface {
-  static readonly version = version
+  static readonly version = version;
   #excutePath = {
     ffmpeg: "ffmpeg",
-    ffprobe: "ffprobe"
-  }
+    ffprobe: "ffprobe",
+  };
 
-  constructor(public input: string, public readonly excutePath: CommandOptions = {
-    ffmpeg: "ffmpeg",
-    ffprobe: "ffprobe"
-  }) {
+  constructor(
+    public input: string,
+    excutePath: CommandOptions = {
+      ffmpeg: "ffmpeg",
+      ffprobe: "ffprobe",
+    },
+  ) {
     if (typeof excutePath?.ffmpeg === "string" && excutePath.ffmpeg) {
-      this.#excutePath.ffmpeg = excutePath.ffmpeg
+      this.#excutePath.ffmpeg = excutePath.ffmpeg;
     }
 
     if (typeof excutePath?.ffprobe === "string" && excutePath.ffprobe) {
-      this.#excutePath.ffprobe = excutePath.ffprobe
+      this.#excutePath.ffprobe = excutePath.ffprobe;
     }
+  }
+
+  get excutePath(): CommandOptions {
+    return this.#excutePath;
   }
 
   async #preMeta(): Promise<FFprobePrintResult> {
     const input = await isValidVideo(this.input, this.#excutePath.ffprobe);
     const data = await metaDataCommand(input, this.#excutePath.ffprobe);
 
-    return data
+    return data;
   }
 
   async videoMeta(): Promise<VideoMetaData> {
-    const data = await this.#preMeta()
+    const data = await this.#preMeta();
     const metaData = videoMetaDataPreparer(data);
 
     return metaData;
   }
 
   async audioMeta(): Promise<AudioMetaData> {
-    const data = await this.#preMeta()
+    const data = await this.#preMeta();
     const metaData = audioMetaDataPreparer(data);
 
     return metaData;
@@ -97,14 +102,17 @@ export class Video implements VideoInterface {
   }
 
   async meta(): Promise<MetaData> {
-    const data = await this.#preMeta()
+    const data = await this.#preMeta();
     const metaData = await metaDataPreparer(data, this.input);
 
     return metaData;
   }
 
-  static async meta(path: string, ffprobeExcPath: string = "ffprobe"): Promise<MetaData> {
-    const meta = await new this(path, { ffprobe: ffprobeExcPath }).meta()
+  static async meta(
+    path: string,
+    ffprobeExcPath: string = "ffprobe",
+  ): Promise<MetaData> {
+    const meta = await new this(path, { ffprobe: ffprobeExcPath }).meta();
 
     return meta;
   }
@@ -124,7 +132,10 @@ export class Video implements VideoInterface {
   }
 
   // static basic file operations
-  static async isVideo(path: string, ffprobeExcPath: string = "ffprobe"): Promise<boolean> {
+  static async isVideo(
+    path: string,
+    ffprobeExcPath: string = "ffprobe",
+  ): Promise<boolean> {
     const result = await isVideoHelper(path, ffprobeExcPath);
     return result;
   }
@@ -134,14 +145,19 @@ export class Video implements VideoInterface {
     destination: string,
     options?: VideoOption,
   ): Promise<string> {
-    const input = await checkDestination(destination, this.input, this.#excutePath.ffmpeg, options?.mkdir)
+    const input = await checkDestination(
+      destination,
+      this.input,
+      this.#excutePath.ffmpeg,
+      options?.mkdir,
+    );
 
     const { video } = await this.#meta(input);
     if (!video.duration) {
       throw new InvalidSecond("Could not extract the video duration", {
         start: null,
         end: null,
-        duration: video.duration
+        duration: video.duration,
       });
     }
 
@@ -151,7 +167,7 @@ export class Video implements VideoInterface {
       type,
       video.duration,
       this.#excutePath.ffmpeg,
-      options
+      options,
     );
 
     return result;
@@ -162,7 +178,12 @@ export class Video implements VideoInterface {
     destination: string,
     options?: VideoOption,
   ): Promise<string> {
-    const input = await checkDestination(destination, this.input, this.#excutePath.ffmpeg, options?.mkdir)
+    const input = await checkDestination(
+      destination,
+      this.input,
+      this.#excutePath.ffmpeg,
+      options?.mkdir,
+    );
 
     const { video } = await this.#meta(input);
 
@@ -170,7 +191,7 @@ export class Video implements VideoInterface {
       throw new InvalidSecond("Could not extract the video duration", {
         start: null,
         end: null,
-        duration: video.duration
+        duration: video.duration,
       });
     }
 
@@ -180,7 +201,7 @@ export class Video implements VideoInterface {
       type,
       video.duration,
       this.#excutePath.ffmpeg,
-      options
+      options,
     );
 
     return result;
@@ -193,10 +214,15 @@ export class Video implements VideoInterface {
     destination: string,
     options?: VideoTrimOption,
   ): Promise<string> {
-    const input = await checkDestination(destination, this.input, this.#excutePath.ffmpeg, options?.mkdir)
+    const input = await checkDestination(
+      destination,
+      this.input,
+      this.#excutePath.ffmpeg,
+      options?.mkdir,
+    );
     const { video } = await this.#meta(input);
 
-    const seconds = checkSeconds(start, end, video.duration)
+    const seconds = checkSeconds(start, end, video.duration);
 
     const result = await trimCommand(
       input,
@@ -207,7 +233,7 @@ export class Video implements VideoInterface {
       this.#excutePath.ffmpeg,
       options?.onProgress,
       options,
-      options?.name
+      options?.name,
     );
 
     return result;
@@ -218,10 +244,15 @@ export class Video implements VideoInterface {
     destination: string,
     options?: VideoTrimOption,
   ): Promise<string> {
-    const input = await checkDestination(destination, this.input, this.#excutePath.ffmpeg, options?.mkdir)
+    const input = await checkDestination(
+      destination,
+      this.input,
+      this.#excutePath.ffmpeg,
+      options?.mkdir,
+    );
 
     const { video } = await this.#meta(input);
-    const { start, end } = checkSeconds(second, video.duration, video.duration)
+    const { start, end } = checkSeconds(second, video.duration, video.duration);
 
     const result = await trimCommand(
       input,
@@ -232,7 +263,7 @@ export class Video implements VideoInterface {
       this.#excutePath.ffmpeg,
       options?.onProgress,
       options,
-      options?.name
+      options?.name,
     );
 
     return result;
@@ -243,10 +274,15 @@ export class Video implements VideoInterface {
     destination: string,
     options?: VideoTrimOption,
   ): Promise<string> {
-    const input = await checkDestination(destination, this.input, this.#excutePath.ffmpeg, options?.mkdir)
+    const input = await checkDestination(
+      destination,
+      this.input,
+      this.#excutePath.ffmpeg,
+      options?.mkdir,
+    );
 
     const { video } = await this.#meta(input);
-    const { start, end } = checkSeconds(0, second, video.duration)
+    const { start, end } = checkSeconds(0, second, video.duration);
 
     const result = await trimCommand(
       input,
@@ -257,7 +293,7 @@ export class Video implements VideoInterface {
       this.#excutePath.ffmpeg,
       options?.onProgress,
       options,
-      options?.name
+      options?.name,
     );
 
     return result;
@@ -268,10 +304,19 @@ export class Video implements VideoInterface {
     destination: string,
     options?: VideoSplitOption,
   ): Promise<Array<string>> {
-    const input = await checkDestination(destination, this.input, this.#excutePath.ffmpeg, options?.mkdir)
+    const input = await checkDestination(
+      destination,
+      this.input,
+      this.#excutePath.ffmpeg,
+      options?.mkdir,
+    );
 
     const { video } = await this.#meta(input);
-    const { start, duration } = checkSeconds(second, video.duration, video.duration)
+    const { start, duration } = checkSeconds(
+      second,
+      video.duration,
+      video.duration,
+    );
 
     const results = await splitCommand(
       input,

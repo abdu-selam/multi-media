@@ -8,7 +8,7 @@ import {
   AbortError,
   FFmpegError,
   FFmpegTimeoutError,
-} from "../errors/video.error.js";
+} from "../errors/index.js";
 
 import { type ExecFileOptionsWithStringEncoding } from "node:child_process";
 import { createTempName, deleteFile } from "../utils/fileHelper.js";
@@ -62,7 +62,7 @@ export const runConverter = (
     let callbackError: Error | undefined;
     let abortError: AbortError | undefined;
     let timeoutError: FFmpegTimeoutError | undefined;
-    
+
     const onAbort = () => {
       abortError = new AbortError({
         output_path: outputPath,

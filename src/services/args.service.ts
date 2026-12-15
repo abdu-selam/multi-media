@@ -9,17 +9,21 @@ import type {
 } from "../types/video.types.js";
 import path from "node:path";
 import { parseFileName } from "../utils/helper.js";
-import { InvalidMime, PathExist } from "../errors/video.error.js";
-import { AUDIO_COMMAND_FLAGS, audioFormats, videoFormats } from "../data/formats.js";
+import { InvalidMime, PathExist } from "../errors/index.js";
+import {
+  AUDIO_COMMAND_FLAGS,
+  audioFormats,
+  videoFormats,
+} from "../data/formats.js";
 import { isPathExist } from "../utils/fileHelper.js";
 
 export const videoConvertArgs = async (
   input: string,
   output: string,
   mime: VideoMimeTypes,
-  options?: VideoOption
+  options?: VideoOption,
 ): Promise<Array<string>> => {
-  const mimeFormal = mime.toLowerCase() as VideoMimeTypes
+  const mimeFormal = mime.toLowerCase() as VideoMimeTypes;
   if (!Object.hasOwn(videoFormats, mimeFormal)) {
     throw new InvalidMime(`Invalid video mime type`, {
       valids: Object.keys(videoFormats),
@@ -30,27 +34,32 @@ export const videoConvertArgs = async (
 
   const config: VideoFormatConfig = videoFormats[mimeFormal];
 
-  const videoName = parseFileName(config.extension, options?.name)
+  const videoName = parseFileName(config.extension, options?.name);
   const outputPath = path.join(output, videoName);
 
-  const overide = typeof options?.overwrite === "boolean" && !options.overwrite ? "-n" : "-y"
+  const overide =
+    typeof options?.overwrite === "boolean" && !options.overwrite ? "-n" : "-y";
 
   if (overide === "-n") {
-    const isExist = await isPathExist(outputPath)
+    const isExist = await isPathExist(outputPath);
     if (isExist) {
-      throw new PathExist({ path: outputPath })
+      throw new PathExist({ path: outputPath });
     }
   }
 
   return [
     overide,
-    "-i", input,
-    "-c:v", config.videoCodec,
+    "-i",
+    input,
+    "-c:v",
+    config.videoCodec,
     ...(config.videoArgs ?? []),
-    "-c:a", config.audioCodec,
+    "-c:a",
+    config.audioCodec,
     ...(config.audioArgs ?? []),
     ...(config.outputArgs ?? []),
-    "-f", config.ffmpegFormat,
+    "-f",
+    config.ffmpegFormat,
     "-progress",
     "pipe:1",
     "-nostats",
@@ -62,10 +71,12 @@ export const audioConvertArgs = async (
   input: string,
   output: string,
   mime: AudioMimeTypes,
-  options?: VideoOption
+  options?: VideoOption,
 ): Promise<Array<string>> => {
-  const validMimes: Array<AudioMimeTypes> = Object.keys(audioFormats) as AudioMimeTypes[];
-  const mimeFormal = mime.toLowerCase() as AudioMimeTypes
+  const validMimes: Array<AudioMimeTypes> = Object.keys(
+    audioFormats,
+  ) as AudioMimeTypes[];
+  const mimeFormal = mime.toLowerCase() as AudioMimeTypes;
 
   if (!validMimes.includes(mimeFormal)) {
     throw new InvalidMime(`Invalid audio mime type`, {
@@ -77,12 +88,13 @@ export const audioConvertArgs = async (
 
   const config: AudioFormatConfig = audioFormats[mimeFormal];
 
-  const overide = typeof options?.overwrite === "boolean" && !options.overwrite ? "-n" : "-y"
+  const overide =
+    typeof options?.overwrite === "boolean" && !options.overwrite ? "-n" : "-y";
   const terminalArgs: string[] = [overide, "-i", input, "-vn", "-map", "0:a:0"];
 
   for (const [key, flag] of Object.entries(AUDIO_COMMAND_FLAGS)) {
-    const value = config[key as keyof AudioFormatConfig]
-    if (value === undefined || value === null) continue
+    const value = config[key as keyof AudioFormatConfig];
+    if (value === undefined || value === null) continue;
     terminalArgs.push(flag, String(value));
   }
 
@@ -91,9 +103,9 @@ export const audioConvertArgs = async (
   const outputPath = path.join(output, audioName);
 
   if (overide === "-n") {
-    const isExist = await isPathExist(outputPath)
+    const isExist = await isPathExist(outputPath);
     if (isExist) {
-      throw new PathExist({ path: outputPath })
+      throw new PathExist({ path: outputPath });
     }
   }
 
@@ -108,50 +120,65 @@ export const trimVideoArgs = async (
   start: number,
   end: number,
   options?: VideoTrimOption | VideoSplitOption,
-  name?: string
+  name?: string,
 ): Promise<Array<string>> => {
-  const ext = path.parse(input).ext.slice(1).toLowerCase()
+  const ext = path.parse(input).ext.slice(1).toLowerCase();
 
-  const key = (Object.hasOwn(videoFormats, ext) ? ext : "mp4") as VideoMimeTypes;
-  const config = videoFormats[key]
+  const key = (
+    Object.hasOwn(videoFormats, ext) ? ext : "mp4"
+  ) as VideoMimeTypes;
+  const config = videoFormats[key];
 
-  const videoName = parseFileName(config.extension, name)
+  const videoName = parseFileName(config.extension, name);
   let outputPath = path.join(output, videoName);
 
-  const duration = end - start
+  const duration = end - start;
 
-  const overide = typeof options?.overwrite === "boolean" && !options.overwrite ? "-n" : "-y"
+  const overide =
+    typeof options?.overwrite === "boolean" && !options.overwrite ? "-n" : "-y";
 
   if (overide === "-n") {
-    const isExist = await isPathExist(outputPath)
+    const isExist = await isPathExist(outputPath);
     if (isExist) {
-      throw new PathExist({ path: outputPath })
+      throw new PathExist({ path: outputPath });
     }
   }
 
   const terminalArgs: Array<string> = [
     overide,
-    "-ss", start.toFixed(3),
+    "-ss",
+    start.toFixed(3),
     "-i",
     input,
-    "-t", duration.toFixed(3),
-    "-map", "0:v?",
-    "-map", "0:a?",
+    "-t",
+    duration.toFixed(3),
+    "-map",
+    "0:v?",
+    "-map",
+    "0:a?",
   ];
 
   if (options?.copy) {
     terminalArgs.push("-c", "copy", "-avoid_negative_ts", "make_zero");
   } else {
     terminalArgs.push(
-      "-c:v", config.videoCodec, ...(config.videoArgs ?? []),
-      "-c:a", config.audioCodec, ...(config.audioArgs ?? [])
+      "-c:v",
+      config.videoCodec,
+      ...(config.videoArgs ?? []),
+      "-c:a",
+      config.audioCodec,
+      ...(config.audioArgs ?? []),
     );
   }
 
-
   terminalArgs.push(
-    ...(config.outputArgs ?? []), "-f", config.ffmpegFormat,
-    "-progress", "pipe:1", "-nostats", outputPath
+    ...(config.outputArgs ?? []),
+    "-f",
+    config.ffmpegFormat,
+    "-progress",
+    "pipe:1",
+    "-nostats",
+    outputPath,
   );
 
   return terminalArgs;

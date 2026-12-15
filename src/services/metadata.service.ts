@@ -32,9 +32,9 @@ export const metaDataPreparer = async (
   };
 };
 
-export const formatMetaDataPreparer = (
-  data: { format: FormatInfo },
-): FormatMetaData => {
+export const formatMetaDataPreparer = (data: {
+  format: FormatInfo;
+}): FormatMetaData => {
   const { format } = data;
 
   if (format) {
@@ -42,8 +42,8 @@ export const formatMetaDataPreparer = (
       name: format.format_name,
       longName: format.format_long_name,
       duration: toOptionalNumber(format.duration),
-      bitrate: toOptionalNumber(format.bit_rate)
-    }
+      bitrate: toOptionalNumber(format.bit_rate),
+    };
   }
 
   return {};
@@ -54,16 +54,12 @@ export const videoMetaDataPreparer = (
 ): VideoMetaData => {
   const { streams, format } = data;
 
-  if (!streams)
-    return {}
+  if (!Array.isArray(streams)) return {};
 
-
-  const video = streams.find(
-    (stream) => stream.codec_type === "video",
-  );
+  const video = streams.find((stream) => stream.codec_type === "video");
 
   if (!video) {
-    return {}
+    return {};
   }
 
   const videoMeta: VideoMetaData = {
@@ -72,14 +68,14 @@ export const videoMetaDataPreparer = (
     frameRate: video.avg_frame_rate,
     bitrate: toOptionalNumber(video.bit_rate),
     aspectRatio: video.display_aspect_ratio,
-    duration: toOptionalNumber(video.duration)
+    duration: toOptionalNumber(video.duration),
   };
 
   video.codec_name && (videoMeta.codecName = video.codec_name);
   video.codec_long_name && (videoMeta.codecLongName = video.codec_long_name);
 
   if (!videoMeta.duration || videoMeta.duration <= 0) {
-    videoMeta.duration = toOptionalNumber(format.duration)
+    videoMeta.duration = toOptionalNumber(format.duration);
   }
 
   return videoMeta;
@@ -90,23 +86,19 @@ export const audioMetaDataPreparer = (
 ): AudioMetaData => {
   const { streams, format } = data;
 
-  if (!streams)
-    return {}
+  if (!streams) return {};
 
-
-  const audio = streams.find(
-    (stream) => stream.codec_type === "audio",
-  );
+  const audio = streams.find((stream) => stream.codec_type === "audio");
 
   if (!audio) {
-    return {}
+    return {};
   }
 
   const audioMeta: AudioMetaData = {
     sampleRate: toOptionalNumber(audio.sample_rate),
     channels: toOptionalNumber(audio.channels),
     bitrate: toOptionalNumber(audio.bit_rate),
-    duration: toOptionalNumber(audio.duration)
+    duration: toOptionalNumber(audio.duration),
   };
   audio.codec_name && (audioMeta.codecName = audio.codec_name);
   audio.codec_long_name && (audioMeta.codecLongName = audio.codec_long_name);
