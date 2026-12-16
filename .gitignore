@@ -6,3 +6,5 @@ docs/.vitepress/dist/
 tests/temp/
 tests/tmp/
 tests/output/
+
+.vitest

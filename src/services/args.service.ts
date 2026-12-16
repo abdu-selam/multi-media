@@ -23,7 +23,9 @@ export const videoConvertArgs = async (
   mime: VideoMimeTypes,
   options?: VideoOption,
 ): Promise<Array<string>> => {
-  const mimeFormal = mime.toLowerCase() as VideoMimeTypes;
+  const mimeFormal = (
+    typeof mime === "string" ? mime.toLowerCase() : ""
+  ) as VideoMimeTypes;
   if (!Object.hasOwn(videoFormats, mimeFormal)) {
     throw new InvalidMime(`Invalid video mime type`, {
       valids: Object.keys(videoFormats),
@@ -76,7 +78,9 @@ export const audioConvertArgs = async (
   const validMimes: Array<AudioMimeTypes> = Object.keys(
     audioFormats,
   ) as AudioMimeTypes[];
-  const mimeFormal = mime.toLowerCase() as AudioMimeTypes;
+  const mimeFormal = (
+    typeof mime === "string" ? mime.toLowerCase() : ""
+  ) as AudioMimeTypes;
 
   if (!validMimes.includes(mimeFormal)) {
     throw new InvalidMime(`Invalid audio mime type`, {
@@ -87,26 +91,26 @@ export const audioConvertArgs = async (
   }
 
   const config: AudioFormatConfig = audioFormats[mimeFormal];
-
-  const overide =
-    typeof options?.overwrite === "boolean" && !options.overwrite ? "-n" : "-y";
-  const terminalArgs: string[] = [overide, "-i", input, "-vn", "-map", "0:a:0"];
-
-  for (const [key, flag] of Object.entries(AUDIO_COMMAND_FLAGS)) {
-    const value = config[key as keyof AudioFormatConfig];
-    if (value === undefined || value === null) continue;
-    terminalArgs.push(flag, String(value));
-  }
-
   const audioName = parseFileName(config.extension, options?.name, "audio");
 
   const outputPath = path.join(output, audioName);
+
+  const overide =
+    typeof options?.overwrite === "boolean" && !options.overwrite ? "-n" : "-y";
 
   if (overide === "-n") {
     const isExist = await isPathExist(outputPath);
     if (isExist) {
       throw new PathExist({ path: outputPath });
     }
+  }
+
+  const terminalArgs: string[] = [overide, "-i", input, "-vn", "-map", "0:a:0"];
+
+  for (const [key, flag] of Object.entries(AUDIO_COMMAND_FLAGS)) {
+    const value = config[key as keyof AudioFormatConfig];
+    if (value === undefined || value === null) continue;
+    terminalArgs.push(flag, String(value));
   }
 
   terminalArgs.push("-progress", "pipe:1", "-nostats", outputPath);
@@ -130,9 +134,7 @@ export const trimVideoArgs = async (
   const config = videoFormats[key];
 
   const videoName = parseFileName(config.extension, name);
-  let outputPath = path.join(output, videoName);
-
-  const duration = end - start;
+  const outputPath = path.join(output, videoName);
 
   const overide =
     typeof options?.overwrite === "boolean" && !options.overwrite ? "-n" : "-y";
@@ -143,6 +145,8 @@ export const trimVideoArgs = async (
       throw new PathExist({ path: outputPath });
     }
   }
+
+  const duration = end - start;
 
   const terminalArgs: Array<string> = [
     overide,
