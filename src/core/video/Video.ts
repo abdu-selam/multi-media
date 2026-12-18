@@ -148,7 +148,7 @@ export class Video implements VideoInterface {
     const input = await checkDestination(
       destination,
       this.input,
-      this.#excutePath.ffmpeg,
+      this.#excutePath.ffprobe,
       options?.mkdir,
     );
 
@@ -181,7 +181,7 @@ export class Video implements VideoInterface {
     const input = await checkDestination(
       destination,
       this.input,
-      this.#excutePath.ffmpeg,
+      this.#excutePath.ffprobe,
       options?.mkdir,
     );
 
@@ -217,7 +217,7 @@ export class Video implements VideoInterface {
     const input = await checkDestination(
       destination,
       this.input,
-      this.#excutePath.ffmpeg,
+      this.#excutePath.ffprobe,
       options?.mkdir,
     );
     const { video } = await this.#meta(input);
@@ -247,7 +247,7 @@ export class Video implements VideoInterface {
     const input = await checkDestination(
       destination,
       this.input,
-      this.#excutePath.ffmpeg,
+      this.#excutePath.ffprobe,
       options?.mkdir,
     );
 
@@ -277,7 +277,7 @@ export class Video implements VideoInterface {
     const input = await checkDestination(
       destination,
       this.input,
-      this.#excutePath.ffmpeg,
+      this.#excutePath.ffprobe,
       options?.mkdir,
     );
 
@@ -307,7 +307,7 @@ export class Video implements VideoInterface {
     const input = await checkDestination(
       destination,
       this.input,
-      this.#excutePath.ffmpeg,
+      this.#excutePath.ffprobe,
       options?.mkdir,
     );
 

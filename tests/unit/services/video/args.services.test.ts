@@ -17,25 +17,25 @@ const BASE_PATH = join(process.cwd(), "tests", "temp");
 const INPUT_DATAS = [
   {
     input: join(BASE_PATH, "video.mp4"),
-    output: join(BASE_PATH, "output"),
+    output: join(BASE_PATH, Date.now().toString()),
     mime: "mp4",
     options: { overwrite: true },
   },
   {
     input: join(BASE_PATH, "video.mp4"),
-    output: join(BASE_PATH, "output"),
+    output: join(BASE_PATH, Date.now().toString()),
     mime: "mp4",
     options: { overwrite: false, name: "video.mp4" },
   },
   {
     input: join(BASE_PATH, "video.mp4"),
-    output: join(BASE_PATH, "output"),
+    output: join(BASE_PATH, Date.now().toString()),
     mime: "mp3",
     options: { overwrite: false, name: "audio.mp3" },
   },
   {
     input: join(BASE_PATH, "video.mp4"),
-    output: join(BASE_PATH, "output"),
+    output: join(BASE_PATH, Date.now().toString()),
     mime: "mp3",
     options: { overwrite: true },
   },
@@ -44,7 +44,7 @@ const INPUT_DATAS = [
 const TRIM_INPUTS = [
   {
     input: join(BASE_PATH, "video.mp4"),
-    output: join(BASE_PATH, "output"),
+    output: join(BASE_PATH, Date.now().toString()),
     start: 56,
     end: 89,
     options: { overwrite: false },
@@ -52,7 +52,7 @@ const TRIM_INPUTS = [
   },
   {
     input: join(BASE_PATH, "video.mp4"),
-    output: join(BASE_PATH, "output"),
+    output: join(BASE_PATH, Date.now().toString()),
     start: 56,
     end: 89,
     options: { overwrite: true, copy: true },
@@ -128,7 +128,7 @@ describe("Test video convert argument generators", () => {
     { mime: {} },
     { mime: null },
     { mime: undefined },
-  ])("Test mime type ${mime} in video convert args", async ({ mime }) => {
+  ])("Test mime type $mime in video convert args", async ({ mime }) => {
     const inputData = INPUT_DATAS[0];
 
     const argsPromise = videoConvertArgs(
@@ -161,7 +161,7 @@ describe("Test video convert argument generators", () => {
       expect(argsPromise).toBeInstanceOf(Promise);
       await expect(argsPromise).rejects.toThrow(PathExist);
     } finally {
-      await fs.rm(BASE_PATH, { recursive: true });
+      await fs.rm(inputData.output, { recursive: true });
     }
   });
 });
@@ -174,7 +174,7 @@ describe("Test video to audio convert args", () => {
     { mime: {} },
     { mime: null },
     { mime: undefined },
-  ])("Test mime type ${mime} in audio convert args", async ({ mime }) => {
+  ])("Test mime type $mime in audio convert args", async ({ mime }) => {
     const inputData = INPUT_DATAS[2];
 
     const argsPromise = audioConvertArgs(
@@ -207,7 +207,7 @@ describe("Test video to audio convert args", () => {
       expect(argsPromise).toBeInstanceOf(Promise);
       await expect(argsPromise).rejects.toThrow(PathExist);
     } finally {
-      await fs.rm(BASE_PATH, { recursive: true });
+      await fs.rm(inputData.output, { recursive: true });
     }
   });
 
@@ -297,7 +297,7 @@ describe("Test trim video args service", () => {
       expect(argsPromise).toBeInstanceOf(Promise);
       await expect(argsPromise).rejects.toThrow(PathExist);
     } finally {
-      await fs.rm(BASE_PATH, { recursive: true });
+      await fs.rm(inputData.output, { recursive: true });
     }
   });
 
@@ -375,7 +375,7 @@ describe("Test trim video args service", () => {
       inputData.start,
       inputData.end,
       inputData.options,
-      inputData.name
+      inputData.name,
     );
 
     const args = await argsPromise;
@@ -391,7 +391,7 @@ describe("Test trim video args service", () => {
     ];
 
     const output = args.at(-1);
-    
+
     expect(args.slice(-22, -8)).toEqual(expected);
     expect(output).toMatch(/video-out.mp4$/);
   });

@@ -10,20 +10,17 @@ import {
 } from "../../../src/errors/video.error.js";
 
 describe("creat folder tests", () => {
+  const BASE_PATH = join(process.cwd(), "tests", "temp", Date.now().toString());
   beforeEach(async () => {
-    const path = join(process.cwd(), "tests", "temp");
-
-    await mkdir(path, { recursive: true });
+    await mkdir(BASE_PATH, { recursive: true });
   });
 
   afterEach(async () => {
-    const path = join(process.cwd(), "tests", "temp");
-
-    await rm(path, { recursive: true });
+    await rm(BASE_PATH, { recursive: true });
   });
 
   it("check if it makes dir", async () => {
-    const path = join(process.cwd(), "tests", "temp", "output");
+    const path = join(BASE_PATH, "output");
     const mkDir = createFolder(path);
 
     expect(mkDir).toBeInstanceOf(Promise);
@@ -34,7 +31,7 @@ describe("creat folder tests", () => {
   });
 
   it("Check folder create with file name", async () => {
-    const fileName = join(process.cwd(), "tests", "temp", "output.txt");
+    const fileName = join(BASE_PATH, "output.txt");
 
     await writeFile(fileName, "test", "utf8");
 
@@ -45,8 +42,8 @@ describe("creat folder tests", () => {
   });
 
   it("Check folder create with a name containing file", async () => {
-    const fileName = join(process.cwd(), "tests", "temp", "output");
-    const folderName = join(process.cwd(), "tests", "temp", "output", "videos");
+    const fileName = join(BASE_PATH, "output");
+    const folderName = join(BASE_PATH, "output", "videos");
 
     await writeFile(fileName, "test", "utf8");
     const mkDir = createFolder(folderName);

@@ -7,4 +7,6 @@ tests/temp/
 tests/tmp/
 tests/output/
 
+coverage/
+
 .vitest

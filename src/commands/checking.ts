@@ -40,7 +40,7 @@ export const isToolExist = async (checks: Array<Tool>) => {
 
 export const isValidVideo = async (
   input_path: string,
-  ffprobeExcPath: string,
+  ffprobeExcPath: string = "ffprobe",
 ): Promise<string> => {
   const isFileResult = await isFile(input_path);
   if (!isFileResult) throw new NotFile({ input_path });
@@ -55,10 +55,10 @@ export const isValidVideo = async (
 export const checkDestination = async (
   destination: string,
   input: string,
-  ffmpegExcPath: string,
+  ffprobeExcPath: string,
   mkdir?: boolean,
 ): Promise<string> => {
-  if (typeof destination !== "string") {
+  if (typeof destination !== "string" || !destination.trim()) {
     throw new InvalidPath({ given: destination });
   }
 
@@ -66,15 +66,13 @@ export const checkDestination = async (
   const isOutputPath = await isDirectory(destination);
 
   if (!isOutputPath) {
-    if (makeDir) {
-      await createFolder(destination);
-    } else {
-      throw new DirectoryNotFound({ input: destination });
-    }
+    if (!makeDir) throw new DirectoryNotFound({ input: destination });
+
+    await createFolder(destination);
   }
 
-  await isToolExist([{ type: "ffmpeg", tool: ffmpegExcPath }]);
-  const input_path = await isValidVideo(input, ffmpegExcPath);
+  await isToolExist([{ type: "ffprobe", tool: ffprobeExcPath }]);
+  const input_path = await isValidVideo(input, ffprobeExcPath);
 
   return input_path;
 };
