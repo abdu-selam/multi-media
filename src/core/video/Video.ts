@@ -33,7 +33,7 @@ import {
   isValidVideo,
   isVideo as isVideoHelper,
 } from "../../commands/checking.js";
-import { InvalidSecond } from "../../errors/index.js";
+import { InvalidPath, InvalidSecond } from "../../errors/index.js";
 import version from "../../version.js";
 import type { FFprobePrintResult } from "../../types/stream.types.js";
 
@@ -51,6 +51,10 @@ export class Video implements VideoInterface {
       ffprobe: "ffprobe",
     },
   ) {
+    if (typeof input !== "string" || !input) {
+      throw new InvalidPath({ given: input });
+    }
+    
     if (typeof excutePath?.ffmpeg === "string" && excutePath.ffmpeg) {
       this.#excutePath.ffmpeg = excutePath.ffmpeg;
     }
