@@ -54,7 +54,7 @@ export class Video implements VideoInterface {
     if (typeof input !== "string" || !input) {
       throw new InvalidPath({ given: input });
     }
-    
+
     if (typeof excutePath?.ffmpeg === "string" && excutePath.ffmpeg) {
       this.#excutePath.ffmpeg = excutePath.ffmpeg;
     }
@@ -65,7 +65,7 @@ export class Video implements VideoInterface {
   }
 
   get excutePath(): CommandOptions {
-    return this.#excutePath;
+    return structuredClone(this.#excutePath);
   }
 
   async #preMeta(): Promise<FFprobePrintResult> {
@@ -153,6 +153,7 @@ export class Video implements VideoInterface {
       destination,
       this.input,
       this.#excutePath.ffprobe,
+      this.#excutePath.ffmpeg,
       options?.mkdir,
     );
 
@@ -186,6 +187,7 @@ export class Video implements VideoInterface {
       destination,
       this.input,
       this.#excutePath.ffprobe,
+      this.#excutePath.ffmpeg,
       options?.mkdir,
     );
 
@@ -222,6 +224,7 @@ export class Video implements VideoInterface {
       destination,
       this.input,
       this.#excutePath.ffprobe,
+      this.#excutePath.ffmpeg,
       options?.mkdir,
     );
     const { video } = await this.#meta(input);
@@ -252,6 +255,7 @@ export class Video implements VideoInterface {
       destination,
       this.input,
       this.#excutePath.ffprobe,
+      this.#excutePath.ffmpeg,
       options?.mkdir,
     );
 
@@ -282,6 +286,7 @@ export class Video implements VideoInterface {
       destination,
       this.input,
       this.#excutePath.ffprobe,
+      this.#excutePath.ffmpeg,
       options?.mkdir,
     );
 
@@ -312,6 +317,7 @@ export class Video implements VideoInterface {
       destination,
       this.input,
       this.#excutePath.ffprobe,
+      this.#excutePath.ffmpeg,
       options?.mkdir,
     );
 

@@ -56,6 +56,7 @@ export const checkDestination = async (
   destination: string,
   input: string,
   ffprobeExcPath: string,
+  ffmpegExcPath: string,
   mkdir?: boolean,
 ): Promise<string> => {
   if (typeof destination !== "string" || !destination.trim()) {
@@ -71,7 +72,7 @@ export const checkDestination = async (
     await createFolder(destination);
   }
 
-  await isToolExist([{ type: "ffprobe", tool: ffprobeExcPath }]);
+  await isToolExist([{ type: "ffmpeg", tool: ffmpegExcPath }]);
   const input_path = await isValidVideo(input, ffprobeExcPath);
 
   return input_path;
