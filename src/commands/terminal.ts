@@ -49,7 +49,6 @@ export const runConverter = (
   const terminalArgs = [...baseArgs, ...args, tempName];
   const timeout = option?.timeout;
   const signal = option?.signal;
-  const killTimeout = 5000;
   const overide =
     typeof option?.overwrite === "boolean" && !option.overwrite ? false : true;
 
@@ -90,16 +89,14 @@ export const runConverter = (
     const ffmpeg = spawn(ffmpegPath, terminalArgs);
 
     const terminate = () => {
-      ffmpeg.kill("SIGTERM");
-      killTimer ??= setTimeout(() => ffmpeg.kill("SIGKILL"), killTimeout);
-      killTimer.unref();
+      ffmpeg.kill("SIGKILL");
     };
 
     if (timeout) {
       timer = setTimeout(() => {
         timeoutError = new FFmpegTimeoutError({ output_path: outputPath });
         terminate();
-      }, timeout * 1000);
+      }, timeout);
     }
 
     const cleanup = () => {

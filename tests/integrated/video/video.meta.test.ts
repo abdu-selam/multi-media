@@ -3,20 +3,20 @@ import { describe, expect, it } from "vitest";
 import { Video } from "../../../src/core";
 import { NotFile } from "../../../src/errors";
 
-describe("meta data extractors", () => {
-  const videos = [
-    { input: "test-video-01.mp4" },
-    { input: "test-video-02.webm" },
-    { input: "test-video-03.mkv" },
-    { input: "test-video-04.mov" },
-    { input: "test-video-05.avi" },
-    { input: "test-video-06.mpeg" },
-    { input: "test-video-07.ogv" },
-    { input: "test-video-08.flv" },
-    { input: "test-video-09.m4v" },
-    { input: "test-video-10.3gp" },
-  ];
+const videos = [
+  { input: "test-video-01.mp4" },
+  { input: "test-video-02.webm" },
+  { input: "test-video-03.mkv" },
+  { input: "test-video-04.mov" },
+  { input: "test-video-05.avi" },
+  { input: "test-video-06.mpeg" },
+  { input: "test-video-07.ogv" },
+  { input: "test-video-08.flv" },
+  { input: "test-video-09.m4v" },
+  { input: "test-video-10.3gp" },
+];
 
+describe("meta data extractors", () => {
   it("invalid video file check", async () => {
     const path = join(process.cwd(), "tests", "fixtures", "input,mp4");
     const video = new Video(path);
@@ -149,5 +149,14 @@ describe("meta data extractors", () => {
       format: expect.any(Object),
       tags: expect.any(Object),
     });
+  });
+});
+
+describe("check is video methos", () => {
+  it.each(videos)("testing is video method for $input", async ({ input }) => {
+    const path = join(process.cwd(), "tests", "fixtures", input);
+    const video = new Video(path);
+
+    await expect(video.isVideo()).resolves.toBe(true);
   });
 });
