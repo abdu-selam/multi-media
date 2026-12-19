@@ -152,7 +152,7 @@ describe("meta data extractors", () => {
   });
 });
 
-describe("check is video methos", () => {
+describe("check is video method", () => {
   it.each(videos)("testing is video method for $input", async ({ input }) => {
     const path = join(process.cwd(), "tests", "fixtures", input);
     const video = new Video(path);

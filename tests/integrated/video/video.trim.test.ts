@@ -21,7 +21,7 @@ const videos = [
 const path = (input: string): string =>
   join(process.cwd(), "tests", "fixtures", input);
 
-describe("Test video trim method", async () => {
+describe("Test video trim method", () => {
   const folder = join(process.cwd(), "tests", "temp", Date.now().toString());
 
   beforeAll(async () => {

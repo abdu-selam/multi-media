@@ -25,17 +25,17 @@ const videos = [
 const path = (input: string): string =>
   join(process.cwd(), "tests", "fixtures", input);
 
+const folder = join(process.cwd(), "tests", "temp", Date.now().toString());
+
+beforeAll(async () => {
+  await mkdir(folder, { recursive: true });
+});
+
+afterAll(async () => {
+  await rm(folder, { recursive: true });
+});
+
 describe("video mime changer tests", () => {
-  const folder = join(process.cwd(), "tests", "temp", Date.now().toString());
-
-  beforeAll(async () => {
-    await mkdir(folder, { recursive: true });
-  });
-
-  afterAll(async () => {
-    await rm(folder, { recursive: true });
-  });
-
   it.each(videos)(
     "invalid destination path check for $input",
     async ({ input }) => {

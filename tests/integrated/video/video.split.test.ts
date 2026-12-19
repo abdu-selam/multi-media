@@ -21,7 +21,7 @@ const videos = [
 const path = (input: string): string =>
   join(process.cwd(), "tests", "fixtures", input);
 
-describe("Test video split method", async () => {
+describe("Test video split method", () => {
   const folder = join(process.cwd(), "tests", "temp", Date.now().toString());
 
   beforeAll(async () => {
@@ -31,6 +31,7 @@ describe("Test video split method", async () => {
   afterAll(async () => {
     await rm(folder, { recursive: true });
   });
+
   it("check valid split", async () => {
     const video = new Video(path(videos[0].input));
 
