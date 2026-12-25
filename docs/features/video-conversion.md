@@ -9,7 +9,7 @@ You can convert videos into different formats by creating a `Video` instance and
 Import the `Video` class and provide the path to your input video.
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 const video = new Video("./input.mp4");
 ```
@@ -152,7 +152,7 @@ It will abort the process and the process exit with _`AbortError`_. _[See Errors
 The following example converts a video, sets a custom filename, and tracks its progress.
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 async function convertVideo() {
   try {
@@ -200,14 +200,14 @@ video.toMime(type, destination, options?)
 
 ### Options
 
-| Option       | Type       | Description                               |
-| ------------ | ---------- | ----------------------------------------- |
-| `name`       | `string`   | Custom output filename                    |
-| `mkdir`       | `boolean`   | Option to create folders recursively |
-| `overwrite`       | `boolean`   | To overwrite if file exist in destinayion |
-| `timeout` | `number` | Timeout in milliseconds for the conversion process |
-| `signal` | `AbortSignal` | Signal to abort the conversion process |
-| `onProgress` | `function` | Callback for tracking conversion progress |
+| Option       | Type          | Description                                        |
+| ------------ | ------------- | -------------------------------------------------- |
+| `name`       | `string`      | Custom output filename                             |
+| `mkdir`      | `boolean`     | Option to create folders recursively               |
+| `overwrite`  | `boolean`     | To overwrite if file exist in destinayion          |
+| `timeout`    | `number`      | Timeout in milliseconds for the conversion process |
+| `signal`     | `AbortSignal` | Signal to abort the conversion process             |
+| `onProgress` | `function`    | Callback for tracking conversion progress          |
 
 **Returns:**
 

@@ -9,7 +9,7 @@ Media processing operations can fail for different reasons, such as invalid inpu
 Since media-processing operations are asynchronous, use `try...catch` to handle errors.
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 const processVideo = async () => {
   try {
@@ -33,7 +33,7 @@ If your package provides custom error classes, you can import them to handle spe
 For example:
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 import { NotVideo } from "nodemediajs/errors";
 
 const processVideo = async () => {

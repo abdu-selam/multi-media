@@ -13,7 +13,7 @@ The callback receives an object containing information about the current FFmpeg 
 ```ts
 onProgress: (progress) => {
   console.log(progress);
-}
+};
 ```
 
 ## Basic Example
@@ -21,7 +21,7 @@ onProgress: (progress) => {
 Here is an example of tracking video conversion progress.
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 async function convertVideo() {
   const video = new Video("./input.mp4");
@@ -29,7 +29,7 @@ async function convertVideo() {
   const output = await video.toMime("mp4", "./output", {
     onProgress: (progress) => {
       console.log(progress);
-    }
+    },
   });
 
   console.log("Completed:", output);
@@ -42,17 +42,17 @@ convertVideo();
 
 The progress callback provides an object containing the following properties:
 
-| Property | Type | Description |
-|---|---|---|
-| `time` | `string` | Current processing time |
-| `duration` | `number` | Total media duration |
+| Property   | Type     | Description                             |
+| ---------- | -------- | --------------------------------------- |
+| `time`     | `number` | Current processing time                 |
+| `duration` | `number` | Total media duration                    |
 | `progress` | `number` | Processing progress between `0` and `1` |
-| `size` | `number` | Current output size |
-| `frame` | `number` | Number of processed frames |
-| `fps` | `number` | Current processing frame rate |
-| `bitrate` | `string` | Current processing bitrate |
-| `speed` | `string` | Current processing speed |
-| `status` | `string` | Processing status: `continue` or `end` |
+| `size`     | `number` | Current output size                     |
+| `frame`    | `number` | Number of processed frames              |
+| `fps`      | `number` | Current processing frame rate           |
+| `bitrate`  | `string` | Current processing bitrate              |
+| `speed`    | `string` | Current processing speed                |
+| `status`   | `string` | Processing status: `continue` or `end`  |
 
 Some properties may be unavailable during certain processing stages.
 
@@ -67,17 +67,17 @@ onProgress: (progress) => {
   const percentage = Math.round(progress.progress * 100);
 
   console.log(`Progress: ${percentage}%`);
-}
+};
 ```
 
 For example:
 
 | Progress Value | Percentage |
-|---|---|
-| `0.25` | 25% |
-| `0.50` | 50% |
-| `0.75` | 75% |
-| `1` | 100% |
+| -------------- | ---------- |
+| `0.25`         | 25%        |
+| `0.50`         | 50%        |
+| `0.75`         | 75%        |
+| `1`            | 100%       |
 
 ## Monitor Processing Status
 
@@ -97,7 +97,7 @@ onProgress: (progress) => {
   if (progress.status === "end") {
     console.log("Processing finished!");
   }
-}
+};
 ```
 
 ## Track Multiple Operations
@@ -110,7 +110,7 @@ Progress tracking is supported by several methods in `nodemediajs`.
 await video.toMime("mp4", "./output", {
   onProgress: (progress) => {
     console.log("Conversion:", progress.progress * 100, "%");
-  }
+  },
 });
 ```
 
@@ -120,7 +120,7 @@ await video.toMime("mp4", "./output", {
 await video.toAudio("mp3", "./output", {
   onProgress: (progress) => {
     console.log("Extraction:", progress.progress * 100, "%");
-  }
+  },
 });
 ```
 
@@ -130,7 +130,7 @@ await video.toAudio("mp3", "./output", {
 await video.trim(10, 30, "./output", {
   onProgress: (progress) => {
     console.log("Trimming:", progress.progress * 100, "%");
-  }
+  },
 });
 ```
 
@@ -146,7 +146,7 @@ await video.split(30, "./output", {
 
   onProgressV2: (progress) => {
     console.log("Part 2:", progress.progress * 100, "%");
-  }
+  },
 });
 ```
 
@@ -155,7 +155,7 @@ await video.split(30, "./output", {
 The following example displays conversion progress, processing speed, and status.
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 async function convertVideo() {
   try {
@@ -172,9 +172,9 @@ async function convertVideo() {
           time: progress.time,
           speed: progress.speed,
           bitrate: progress.bitrate,
-          status: progress.status
+          status: progress.status,
         });
-      }
+      },
     });
 
     console.log("Conversion completed:", output);

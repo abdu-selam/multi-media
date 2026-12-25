@@ -88,7 +88,7 @@ NodemediaJS uses asynchronous operations so that processing methods can return P
 You can use `async/await` to work with these operations.
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 async function extractAudio() {
   const video = new Video("./input.mp4");

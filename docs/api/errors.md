@@ -12,22 +12,18 @@ Error classes are available through the dedicated `nodemediajs/errors` subpath.
 import {
   NotVideo,
   NotFile,
-
   DirectoryNotFound,
   PathExist,
   PathNotDirectory,
   PathPermissionDenied,
   DiskFull,
-
   FFmpegError,
   FFmpegNotFound,
   FFprobeNotFound,
   SplitFFmpegError,
-
   InvalidMime,
   InvalidPath,
   InvalidSecond,
-  
   AbortError,
   FFmpegTimeoutError,
 } from "nodemediajs/errors";
@@ -293,7 +289,7 @@ You can use JavaScript `try...catch` blocks to handle errors returned by nodemed
 ### Basic Error Handling
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 const video = new Video("./input.mp4");
 
@@ -311,7 +307,7 @@ try {
 You can import individual error classes and use `instanceof` to handle specific error conditions.
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 import {
   FFmpegNotFound,

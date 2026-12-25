@@ -35,7 +35,7 @@ Different processing methods support different option types.
 ### Example
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 async function extractAudio() {
   const controller = new AbortController();

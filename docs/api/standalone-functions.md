@@ -8,7 +8,7 @@ Import the functions you need directly from `nodemediajs`.
 
 ```ts
 import {
-  videMeta,
+  videoMeta,
   isVideo,
   videoToMime,
   videoToAudio,

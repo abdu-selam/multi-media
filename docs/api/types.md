@@ -215,7 +215,7 @@ interface VideoTrimExtendedOption {
 Define the `options` for the splitting methods.
 
 ```ts
-interface VideoTrimExtendedOption {
+interface VideoSplitOption {
   overwrite?: boolean;
   mkdir?: boolean;
   timeout?: number;
@@ -233,7 +233,7 @@ interface VideoTrimExtendedOption {
 Define the `options` for the splitting methods.
 
 ```ts
-interface VideoTrimExtendedOption {
+interface VideoSplitExtendedOption {
   overwrite?: boolean;
   mkdir?: boolean;
   timeout?: number;

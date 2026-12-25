@@ -136,8 +136,11 @@ export const runConverter = (
           }
           resolve(outputPath);
         } catch (error) {
-          await deleteFile(tempName);
-          reject(error);
+          try {
+            await deleteFile(tempName);
+          } finally {
+            reject(error);
+          }
         }
       }
     };

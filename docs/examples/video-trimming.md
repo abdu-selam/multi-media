@@ -9,7 +9,7 @@ With **nodemediajs**, you can trim videos to create shorter clips for your appli
 The following example demonstrates how to trim a video:
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 const trimVideo = async () => {
   try {

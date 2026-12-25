@@ -9,7 +9,7 @@ With **nodemediajs**, you can access media information such as format, duration,
 The following example demonstrates how to retrieve metadata from a video:
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 const extractMetadata = async () => {
   try {

@@ -9,7 +9,7 @@ You can access metadata through the `Video` class or use the static `Video.meta(
 First, import the `Video` class and create an instance using your media file path.
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 const video = new Video("./input.mp4");
 ```
@@ -127,7 +127,7 @@ You can also retrieve complete metadata without creating a `Video` instance.
 Use the static `Video.meta()` method and pass the file path directly.
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 const metadata = await Video.meta("./input.mp4");
 
@@ -141,7 +141,7 @@ This method returns the same complete metadata structure as the instance `meta()
 Here is a practical example of retrieving and displaying selected metadata.
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 async function getVideoInformation() {
   const video = new Video("./input.mp4");
@@ -149,7 +149,10 @@ async function getVideoInformation() {
   const metadata = await video.meta();
 
   console.log("Filename:", metadata.file.filename);
-  console.log("Resolution:", `${metadata.video.width}x${metadata.video.height}`);
+  console.log(
+    "Resolution:",
+    `${metadata.video.width}x${metadata.video.height}`,
+  );
   console.log("Frame Rate:", metadata.video.frameRate);
   console.log("Duration:", metadata.format.duration);
   console.log("Video Codec:", metadata.video.codecName);

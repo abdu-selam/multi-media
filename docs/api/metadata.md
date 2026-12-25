@@ -8,18 +8,18 @@ You can retrieve metadata using the `Video` class.
 
 The `Video` class provides five metadata methods:
 
-| Method | Returns | Description |
-|---|---|---|
-| `videoMeta()` | `VideoMetaData` | Video stream information. |
-| `audioMeta()` | `AudioMetaData` | Audio stream information. |
-| `fileMeta()` | `FileMetaData` | File system information. |
-| `formatMeta()` | `FormatMetaData` | Container format information. |
-| `meta()` | `MetaData` | Combined metadata information. |
+| Method         | Returns          | Description                    |
+| -------------- | ---------------- | ------------------------------ |
+| `videoMeta()`  | `VideoMetaData`  | Video stream information.      |
+| `audioMeta()`  | `AudioMetaData`  | Audio stream information.      |
+| `fileMeta()`   | `FileMetaData`   | File system information.       |
+| `formatMeta()` | `FormatMetaData` | Container format information.  |
+| `meta()`       | `MetaData`       | Combined metadata information. |
 
 ### Example
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 const video = new Video("./input.mp4");
 
@@ -59,16 +59,16 @@ interface VideoMetaData {
 
 ### Properties
 
-| Property | Type | Description |
-|---|---|---|
-| `codecName` | `string` | Short name of the video codec. |
-| `codecLongName` | `string` | Full name of the video codec. |
-| `width` | `number` | Video width in pixels. |
-| `height` | `number` | Video height in pixels. |
-| `frameRate` | `number` | Video frame rate. |
-| `bitrate` | `number` | Video stream bitrate. |
-| `aspectRatio` | `string` | Video display aspect ratio. |
-| `duration` | `number` | Video duration in seconds. |
+| Property        | Type     | Description                    |
+| --------------- | -------- | ------------------------------ |
+| `codecName`     | `string` | Short name of the video codec. |
+| `codecLongName` | `string` | Full name of the video codec.  |
+| `width`         | `number` | Video width in pixels.         |
+| `height`        | `number` | Video height in pixels.        |
+| `frameRate`     | `number` | Video frame rate.              |
+| `bitrate`       | `number` | Video stream bitrate.          |
+| `aspectRatio`   | `string` | Video display aspect ratio.    |
+| `duration`      | `number` | Video duration in seconds.     |
 
 ### Example
 
@@ -100,14 +100,14 @@ interface AudioMetaData {
 
 ### Properties
 
-| Property | Type | Description |
-|---|---|---|
-| `codecName` | `string` | Short name of the audio codec. |
-| `codecLongName` | `string` | Full name of the audio codec. |
-| `sampleRate` | `number` | Audio sample rate in Hz. |
-| `channels` | `number` | Number of audio channels. |
-| `bitrate` | `number` | Audio stream bitrate. |
-| `duration` | `number` | Audio duration in seconds. |
+| Property        | Type     | Description                    |
+| --------------- | -------- | ------------------------------ |
+| `codecName`     | `string` | Short name of the audio codec. |
+| `codecLongName` | `string` | Full name of the audio codec.  |
+| `sampleRate`    | `number` | Audio sample rate in Hz.       |
+| `channels`      | `number` | Number of audio channels.      |
+| `bitrate`       | `number` | Audio stream bitrate.          |
+| `duration`      | `number` | Audio duration in seconds.     |
 
 ### Example
 
@@ -141,16 +141,16 @@ interface FileMetaData {
 
 ### Properties
 
-| Property | Type | Description |
-|---|---|---|
-| `filename` | `string` | Name of the input file. |
-| `path` | `string` | Full path to the input file. |
-| `folder` | `string` | Directory containing the file. |
-| `extension` | `string` | File extension. |
-| `size` | `number` | File size in bytes. |
-| `createdAt` | `Date` | File creation timestamp. |
-| `updatedAt` | `Date` | Last modification timestamp. |
-| `lastAccessTime` | `Date` | Last access timestamp. |
+| Property         | Type     | Description                    |
+| ---------------- | -------- | ------------------------------ |
+| `filename`       | `string` | Name of the input file.        |
+| `path`           | `string` | Full path to the input file.   |
+| `folder`         | `string` | Directory containing the file. |
+| `extension`      | `string` | File extension.                |
+| `size`           | `number` | File size in bytes.            |
+| `createdAt`      | `Date`   | File creation timestamp.       |
+| `updatedAt`      | `Date`   | Last modification timestamp.   |
+| `lastAccessTime` | `Date`   | Last access timestamp.         |
 
 ### Example
 
@@ -180,12 +180,12 @@ interface FormatMetaData {
 
 ### Properties
 
-| Property | Type | Description |
-|---|---|---|
-| `name` | `string` | Short name of the container format. |
-| `longName` | `string` | Full name of the container format. |
-| `duration` | `number` | Media duration in seconds. |
-| `bitrate` | `number` | Overall media bitrate. |
+| Property   | Type     | Description                         |
+| ---------- | -------- | ----------------------------------- |
+| `name`     | `string` | Short name of the container format. |
+| `longName` | `string` | Full name of the container format.  |
+| `duration` | `number` | Media duration in seconds.          |
+| `bitrate`  | `number` | Overall media bitrate.              |
 
 ### Example
 
@@ -216,13 +216,13 @@ interface MetaData {
 
 ### Properties
 
-| Property | Type | Description |
-|---|---|---|
-| `video` | `VideoMetaData` | Video stream metadata. |
-| `audio` | `AudioMetaData` | Audio stream metadata. |
-| `format` | `FormatMetaData` | Container format metadata. |
-| `tags` | `Record<string, string>` | Media tags and associated values. |
-| `file` | `FileMetaData` | File system metadata. |
+| Property | Type                     | Description                       |
+| -------- | ------------------------ | --------------------------------- |
+| `video`  | `VideoMetaData`          | Video stream metadata.            |
+| `audio`  | `AudioMetaData`          | Audio stream metadata.            |
+| `format` | `FormatMetaData`         | Container format metadata.        |
+| `tags`   | `Record<string, string>` | Media tags and associated values. |
+| `file`   | `FileMetaData`           | File system metadata.             |
 
 ### Example
 

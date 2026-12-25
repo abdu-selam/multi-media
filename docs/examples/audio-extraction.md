@@ -7,7 +7,7 @@ Audio extraction allows you to extract audio from a video file and save it separ
 The following example demonstrates how to extract audio from a video:
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 const extractAudio = async () => {
   try {

@@ -9,7 +9,7 @@ You can extract the audio stream from a video and save it in different audio for
 Import the `Video` class and create an instance with your input video path.
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 const video = new Video("./input.mp4");
 ```
@@ -144,7 +144,7 @@ const output = await video.toAudio("mp3", "./output", {
 The following example extracts audio, sets a custom filename, and tracks the extraction progress.
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 async function extractAudio() {
   const controller = new AbortController();

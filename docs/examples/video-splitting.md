@@ -9,7 +9,7 @@ With **nodemediajs**, you can split a video into separate parts for easier stora
 The following example demonstrates how to split a video:
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 const splitVideo = async () => {
   try {
