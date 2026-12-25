@@ -1,5 +1,5 @@
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 import { NotVideo } from "nodemediajs/errors";
 
 const converter = async () => {

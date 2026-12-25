@@ -62,6 +62,17 @@ export const runConverter = (
     let abortError: AbortError | undefined;
     let timeoutError: FFmpegTimeoutError | undefined;
 
+    if (signal?.aborted) {
+      reject(
+        new AbortError({
+          output_path: outputPath,
+          reason:
+            signal.reason instanceof Error ? signal.reason.message : undefined,
+        }),
+      );
+      return;
+    }
+
     const onAbort = () => {
       abortError = new AbortError({
         output_path: outputPath,
@@ -74,17 +85,6 @@ export const runConverter = (
     };
 
     signal?.addEventListener("abort", onAbort, { once: true });
-
-    if (signal?.aborted) {
-      reject(
-        new AbortError({
-          output_path: outputPath,
-          reason:
-            signal.reason instanceof Error ? signal.reason.message : undefined,
-        }),
-      );
-      return;
-    }
 
     const ffmpeg = spawn(ffmpegPath, terminalArgs);
 
@@ -136,7 +136,7 @@ export const runConverter = (
           }
           resolve(outputPath);
         } catch (error) {
-          resolve(tempName);
+          reject(error);
         }
       }
     };
