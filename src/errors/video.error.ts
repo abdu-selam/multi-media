@@ -15,44 +15,32 @@ export class NotVideo extends MultimediaError {
   }
 }
 
-export class FFprobeNotFound extends MultimediaError {
-  constructor() {
+export class NotFile extends MultimediaError {
+  constructor(details: { input_path: string }) {
     super({
-      message: "FFprobe executable could not be found.",
-      suggestion:
-        "Install FFprobe and ensure its executable is accessible through your system PATH.",
-      code: errorCodes.FFprobeNotFound,
-      details: {},
-    });
-    this.name = "FFprobeNotFound";
-  }
-}
-
-export class FFmpegNotFound extends MultimediaError {
-  constructor() {
-    super({
-      message: "FFmpeg executable could not be found.",
-      suggestion:
-        "Install FFmpeg and ensure its executable is accessible through your system PATH.",
-      code: errorCodes.FFmpegNotFound,
-      details: {},
-    });
-    this.name = "FFmpegNotFound";
-  }
-}
-
-export class InvalidPath extends MultimediaError {
-  constructor(details: { given: unknown }) {
-    super({
-      message: `Expected a string path, received ${typeof details.given}.`,
-      code: errorCodes.InvalidPath,
+      message: `The provided path does not reference a file: ${details.input_path}`,
+      code: errorCodes.NotFile,
       details: {
-        given_data: details.given,
-        given_type: typeof details.given,
+        input_path: details.input_path,
       },
-      suggestion: "Use path of the file in string type only",
+      suggestion: "Provide a valid file path.",
     });
-    this.name = "InvalidPath";
+
+    this.name = "NotFile";
+  }
+}
+
+export class DirectoryNotFound extends MultimediaError {
+  constructor(details: { input: string }) {
+    super({
+      message: `The provided path is not a valid directory: ${details.input}`,
+      code: errorCodes.DirectoryNotFound,
+      details: {
+        input_path: details.input,
+      },
+      suggestion: "Pass directory path as string and make sure it exists.",
+    });
+    this.name = "DirectoryNotFound";
   }
 }
 
@@ -116,54 +104,6 @@ export class DiskFull extends MultimediaError {
   }
 }
 
-export class DirectoryNotFound extends MultimediaError {
-  constructor(details: { input: string }) {
-    super({
-      message: `The provided path is not a valid directory: ${details.input}`,
-      code: errorCodes.DirectoryNotFound,
-      details: {
-        input_path: details.input,
-      },
-      suggestion: "Pass directory path as string and make sure it exists.",
-    });
-    this.name = "DirectoryNotFound";
-  }
-}
-
-export class NotFile extends MultimediaError {
-  constructor(details: { input_path: string }) {
-    super({
-      message: `The provided path does not reference a file: ${details.input_path}`,
-      code: errorCodes.NotFile,
-      details: {
-        input_path: details.input_path,
-      },
-      suggestion: "Provide a valid file path.",
-    });
-
-    this.name = "NotFile";
-  }
-}
-
-export class InvalidSecond extends MultimediaError {
-  constructor(
-    message: string,
-    details: {
-      start: unknown;
-      end: unknown;
-      duration: number | undefined;
-    },
-  ) {
-    super({
-      message,
-      code: errorCodes.InvalidSecond,
-      details,
-    });
-
-    this.name = "InvalidSecond";
-  }
-}
-
 export class FFmpegError extends MultimediaError {
   constructor(
     message: string,
@@ -188,38 +128,29 @@ export class FFmpegError extends MultimediaError {
   }
 }
 
-export class AbortError extends MultimediaError {
-  constructor(
-    details: { output_path?: string; reason?: string | undefined } = {},
-  ) {
+export class FFmpegNotFound extends MultimediaError {
+  constructor() {
     super({
-      message: details.reason
-        ? `The operation was aborted: ${details.reason}`
-        : "The operation was aborted",
-      code: errorCodes.AbortError,
-      details: {
-        output_path: details.output_path,
-        reason: details.reason,
-      },
+      message: "FFmpeg executable could not be found.",
       suggestion:
-        "Do not abort the signal if you want the operation to complete.",
+        "Install FFmpeg and ensure its executable is accessible through your system PATH.",
+      code: errorCodes.FFmpegNotFound,
+      details: {},
     });
-
-    this.name = "AbortError";
+    this.name = "FFmpegNotFound";
   }
 }
 
-export class FFmpegTimeoutError extends MultimediaError {
-  constructor(details: { output_path?: string; } = {}) {
+export class FFprobeNotFound extends MultimediaError {
+  constructor() {
     super({
-      message: "The operation was timeout",
-      code: errorCodes.FFmpegTimeoutError,
-      details: {
-        output_path: details.output_path,
-      },
+      message: "FFprobe executable could not be found.",
+      suggestion:
+        "Install FFprobe and ensure its executable is accessible through your system PATH.",
+      code: errorCodes.FFprobeNotFound,
+      details: {},
     });
-
-    this.name = "FFmpegTimeoutError";
+    this.name = "FFprobeNotFound";
   }
 }
 
@@ -260,3 +191,73 @@ export class InvalidMime extends MultimediaError {
     this.name = "InvalidMime";
   }
 }
+
+export class InvalidPath extends MultimediaError {
+  constructor(details: { given: unknown }) {
+    super({
+      message: `Expected a string path, received ${typeof details.given}.`,
+      code: errorCodes.InvalidPath,
+      details: {
+        given_data: details.given,
+        given_type: typeof details.given,
+      },
+      suggestion: "Use path of the file in string type only",
+    });
+    this.name = "InvalidPath";
+  }
+}
+
+export class InvalidSecond extends MultimediaError {
+  constructor(
+    message: string,
+    details: {
+      start: unknown;
+      end: unknown;
+      duration: number | undefined;
+    },
+  ) {
+    super({
+      message,
+      code: errorCodes.InvalidSecond,
+      details,
+    });
+
+    this.name = "InvalidSecond";
+  }
+}
+
+export class AbortError extends MultimediaError {
+  constructor(
+    details: { output_path?: string; reason?: string | undefined } = {},
+  ) {
+    super({
+      message: details.reason
+        ? `The operation was aborted: ${details.reason}`
+        : "The operation was aborted",
+      code: errorCodes.AbortError,
+      details: {
+        output_path: details.output_path,
+        reason: details.reason,
+      },
+      suggestion:
+        "Do not abort the signal if you want the operation to complete.",
+    });
+
+    this.name = "AbortError";
+  }
+}
+
+export class FFmpegTimeoutError extends MultimediaError {
+  constructor(details: { output_path?: string; } = {}) {
+    super({
+      message: "The operation was timeout",
+      code: errorCodes.FFmpegTimeoutError,
+      details: {
+        output_path: details.output_path,
+      },
+    });
+
+    this.name = "FFmpegTimeoutError";
+  }
+}
+

@@ -39,20 +39,24 @@ export class MultimediaError extends Error {
 
 export const errorCodes = {
   NotVideo: "NOT_VIDEO",
-  FFprobeNotFound: "FFPROBE_NOT_FOUND",
-  FFmpegNotFound: "FFMPEG_NOT_FOUND",
   NotFile: "NOT_FILE",
-  InvalidPath: "INVALID_PATH",
-  DirectoryNotFound: "DIRECTORY_NOT_FOUND",
-  InvalidSecond: "INVALID_SECOND",
-  InvalidVideoMime: "INVALID_VIDEO_MIME",
-  InvalidAudioMime: "INVALID_AUDIO_MIME",
+
   FFmpegError: "FFMPEG_ERROR",
+  FFmpegNotFound: "FFMPEG_NOT_FOUND",
+  FFprobeNotFound: "FFPROBE_NOT_FOUND",
   SplitFFmpegError: "SPLIT_FFMPEG_ERROR",
+
+  DirectoryNotFound: "DIRECTORY_NOT_FOUND",
   PathExist: "PATH_EXIST",
   PathNotDirectory: "PATH_NOT_DIRECTORY",
   PathPermissionDenied: "PATH_PERMISSION_DENIED",
   DiskFull: "DISK_FULL",
+  
+  InvalidVideoMime: "INVALID_VIDEO_MIME",
+  InvalidAudioMime: "INVALID_AUDIO_MIME",
+  InvalidPath: "INVALID_PATH",
+  InvalidSecond: "INVALID_SECOND",
+  
   AbortError: "ABORT_ERROR",
   FFmpegTimeoutError: "FFMPEG_TIMEOUT"
 } as const;

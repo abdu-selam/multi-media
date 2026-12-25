@@ -4,12 +4,9 @@ The `Video` class provides an object-oriented interface for working with video f
 
 ## Importing
 
-You can import the `Video` class using either the default or named export.
+You can import the `Video` class using named export.
 
 ```ts
-import Video from "nodemediajs";
-
-// Or
 import { Video } from "nodemediajs";
 ```
 
@@ -24,12 +21,31 @@ const video = new Video("./input.mp4");
 ### Constructor
 
 ```ts
-new Video(input: string)
+new Video(input: string, excutePath: CommandOptions)
 ```
 
-| Parameter | Type | Description |
-|---|---|---|
-| `input` | `string` | Path to the input video file. |
+| Parameter    | Type     | Description                          |
+| ------------ | -------- | ------------------------------------ |
+| `input`      | `string` | Path to the input video file.        |
+| `excutePath` | `object` | `ffmpeg` and `ffprobe` excution path |
+
+**excutePath**:
+
+> It has two properties to represent path to `ffmpeg` and `ffprobe`
+
+| Parameter | Type     | Default   | Description                 |
+| --------- | -------- | --------- | --------------------------- |
+| `ffmpeg`  | `string` | "ffmpeg"  | The `ffmpeg` excution path  |
+| `ffprobe` | `string` | "ffprobe" | The `ffprobe` excution path |
+
+**Example**
+
+```ts
+new Video("./input.mp4", {
+  ffmpeg: "/usr/bin/ffmpeg",
+  ffprobe: "/usr/bin/ffprobe",
+});
+```
 
 ## Instance Methods
 
@@ -166,11 +182,11 @@ video.toMime(
 ): Promise<string>
 ```
 
-| Parameter | Type | Description |
-|---|---|---|
-| `type` | `VideoMimeTypes` | Target video format. |
-| `destination` | `string` | Output directory. |
-| `options` | `VideoOption` | Optional processing configuration. |
+| Parameter     | Type             | Description                        |
+| ------------- | ---------------- | ---------------------------------- |
+| `type`        | `VideoMimeTypes` | Target video format.               |
+| `destination` | `string`         | Output directory.                  |
+| `options`     | `VideoOption`    | Optional processing configuration. |
 
 **Example:**
 
@@ -196,11 +212,11 @@ video.toAudio(
 ): Promise<string>
 ```
 
-| Parameter | Type | Description |
-|---|---|---|
-| `type` | `AudioMimeTypes` | Target audio format. |
-| `destination` | `string` | Output directory. |
-| `options` | `VideoOption` | Optional processing configuration. |
+| Parameter     | Type             | Description                        |
+| ------------- | ---------------- | ---------------------------------- |
+| `type`        | `AudioMimeTypes` | Target audio format.               |
+| `destination` | `string`         | Output directory.                  |
+| `options`     | `VideoOption`    | Optional processing configuration. |
 
 **Example:**
 
@@ -225,12 +241,12 @@ video.trim(
 ): Promise<string>
 ```
 
-| Parameter | Type | Description |
-|---|---|---|
-| `start` | `number` | Starting time in seconds. |
-| `end` | `number` | Ending time in seconds. |
-| `destination` | `string` | Output directory. |
-| `options` | `VideoTrimOption` | Optional trimming configuration. |
+| Parameter     | Type              | Description                      |
+| ------------- | ----------------- | -------------------------------- |
+| `start`       | `number`          | Starting time in seconds.        |
+| `end`         | `number`          | Ending time in seconds.          |
+| `destination` | `string`          | Output directory.                |
+| `options`     | `VideoTrimOption` | Optional trimming configuration. |
 
 **Example:**
 
@@ -252,11 +268,11 @@ video.trimStart(
 ): Promise<string>
 ```
 
-| Parameter | Type | Description |
-|---|---|---|
-| `second` | `number` | Starting time in seconds. |
-| `destination` | `string` | Output directory. |
-| `options` | `VideoTrimOption` | Optional trimming configuration. |
+| Parameter     | Type              | Description                      |
+| ------------- | ----------------- | -------------------------------- |
+| `second`      | `number`          | Starting time in seconds.        |
+| `destination` | `string`          | Output directory.                |
+| `options`     | `VideoTrimOption` | Optional trimming configuration. |
 
 **Example:**
 
@@ -276,11 +292,11 @@ video.trimEnd(
 ): Promise<string>
 ```
 
-| Parameter | Type | Description |
-|---|---|---|
-| `second` | `number` | Ending time in seconds. |
-| `destination` | `string` | Output directory. |
-| `options` | `VideoTrimOption` | Optional trimming configuration. |
+| Parameter     | Type              | Description                      |
+| ------------- | ----------------- | -------------------------------- |
+| `second`      | `number`          | Ending time in seconds.          |
+| `destination` | `string`          | Output directory.                |
+| `options`     | `VideoTrimOption` | Optional trimming configuration. |
 
 **Example:**
 
@@ -302,11 +318,11 @@ video.split(
 ): Promise<string[]>
 ```
 
-| Parameter | Type | Description |
-|---|---|---|
-| `second` | `number` | Time in seconds at which the video is split. |
-| `destination` | `string` | Output directory. |
-| `options` | `VideoSplitOption` | Optional splitting configuration. |
+| Parameter     | Type               | Description                                  |
+| ------------- | ------------------ | -------------------------------------------- |
+| `second`      | `number`           | Time in seconds at which the video is split. |
+| `destination` | `string`           | Output directory.                            |
+| `options`     | `VideoSplitOption` | Optional splitting configuration.            |
 
 **Example:**
 
@@ -327,7 +343,7 @@ Static methods can be called directly on the `Video` class without creating an i
 Retrieves all available metadata for a video file.
 
 ```ts
-Video.meta(path: string): Promise<MetaData>
+Video.meta(path: string, ffprobeExcPath: string = "ffprobe"): Promise<MetaData>
 ```
 
 **Example:**
@@ -343,7 +359,7 @@ console.log(metadata);
 Checks whether a file is a valid video without creating a `Video` instance.
 
 ```ts
-Video.isVideo(path: string): Promise<boolean>
+Video.isVideo(path: string,ffprobeExcPath: string = "ffprobe"): Promise<boolean>
 ```
 
 **Example:**

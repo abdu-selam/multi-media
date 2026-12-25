@@ -38,6 +38,7 @@ Your project should look like this:
 ```text
 my-media-project/
 ├── node_modules/
+├── output/ 
 ├── input.mp4
 ├── package.json
 └── package-lock.json
@@ -83,7 +84,7 @@ my-media-project/
 ├── node_modules/
 ├── output/
 ├── input.mp4
-├── index.js
+├── main.js
 ├── package.json
 └── package-lock.json
 ```

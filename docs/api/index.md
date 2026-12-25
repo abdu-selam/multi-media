@@ -8,14 +8,14 @@ nodemediajs provides a simple interface for performing video processing operatio
 
 The package API is organized into the following sections:
 
-| Section | Description |
-|---|---|
-| [Video Class](/api/video) | Instance-based video processing and metadata methods. |
+| Section                                           | Description                                                             |
+| ------------------------------------------------- | ----------------------------------------------------------------------- |
+| [Video Class](/api/video)                         | Instance-based video processing and metadata methods.                   |
 | [Standalone Functions](/api/standalone-functions) | Functions for performing video operations without creating an instance. |
-| [Metadata](/api/metadata) | Metadata structures returned by the package. |
-| [Processing Options](/api/options) | Configuration options for video processing and progress tracking. |
-| [TypeScript Types](/api/types) | Type definitions and supported formats. |
-| [Errors](/api/errors) | Custom errors, error codes, and error handling. |
+| [Metadata](/api/metadata)                         | Metadata structures returned by the package.                            |
+| [Processing Options](/api/options)                | Configuration options for video processing and progress tracking.       |
+| [TypeScript Types](/api/types)                    | Type definitions and supported formats.                                 |
+| [Errors](/api/errors)                             | Custom errors, error codes, and error handling.                         |
 
 ## Package Imports
 
@@ -23,16 +23,17 @@ nodemediajs supports named imports, default imports, and a dedicated error impor
 
 ### Main Package
 
-Import the `Video` class as the default export or use named imports for individual functions.
+Use named imports for individual functions.
 
 ```ts
-import Video, {
-  Video as VideoClass,
+import {
+  Video,
   isVideo,
   videoToMime,
   videoToAudio,
   trimVideo,
-  splitVideo
+  splitVideo,
+  videoMeta,
 } from "nodemediajs";
 ```
 
@@ -42,7 +43,6 @@ Custom errors are available through the `/errors` subpath.
 
 ```ts
 import {
-  MultimediaError,
   NotVideo,
   FFmpegError,
   FFmpegNotFound,
@@ -51,7 +51,16 @@ import {
   InvalidPath,
   InvalidSecond,
   DirectoryNotFound,
-  NotFile
+  NotFile,
+  SplitFFmpegError,
+  PathExist,
+  PathNotDirectory,
+  PathPermissionDenied,
+  AbortError,
+  DiskFull,
+  FFmpegTimeoutError,
+  MultimediaError,
+  errorCodes,
 } from "nodemediajs/errors";
 ```
 

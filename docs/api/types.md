@@ -15,11 +15,19 @@ import type {
   AudioMetaData,
   FormatMetaData,
   MetaData,
-  VideoFormatConfig,
+
   VideoMimeTypes,
   AudioMimeTypes,
-  AudioFormatConfig,
-} from "nodemediajs";
+
+  VideoOption,
+  VideoExtendedOption,
+  VideoTrimOption,
+  VideoTrimExtendedOption,
+  VideoSplitOption,
+  VideoSplitExtendedOption,
+  onProgress,
+  FFmpegProgressData,
+} from "nodemediajs/types";
 ```
 
 ## Metadata Types
@@ -126,14 +134,6 @@ type VideoMimeTypes =
   | "3gp";
 ```
 
-**Example:**
-
-```ts
-import type { VideoMimeTypes } from "nodemediajs";
-
-const format: VideoMimeTypes = "webm";
-```
-
 ### `AudioMimeTypes`
 
 Defines the supported audio output formats.
@@ -142,103 +142,138 @@ Defines the supported audio output formats.
 type AudioMimeTypes = "mp3" | "m4a" | "wav" | "flac" | "ogg" | "aiff";
 ```
 
-**Example:**
-
-```ts
-import type { AudioMimeTypes } from "nodemediajs";
-
-const format: AudioMimeTypes = "mp3";
-```
-
-## Format Configuration Types
-
-These types describe the configuration structures used internally for supported media formats.
-
-### `VideoFormatConfig`
-
-Represents a video format configuration.
-
-```ts
-interface VideoFormatConfig {
-  extension: VideoMimeTypes;
-  mimeType: string;
-  ffmpegFormat: string;
-  videoCodec: string;
-  audioCodec: string;
-}
-```
-
-### `AudioFormatConfig`
-
-Represents an audio format configuration.
-
-```ts
-interface AudioFormatConfig {
-  extension: AudioMimeTypes;
-  codec: string;
-  bitrate?: string;
-  sampleRate: number;
-  channels: number;
-}
-```
-
-These configuration types are exported from the package root, but they are primarily intended for describing the package's format configuration structures.
-
 ## Processing Option Types
 
 The following types are used by processing methods to configure conversions, trimming, splitting, and progress callbacks:
 
-- `VideoOption`
-- `VideoTrimOption`
-- `VideoSplitOption`
-- `onProgress`
+### `VideoOption`
 
-They are currently used in the package's method signatures but are **not exported from the package root**.
-
-See [Processing Options](/api/options) for their complete definitions and usage examples.
-
-## Internal Types
-
-The source code also contains additional types that are not part of the package's public root exports.
-
-| Type                 | Description                                  |
-| -------------------- | -------------------------------------------- |
-| `FFmpegProgressData` | Describes FFmpeg processing progress data.   |
-| `VideoOption`        | Describes conversion and extraction options. |
-| `VideoTrimOption`    | Describes trimming options.                  |
-| `VideoSplitOption`   | Describes splitting options.                 |
-| `onProgress`         | Describes the progress callback signature.   |
-
-These types should not be imported directly from `nodemediajs`.
-
-## Type Usage Example
-
-The following example demonstrates how to use the exported types when working with the package.
+Define the `options` for the conversion and audio extraction methods.
 
 ```ts
-import Video from "nodemediajs";
-
-import type {
-  VideoMetaData,
-  AudioMetaData,
-  VideoMimeTypes,
-  AudioMimeTypes,
-} from "nodemediajs";
-
-const video = new Video("./input.mp4");
-
-const videoInfo: VideoMetaData = await video.videoMeta();
-const audioInfo: AudioMetaData = await video.audioMeta();
-
-const videoFormat: VideoMimeTypes = "webm";
-const audioFormat: AudioMimeTypes = "mp3";
-
-console.log(videoInfo);
-console.log(audioInfo);
-
-await video.toMime(videoFormat, "./output");
-await video.toAudio(audioFormat, "./output");
+interface VideoOption {
+  overwrite?: boolean;
+  mkdir?: boolean;
+  timeout?: number;
+  signal?: AbortSignal;
+  onProgress?: onProgress;
+  name?: string;
+}
 ```
+
+### `VideoExtendedOption`
+
+Define the `options` for the conversion and audio extraction stand alone functions.
+
+```ts
+interface VideoExtendedOption {
+  overwrite?: boolean;
+  mkdir?: boolean;
+  timeout?: number;
+  signal?: AbortSignal;
+  onProgress?: onProgress;
+  name?: string;
+  excutePath?: CommandOptions;
+}
+```
+
+### `VideoTrimOption`
+
+Define the `options` for the triming methods.
+
+```ts
+interface VideoTrimOption {
+  overwrite?: boolean;
+  mkdir?: boolean;
+  timeout?: number;
+  signal?: AbortSignal;
+  onProgress?: onProgress;
+  name?: string;
+  copy?: boolean;
+}
+```
+
+### `VideoTrimExtendedOption`
+
+Define the `options` for the triming stand alone function.
+
+```ts
+interface VideoTrimExtendedOption {
+  overwrite?: boolean;
+  mkdir?: boolean;
+  timeout?: number;
+  signal?: AbortSignal;
+  onProgress?: onProgress;
+  name?: string;
+  copy?: boolean;
+  excutePath?: CommandOptions;
+}
+```
+
+### `VideoSplitOption`
+
+Define the `options` for the splitting methods.
+
+```ts
+interface VideoTrimExtendedOption {
+  overwrite?: boolean;
+  mkdir?: boolean;
+  timeout?: number;
+  signal?: AbortSignal;
+  copy?: boolean;
+  onProgressV1?: onProgress;
+  onProgressV2?: onProgress;
+  nameV1?: string;
+  nameV2?: string;
+}
+```
+
+### `VideoSplitExtendedOption`
+
+Define the `options` for the splitting methods.
+
+```ts
+interface VideoTrimExtendedOption {
+  overwrite?: boolean;
+  mkdir?: boolean;
+  timeout?: number;
+  signal?: AbortSignal;
+  copy?: boolean;
+  onProgressV1?: onProgress;
+  onProgressV2?: onProgress;
+  nameV1?: string;
+  nameV2?: string;
+  excutePath?: CommandOptions;
+}
+```
+
+### `onProgress`
+
+Defines the progress handler callback function for all processes.
+
+```ts
+type onProgress = (progressData: FFmpegProgressData) => void;
+```
+
+### `FFmpegProgressData`
+
+Defines the parameter that come from `progressData` in progress hanadler callback.
+
+```ts
+interface FFmpegProgressData {
+  frame?: number | undefined;
+  fps?: number | undefined;
+  bitrate?: string | undefined;
+  size?: number | undefined;
+  time: number;
+  speed?: string | undefined;
+  status: "continue" | "end";
+  duration?: number;
+  progress?: number;
+}
+```
+
+See [Processing Options](/api/options) for their complete definitions and usage examples.
 
 ## Related Documentation
 

@@ -9,7 +9,7 @@ You can specify a timestamp, and the package will divide the original video into
 Import the `Video` class and create an instance with your input video path.
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 const video = new Video("./input.mp4");
 ```
@@ -39,7 +39,7 @@ You can specify separate filenames for the two output files using `nameV1` and `
 ```ts
 const outputs = await video.split(30, "./output", {
   nameV1: "intro",
-  nameV2: "main-content"
+  nameV2: "main-content",
 });
 
 console.log(outputs);
@@ -55,7 +55,7 @@ You can enable stream copy mode using the `copy` option.
 
 ```ts
 const outputs = await video.split(30, "./output", {
-  copy: true
+  copy: true,
 });
 
 console.log(outputs);
@@ -65,9 +65,66 @@ When enabled, FFmpeg copies the existing streams instead of re-encoding them.
 
 This can make the splitting process significantly faster.
 
-::: warning
+:::warning
 Stream copy mode may not produce an exact cut at the requested timestamp because it depends on available keyframes.
 :::
+
+## Overwrite Existing File
+
+By default, `nodemediajs` overwrites existing files in the destination. Set `overwrite` to `false` to prevent this. An error is then thrown if either output file already exists.
+
+```ts
+const outputs = await video.split(30, "./output", {
+  nameV1: "intro",
+  nameV2: "main-content",
+  overwrite: false,
+});
+
+console.log(outputs);
+```
+
+## Making Directory Recursively
+
+`nodemediajs` throws an error if the output directory does not exist. Set `mkdir` to `true` to create it, including any missing parent directories.
+
+```ts
+const outputs = await video.split(30, "./output", {
+  mkdir: true,
+});
+
+console.log(outputs);
+```
+
+## Timeout For Process
+
+Use `timeout` (in milliseconds) to terminate a process that runs too long. The limit applies to each of the two FFmpeg processes.
+
+```ts
+const outputs = await video.split(30, "./output", {
+  timeout: 60000, // 60 seconds
+});
+
+console.log(outputs);
+```
+
+## Abortion Signal
+
+Pass an `AbortSignal` to cancel splitting. Aborting stops both processes.
+
+```ts
+const controller = new AbortController();
+const { signal } = controller;
+
+setTimeout(() => {
+  controller.abort();
+}, 60000);
+
+const outputs = await video.split(30, "./output", {
+  signal,
+});
+
+console.log(outputs);
+```
 
 ## Track Splitting Progress
 
@@ -78,20 +135,11 @@ Use `onProgressV1` for the first part and `onProgressV2` for the second part.
 ```ts
 const outputs = await video.split(30, "./output", {
   onProgressV1: (progress) => {
-    console.log(
-      "First part:",
-      Math.round(progress.progress * 100),
-      "%"
-    );
+    console.log("First part:", Math.round(progress.progress * 100), "%");
   },
-
   onProgressV2: (progress) => {
-    console.log(
-      "Second part:",
-      Math.round(progress.progress * 100),
-      "%"
-    );
-  }
+    console.log("Second part:", Math.round(progress.progress * 100), "%");
+  },
 });
 ```
 
@@ -102,7 +150,7 @@ Available properties include:
 | Property | Description |
 |---|---|
 | `time` | Current processing time |
-| `duration` | Total processing duration |
+| `duration` | Duration of the part being processed |
 | `progress` | Processing progress from `0` to `1` |
 | `size` | Current output size |
 | `frame` | Current processed frame |
@@ -113,40 +161,39 @@ Available properties include:
 
 ## Parallel Processing
 
-`nodemediajs` processes both video segments simultaneously using `Promise.all()`.
+`nodemediajs` processes both video segments concurrently using `Promise.allSettled()`, so it waits for both processes to finish, even if one of them fails.
 
-This means the first and second parts are processed concurrently rather than waiting for one to finish before starting the other.
+If either part fails, the part that succeeded is deleted and a `SplitFFmpegError` is thrown. You get both files or an error, never a partial result.
 
 Each segment also has its own progress callback and output filename.
 
 ## Complete Example
 
-The following example splits a video at 45 seconds, assigns custom filenames, and tracks the progress of both operations.
+The following example splits a video at 45 seconds, assigns custom filenames, supports cancellation with `Ctrl+C`, and tracks the progress of both operations.
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 async function splitVideo() {
+  const controller = new AbortController();
+  process.once("SIGINT", () => controller.abort());
+
   try {
     const video = new Video("./input.mp4");
 
     const outputs = await video.split(45, "./output", {
       nameV1: "video-part-1",
       nameV2: "video-part-2",
-
       copy: false,
-
+      mkdir: true,
+      overwrite: false,
+      signal: controller.signal,
       onProgressV1: (progress) => {
-        const percentage = Math.round(progress.progress * 100);
-
-        console.log(`Part 1: ${percentage}%`);
+        console.log(`Part 1: ${Math.round(progress.progress * 100)}%`);
       },
-
       onProgressV2: (progress) => {
-        const percentage = Math.round(progress.progress * 100);
-
-        console.log(`Part 2: ${percentage}%`);
-      }
+        console.log(`Part 2: ${Math.round(progress.progress * 100)}%`);
+      },
     });
 
     console.log("Splitting completed!");
@@ -177,24 +224,28 @@ video.split(second, destination, options?)
 | Parameter | Type | Description |
 |---|---|---|
 | `second` | `number` | Timestamp in seconds where the video should be split |
-| `destination` | `string` | Existing directory where both files will be saved |
+| `destination` | `string` | Directory where both files will be saved |
 | `options` | `VideoSplitOption` | Optional splitting settings |
 
 ### VideoSplitOption
 
 The `split()` method accepts an optional `VideoSplitOption` object.
 
-| Option | Type | Description |
-|---|---|---|
-| `nameV1` | `string` | Custom filename for the first part |
-| `nameV2` | `string` | Custom filename for the second part |
-| `copy` | `boolean` | Enables stream copy mode |
-| `onProgressV1` | `function` | Progress callback for the first part |
-| `onProgressV2` | `function` | Progress callback for the second part |
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `nameV1` | `string` | Auto-generated | Custom filename for the first part |
+| `nameV2` | `string` | Auto-generated | Custom filename for the second part |
+| `copy` | `boolean` | `false` | Enables stream copy mode |
+| `overwrite` | `boolean` | `true` | Controls whether existing files are replaced |
+| `mkdir` | `boolean` | `false` | Creates the output directory recursively |
+| `timeout` | `number` | None | Timeout in milliseconds for each process |
+| `signal` | `AbortSignal` | None | Signal used to abort splitting |
+| `onProgressV1` | `function` | None | Progress callback for the first part |
+| `onProgressV2` | `function` | None | Progress callback for the second part |
 
 **Returns:**
 
-`Promise<string[]>` – Resolves to an array containing the generated file paths:
+`Promise<string[]>` resolves to an array containing the generated file paths:
 
 ```ts
 [
@@ -210,13 +261,13 @@ The `split()` method accepts an optional `VideoSplitOption` object.
 - The timestamp must be a positive number.
 - The timestamp must be smaller than the video duration.
 - The input file must be a valid video file.
-- The destination directory must already exist.
+- The destination directory must exist, unless `mkdir` is `true`.
 
 ## Important Notes
 
 - FFmpeg and FFprobe must be installed and available in your system's PATH.
 - Both output files are processed concurrently.
 - Stream copy mode is faster but may not provide frame-accurate splitting.
-- Both output files use the same video format as the configured input-processing operation.
+- Both output files use the input video's format, or `.mp4` if that format is not supported.
 
 For more information about splitting options and method signatures, see the [API Reference](/api/).

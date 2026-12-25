@@ -8,12 +8,48 @@ Import the functions you need directly from `nodemediajs`.
 
 ```ts
 import {
+  videMeta,
   isVideo,
   videoToMime,
   videoToAudio,
   trimVideo,
-  splitVideo
+  splitVideo,
 } from "nodemediajs";
+```
+
+## Video Meta Extraction
+
+### `videoMeta`
+
+Extract meta data about the video
+
+```ts
+await videoMeta(input: string, ffprobeExcPath: string): Promise<MetaData>
+```
+
+| Parameter        | Type     | Description                                           |
+| ---------------- | -------- | ----------------------------------------------------- |
+| `input`          | `string` | Path to the input file.                               |
+| `ffprobeExcPath` | `string` | Custome `ffprobe` path **_(Default to `"ffprobe"`)_** |
+
+**Example:**
+
+```ts
+import { videoMeta } from "nodemediajs";
+
+const metadata = await videoMeta("./input.mp4");
+
+console.log(metadata);
+```
+
+_OR_
+
+```ts
+import { videoMeta } from "nodemediajs";
+
+const metadata = await videoMeta("./input.mp4", "/usr/bin/ffprobe");
+
+console.log(metadata);
 ```
 
 ## Video Validation
@@ -23,24 +59,33 @@ import {
 Checks whether the specified file is a valid video.
 
 ```ts
-isVideo(input: string): Promise<boolean>
+isVideo(input: string,  ffprobeExcPath: string): Promise<boolean>
 ```
 
-| Parameter | Type | Description |
-|---|---|---|
-| `input` | `string` | Path to the input file. |
+| Parameter        | Type     | Description                                           |
+| ---------------- | -------- | ----------------------------------------------------- |
+| `input`          | `string` | Path to the input file.                               |
+| `ffprobeExcPath` | `string` | Custome `ffprobe` path **_(Default to `"ffprobe"`)_** |
 
 **Example:**
 
 ```ts
 import { isVideo } from "nodemediajs";
 
-const valid = await isVideo("./input.mp4");
+const checkVideo = await isVideo("./input.mp4");
 
-console.log(valid);
+console.log(checkVideo); // return true if it is valid video file
 ```
 
-Returns `true` if the file is recognized as a valid video; otherwise, returns `false`.
+_OR_
+
+```ts
+import { isVideo } from "nodemediajs";
+
+const checkVideo = await isVideo("./input.mp4", "/usr/bin/ffprobe");
+
+console.log(checkVideo);
+```
 
 ## Video Conversion
 
@@ -53,27 +98,23 @@ videoToMime(
   input: string,
   type: VideoMimeTypes,
   destination: string,
-  options?: VideoOption
+  options?: VideoExtendedOption
 ): Promise<string>
 ```
 
-| Parameter | Type | Description |
-|---|---|---|
-| `input` | `string` | Path to the input video. |
-| `type` | `VideoMimeTypes` | Target video format. |
-| `destination` | `string` | Output directory. |
-| `options` | `VideoOption` | Optional processing configuration. |
+| Parameter     | Type                  | Description                        |
+| ------------- | --------------------- | ---------------------------------- |
+| `input`       | `string`              | Path to the input video.           |
+| `type`        | `VideoMimeTypes`      | Target video format.               |
+| `destination` | `string`              | Output directory.                  |
+| `options`     | `VideoExtendedOption` | Optional processing configuration. |
 
 **Example:**
 
 ```ts
 import { videoToMime } from "nodemediajs";
 
-const output = await videoToMime(
-  "./input.mp4",
-  "webm",
-  "./output"
-);
+const output = await videoToMime("./input.mp4", "webm", "./output");
 
 console.log(output);
 ```
@@ -91,27 +132,23 @@ videoToAudio(
   input: string,
   type: AudioMimeTypes,
   destination: string,
-  options?: VideoOption
+  options?: VideoExtendedOption
 ): Promise<string>
 ```
 
-| Parameter | Type | Description |
-|---|---|---|
-| `input` | `string` | Path to the input video. |
-| `type` | `AudioMimeTypes` | Target audio format. |
-| `destination` | `string` | Output directory. |
-| `options` | `VideoOption` | Optional processing configuration. |
+| Parameter     | Type                  | Description                        |
+| ------------- | --------------------- | ---------------------------------- |
+| `input`       | `string`              | Path to the input video.           |
+| `type`        | `AudioMimeTypes`      | Target audio format.               |
+| `destination` | `string`              | Output directory.                  |
+| `options`     | `VideoExtendedOption` | Optional processing configuration. |
 
 **Example:**
 
 ```ts
 import { videoToAudio } from "nodemediajs";
 
-const output = await videoToAudio(
-  "./input.mp4",
-  "mp3",
-  "./output"
-);
+const output = await videoToAudio("./input.mp4", "mp3", "./output");
 
 console.log(output);
 ```
@@ -130,29 +167,24 @@ trimVideo(
   startSecond: number,
   endSecond: number,
   destination: string,
-  options?: VideoTrimOption
+  options?: VideoTrimExtendedOption
 ): Promise<string>
 ```
 
-| Parameter | Type | Description |
-|---|---|---|
-| `input` | `string` | Path to the input video. |
-| `startSecond` | `number` | Starting time in seconds. |
-| `endSecond` | `number` | Ending time in seconds. |
-| `destination` | `string` | Output directory. |
-| `options` | `VideoTrimOption` | Optional trimming configuration. |
+| Parameter     | Type                      | Description                      |
+| ------------- | ------------------------- | -------------------------------- |
+| `input`       | `string`                  | Path to the input video.         |
+| `startSecond` | `number`                  | Starting time in seconds.        |
+| `endSecond`   | `number`                  | Ending time in seconds.          |
+| `destination` | `string`                  | Output directory.                |
+| `options`     | `VideoTrimExtendedOption` | Optional trimming configuration. |
 
 **Example:**
 
 ```ts
 import { trimVideo } from "nodemediajs";
 
-const output = await trimVideo(
-  "./input.mp4",
-  10,
-  30,
-  "./output"
-);
+const output = await trimVideo("./input.mp4", 10, 30, "./output");
 
 console.log(output);
 ```
@@ -170,27 +202,23 @@ splitVideo(
   input: string,
   second: number,
   destination: string,
-  options?: VideoSplitOption
+  options?: VideoSplitExtendedOption
 ): Promise<string[]>
 ```
 
-| Parameter | Type | Description |
-|---|---|---|
-| `input` | `string` | Path to the input video. |
-| `second` | `number` | Time in seconds at which to split the video. |
-| `destination` | `string` | Output directory. |
-| `options` | `VideoSplitOption` | Optional splitting configuration. |
+| Parameter     | Type                       | Description                                  |
+| ------------- | -------------------------- | -------------------------------------------- |
+| `input`       | `string`                   | Path to the input video.                     |
+| `second`      | `number`                   | Time in seconds at which to split the video. |
+| `destination` | `string`                   | Output directory.                            |
+| `options`     | `VideoSplitExtendedOption` | Optional splitting configuration.            |
 
 **Example:**
 
 ```ts
 import { splitVideo } from "nodemediajs";
 
-const outputs = await splitVideo(
-  "./input.mp4",
-  30,
-  "./output"
-);
+const outputs = await splitVideo("./input.mp4", 30, "./output");
 
 console.log(outputs);
 ```
@@ -201,12 +229,12 @@ The function returns an array containing the paths of the two generated video fi
 
 All standalone processing functions accept optional configuration objects where supported.
 
-| Function | Options Type |
-|---|---|
-| `videoToMime()` | `VideoOption` |
-| `videoToAudio()` | `VideoOption` |
-| `trimVideo()` | `VideoTrimOption` |
-| `splitVideo()` | `VideoSplitOption` |
+| Function         | Options Type               |
+| ---------------- | -------------------------- |
+| `videoToMime()`  | `VideoExtendedOption`      |
+| `videoToAudio()` | `VideoExtendedOption`      |
+| `trimVideo()`    | `VideoTrimExtendedOption`  |
+| `splitVideo()`   | `VideoSplitExtendedOption` |
 
 For available properties and configuration examples, see [Processing Options](/api/options).
 

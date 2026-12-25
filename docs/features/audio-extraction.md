@@ -31,13 +31,13 @@ The method extracts the audio stream and saves it in the specified destination d
 `nodemediajs` supports the following audio formats:
 
 | Format | Extension |
-|---|---|
-| MP3 | `.mp3` |
-| M4A | `.m4a` |
-| WAV | `.wav` |
-| FLAC | `.flac` |
-| OGG | `.ogg` |
-| AIFF | `.aiff` |
+| ------ | --------- |
+| MP3    | `.mp3`    |
+| M4A    | `.m4a`    |
+| WAV    | `.wav`    |
+| FLAC   | `.flac`   |
+| OGG    | `.ogg`    |
+| AIFF   | `.aiff`   |
 
 ## Custom Output Filename
 
@@ -47,7 +47,7 @@ You can provide a custom filename using the `name` option.
 
 ```ts
 const output = await video.toAudio("mp3", "./output", {
-  name: "extracted-audio"
+  name: "extracted-audio",
 });
 
 console.log(output);
@@ -68,7 +68,7 @@ const output = await video.toAudio("mp3", "./output", {
     console.log("Time:", progress.time);
     console.log("Speed:", progress.speed);
     console.log("Status:", progress.status);
-  }
+  },
 });
 ```
 
@@ -76,17 +76,68 @@ The callback provides information about the FFmpeg processing process.
 
 Some available properties include:
 
-| Property | Description |
-|---|---|
-| `time` | Current processing time |
-| `duration` | Total media duration |
-| `progress` | Processing progress from `0` to `1` |
-| `size` | Current output size |
-| `frame` | Current processed frame |
-| `fps` | Processing frame rate |
-| `bitrate` | Current bitrate |
-| `speed` | Processing speed |
-| `status` | Processing status: `continue` or `end` |
+| Property   | Description                            |
+| ---------- | -------------------------------------- |
+| `time`     | Current processing time                |
+| `duration` | Total media duration                   |
+| `progress` | Processing progress from `0` to `1`    |
+| `size`     | Current output size                    |
+| `frame`    | Current processed frame                |
+| `fps`      | Processing frame rate                  |
+| `bitrate`  | Current bitrate                        |
+| `speed`    | Processing speed                       |
+| `status`   | Processing status: `continue` or `end` |
+
+## Override Existing File
+
+By default, `nodemediajs` will overwrite existing files. You can disable this behavior by setting the `overwrite` option to `false`.
+
+```ts
+const output = await video.toAudio("mp3", "./output", {
+  overwrite: false,
+});
+```
+
+## Make Directories Recursively
+
+You can force the creation of directories using the `mkdir` option. By default, `nodemediajs` will not create directories recursively.
+
+```ts
+const output = await video.toAudio("mp3", "./output/subfolder", {
+  mkdir: true,
+});
+```
+
+## Timeout for the Extraction Process
+
+You can set a timeout for the extraction process using the `timeout` option. If the extraction takes longer than the specified time, it will be aborted.
+
+```ts
+const output = await video.toAudio("mp3", "./output", {
+  timeout: 30000, // 30 seconds
+});
+```
+
+:::info
+The `timeout` value is specified in milliseconds. If the extraction process exceeds this time, it will be terminated, and an error will be thrown.  
+:::
+
+## Abort the Extraction Process
+
+You can abort the extraction process using an `AbortSignal`. This allows you to cancel the operation if needed.
+
+```ts
+const controller = new AbortController();
+const signal = controller.signal;
+
+setTimeout(() => {
+  controller.abort();
+}, 10000); // Abort after 10 seconds
+
+const output = await video.toAudio("mp3", "./output", {
+  signal,
+});
+```
 
 ## Complete Example
 
@@ -96,16 +147,22 @@ The following example extracts audio, sets a custom filename, and tracks the ext
 import Video from "nodemediajs";
 
 async function extractAudio() {
+  const controller = new AbortController();
+  const signal = controller.signal;
+
   try {
     const video = new Video("./input.mp4");
 
     const output = await video.toAudio("mp3", "./output", {
       name: "my-audio",
+      mkdir: true,
+      timeout: 60000, // 60 seconds
+      signal,
       onProgress: (progress) => {
         const percentage = Math.round(progress.progress * 100);
 
         console.log(`Extraction: ${percentage}%`);
-      }
+      },
     });
 
     console.log("Audio extraction completed:", output);
@@ -129,20 +186,24 @@ Extracts the audio stream from the input video and saves it in the specified aud
 video.toAudio(type, destination, options?)
 ```
 
-**Parameters:**
+### Parameters
 
-| Parameter | Type | Description |
-|---|---|---|
-| `type` | `AudioMimeTypes` | Desired output audio format |
-| `destination` | `string` | Existing directory where the audio will be saved |
-| `options` | `VideoOption` | Optional extraction settings |
+| Parameter     | Type             | Description                                      |
+| ------------- | ---------------- | ------------------------------------------------ |
+| `type`        | `AudioMimeTypes` | Desired output audio format                      |
+| `destination` | `string`         | Existing directory where the audio will be saved |
+| `options`     | `VideoOption`    | Optional extraction settings                     |
 
-**Options:**
+### Options
 
-| Option | Type | Description |
-|---|---|---|
-| `name` | `string` | Custom output filename |
-| `onProgress` | `function` | Callback for tracking extraction progress |
+| Option       | Type          | Description                               |
+| ------------ | ------------- | ----------------------------------------- |
+| `name`       | `string`      | Custom output filename                    |
+| `overwrite`  | `boolean`     | Whether to overwrite existing files       |
+| `mkdir`      | `boolean`     | Create directories recursively if needed  |
+| `timeout`    | `number`      | Timeout for the extraction process (ms)   |
+| `signal`     | `AbortSignal` | Signal to abort the extraction process    |
+| `onProgress` | `function`    | Callback for tracking extraction progress |
 
 **Returns:**
 

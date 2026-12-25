@@ -8,11 +8,14 @@ Options are optional. If you do not provide them, the package uses its default p
 
 nodemediajs provides three processing option types:
 
-| Type | Used With | Description |
-|---|---|---|
-| `VideoOption` | `toMime()`, `toAudio()`, `videoToMime()`, `videoToAudio()` | Configures conversion and audio extraction. |
-| `VideoTrimOption` | `trim()`, `trimStart()`, `trimEnd()`, `trimVideo()` | Configures video trimming. |
-| `VideoSplitOption` | `split()`, `splitVideo()` | Configures video splitting. |
+| Type                       | Used With                            | Description                                                           |
+| -------------------------- | ------------------------------------ | --------------------------------------------------------------------- |
+| `VideoOption`              | `toMime()`, `toAudio()`              | Configures conversion and audio extraction for `Video` methods.       |
+| `VideoExtendedOption`      | `videoToMime()`, `videoToAudio()`    | Configures conversion and audio extraction for stand alone functions. |
+| `VideoTrimOption`          | `trim()`, `trimStart()`, `trimEnd()` | Configures video trimming for `Video` methods.                        |
+| `VideoTrimExtendedOption`  | `trimVideo()`                        | Configures video trimming stand alone functions.                      |
+| `VideoSplitOption`         | `split()`, `splitVideo()`            | Configures video splitting for `Video` methods.                       |
+| `VideoSplitExtendedOption` | `split()`, `splitVideo()`            | Configures video splitting stand alone functions.                     |
 
 ## VideoOption
 
@@ -24,34 +27,38 @@ nodemediajs provides three processing option types:
 type VideoOption = {
   onProgress?: onProgress;
   name?: string;
+  overwrite?: boolean;
+  mkdir?: boolean;
+  timeout?: number;
+  signal?: AbortSignal;
 };
 ```
 
 ### Properties
 
-| Property | Type | Optional | Description |
-|---|---|---|---|
-| `onProgress` | `onProgress` | Yes | Callback for receiving processing progress updates. |
-| `name` | `string` | Yes | Custom output filename. |
+| Property     | Type          | Default        | Description                               |
+| ------------ | ------------- | -------------- | ----------------------------------------- |
+| `name`       | `string`      | Auto generated | Custom output filename                    |
+| `overwrite`  | `boolean`     | `true`         | Whether to overwrite existing files       |
+| `mkdir`      | `boolean`     | `false`        | Create directories recursively if needed  |
+| `timeout`    | `number`      | None           | Timeout for the extraction process (ms)   |
+| `signal`     | `AbortSignal` | None           | Signal to abort the extraction process    |
+| `onProgress` | `function`    | None           | Callback for tracking extraction progress |
 
-### Example
+The same options can be used with `toAudio()`.
 
-```ts
-import Video from "nodemediajs";
+## VideoExtendedOption
 
-const video = new Video("./input.mp4");
+Extends all properties of `VideoOption` and add `excutePath` option for custom ffmpeg and ffprobe path.
 
-const output = await video.toMime("webm", "./output", {
-  name: "converted-video",
-  onProgress: (progress) => {
-    console.log(progress);
-  }
-});
+### excutePath
 
-console.log(output);
-```
+`excutePath` is an object for custom ffprobe and ffmpeg path.
 
-The same options can be used with `toAudio()`, `videoToMime()`, and `videoToAudio()`.
+| Property  | Type     | Default   | Description             |
+| --------- | -------- | --------- | ----------------------- |
+| `ffmpeg`  | `string` | "ffmpeg"  | `ffmpeg` excution path  |
+| `ffprobe` | `string` | "ffprobe" | `ffprobe` excution path |
 
 ## VideoTrimOption
 
@@ -64,32 +71,39 @@ type VideoTrimOption = {
   onProgress?: onProgress;
   copy?: boolean;
   name?: string;
+  overwrite?: boolean;
+  mkdir?: boolean;
+  timeout?: number;
+  signal?: AbortSignal;
 };
 ```
 
 ### Properties
 
-| Property | Type | Optional | Description |
-|---|---|---|---|
-| `onProgress` | `onProgress` | Yes | Callback for receiving trimming progress updates. |
-| `copy` | `boolean` | Yes | Enables stream-copy processing when supported by the implementation. |
-| `name` | `string` | Yes | Custom output filename. |
+| Property     | Type          | Default        | Description                                  |
+| ------------ | ------------- | -------------- | -------------------------------------------- |
+| `name`       | `string`      | Auto-generated | Custom output filename                       |
+| `copy`       | `boolean`     | `false`        | Enables stream copy mode                     |
+| `overwrite`  | `boolean`     | `true`         | Controls whether existing files are replaced |
+| `mkdir`      | `boolean`     | `false`        | Creates the output directory recursively     |
+| `timeout`    | `number`      | None           | Process timeout in milliseconds              |
+| `signal`     | `AbortSignal` | None           | Signal used to abort the process             |
+| `onProgress` | `function`    | None           | Callback for tracking progress               |
 
-### Example
+You can also use `VideoTrimOption` with `trimStart()`, `trimEnd()`.
 
-```ts
-const output = await video.trim(10, 30, "./output", {
-  name: "trimmed-video",
-  copy: true,
-  onProgress: (progress) => {
-    console.log(progress);
-  }
-});
+## VideoTrimExtendedOption
 
-console.log(output);
-```
+Extends all properties of `VideoTrimOption` and add excutePath option for custom ffmpeg and ffprobe path.
 
-You can also use `VideoTrimOption` with `trimStart()`, `trimEnd()`, and the standalone `trimVideo()` function.
+### excutePath
+
+`excutePath` is an object for custom ffprobe and ffmpeg path.
+
+| Property  | Type     | Default   | Description             |
+| --------- | -------- | --------- | ----------------------- |
+| `ffmpeg`  | `string` | "ffmpeg"  | `ffmpeg` excution path  |
+| `ffprobe` | `string` | "ffprobe" | `ffprobe` excution path |
 
 ## VideoSplitOption
 
@@ -104,40 +118,41 @@ type VideoSplitOption = {
   onProgressV2?: onProgress;
   nameV1?: string;
   nameV2?: string;
+  overwrite?: boolean;
+  mkdir?: boolean;
+  timeout?: number;
+  signal?: AbortSignal;
 };
 ```
 
 ### Properties
 
-| Property | Type | Optional | Description |
-|---|---|---|---|
-| `copy` | `boolean` | Yes | Enables stream-copy processing when supported by the implementation. |
-| `onProgressV1` | `onProgress` | Yes | Progress callback for the first output video. |
-| `onProgressV2` | `onProgress` | Yes | Progress callback for the second output video. |
-| `nameV1` | `string` | Yes | Custom filename for the first output video. |
-| `nameV2` | `string` | Yes | Custom filename for the second output video. |
-
-### Example
-
-```ts
-const outputs = await video.split(30, "./output", {
-  nameV1: "first-part",
-  nameV2: "second-part",
-  copy: true,
-
-  onProgressV1: (progress) => {
-    console.log("First video:", progress);
-  },
-
-  onProgressV2: (progress) => {
-    console.log("Second video:", progress);
-  }
-});
-
-console.log(outputs);
-```
+| Property       | Type          | Default        | Description                                  |
+| -------------- | ------------- | -------------- | -------------------------------------------- |
+| `nameV1`       | `string`      | Auto-generated | Custom filename for the first part           |
+| `nameV2`       | `string`      | Auto-generated | Custom filename for the second part          |
+| `copy`         | `boolean`     | `false`        | Enables stream copy mode                     |
+| `overwrite`    | `boolean`     | `true`         | Controls whether existing files are replaced |
+| `mkdir`        | `boolean`     | `false`        | Creates the output directory recursively     |
+| `timeout`      | `number`      | None           | Timeout in milliseconds for each process     |
+| `signal`       | `AbortSignal` | None           | Signal used to abort splitting               |
+| `onProgressV1` | `function`    | None           | Progress callback for the first part         |
+| `onProgressV2` | `function`    | None           | Progress callback for the second part        |
 
 Each progress callback monitors its corresponding output operation.
+
+## VideoSplitExtendedOption
+
+Extends all properties of `VideoSplitOption` and add excutePath option for custom ffmpeg and ffprobe path.
+
+### excutePath
+
+`excutePath` is an object for custom ffprobe and ffmpeg path.
+
+| Property  | Type     | Default   | Description             |
+| --------- | -------- | --------- | ----------------------- |
+| `ffmpeg`  | `string` | "ffmpeg"  | `ffmpeg` excution path  |
+| `ffprobe` | `string` | "ffprobe" | `ffprobe` excution path |
 
 ## Progress Callback
 
@@ -146,77 +161,24 @@ The processing option types use the `onProgress` callback to report progress inf
 ### Type Definition
 
 ```ts
-type onProgress = (
-  progressData: Record<string, string | number | undefined>
-) => void;
+type onProgress = (progressData: FFmpegProgressData) => void;
 ```
 
-### Example
+> FFmpegProgressData has the following properties
 
-```ts
-const output = await video.toMime("mp4", "./output", {
-  onProgress: (progressData) => {
-    console.log("Processing update:", progressData);
-  }
-});
-```
+| Property   | Type                  | Description                                             |
+| ---------- | --------------------- | ------------------------------------------------------- |
+| `frame`    | `number \| undefined` | Number of frames processed so far.                      |
+| `fps`      | `number \| undefined` | Current processing speed in frames per second.          |
+| `bitrate`  | `string \| undefined` | Current output bitrate.                                 |
+| `size`     | `number \| undefined` | Current size of the output file.                        |
+| `time`     | `number`              | Timestamp of the media processed so far.                |
+| `speed`    | `string \| undefined` | Processing speed relative to real time (e.g. `"1.5x"`). |
+| `status`   | `"continue" \| "end"` | Whether FFmpeg is still running or has finished.        |
+| `duration` | `number`              | Total duration of the input media.                      |
+| `progress` | `number`              | Completion progress, typically a percentage (0–100).    |
 
 The callback receives an object containing progress information reported by the processing operation.
-
-## Custom Output Names
-
-You can use the `name` property to specify a custom output filename for conversion, extraction, and trimming operations.
-
-For splitting, use `nameV1` and `nameV2` to specify the names of the two output files.
-
-### Conversion Example
-
-```ts
-await video.toMime("webm", "./output", {
-  name: "my-video"
-});
-```
-
-### Splitting Example
-
-```ts
-await video.split(30, "./output", {
-  nameV1: "part-one",
-  nameV2: "part-two"
-});
-```
-
-## Stream Copy Option
-
-The `copy` option is available for trimming and splitting operations.
-
-```ts
-await video.trim(10, 30, "./output", {
-  copy: true
-});
-```
-
-When enabled, stream-copy processing can avoid re-encoding media streams where supported. This may make processing faster, but the resulting cut points can be less precise because stream copying is constrained by media packet and keyframe boundaries.
-
-## Combining Options
-
-You can combine multiple properties in the same options object.
-
-```ts
-const outputs = await video.split(60, "./output", {
-  copy: true,
-  nameV1: "intro",
-  nameV2: "main-content",
-
-  onProgressV1: (progress) => {
-    console.log("Intro progress:", progress);
-  },
-
-  onProgressV2: (progress) => {
-    console.log("Main content progress:", progress);
-  }
-});
-```
 
 ## Related Documentation
 
