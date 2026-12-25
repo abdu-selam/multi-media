@@ -107,6 +107,7 @@ describe("Testing Destination checker", () => {
       filePath as string,
       "video.mp4",
       "ffprobe",
+      "ffmpeg",
       false,
     );
 
@@ -119,6 +120,7 @@ describe("Testing Destination checker", () => {
       join(process.cwd(), "tests", "temp", Date.now().toString()),
       "video.mp4",
       "ffprobe",
+      "ffmpeg",
       false,
     );
 
@@ -134,7 +136,13 @@ describe("Testing Destination checker", () => {
       "temp",
       Date.now().toString(),
     );
-    const check = checkDestination(destination, input, "ffprobe", true);
+    const check = checkDestination(
+      destination,
+      input,
+      "ffprobe",
+      "ffmpeg",
+      true,
+    );
 
     try {
       expect(check).toBeInstanceOf(Promise);
@@ -144,7 +152,10 @@ describe("Testing Destination checker", () => {
     }
   });
 
-  it("check invalid tool", async () => {
+  it.each([
+    { ffmpeg: "ffmpeg", ffprobe: "ffmpeg", error: FFprobeNotFound },
+    { ffmpeg: "ffprobe", ffprobe: "ffprobe", error: FFmpegNotFound },
+  ])("check invalid tool", async ({ ffmpeg, ffprobe, error }) => {
     const input = join(process.cwd(), "tests", "fixtures", "test-video-01.mp4");
     const destination = join(
       process.cwd(),
@@ -152,11 +163,11 @@ describe("Testing Destination checker", () => {
       "temp",
       Date.now().toString(),
     );
-    const check = checkDestination(destination, input, "ffmpeg", true);
+    const check = checkDestination(destination, input, ffprobe, ffmpeg, true);
 
     try {
       expect(check).toBeInstanceOf(Promise);
-      await expect(check).rejects.toThrow(FFprobeNotFound);
+      await expect(check).rejects.toThrow(error);
     } finally {
       await rm(destination, { recursive: true });
     }
@@ -170,7 +181,13 @@ describe("Testing Destination checker", () => {
       "temp",
       Date.now().toString(),
     );
-    const check = checkDestination(destination, input, "ffprobe", true);
+    const check = checkDestination(
+      destination,
+      input,
+      "ffprobe",
+      "ffmpeg",
+      true,
+    );
 
     try {
       expect(check).toBeInstanceOf(Promise);
@@ -188,7 +205,13 @@ describe("Testing Destination checker", () => {
       "temp",
       Date.now().toString(),
     );
-    const check = checkDestination(destination, input, "ffprobe", true);
+    const check = checkDestination(
+      destination,
+      input,
+      "ffprobe",
+      "ffmpeg",
+      true,
+    );
 
     try {
       expect(check).toBeInstanceOf(Promise);

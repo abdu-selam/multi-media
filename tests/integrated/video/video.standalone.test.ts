@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   isVideo,
   splitVideo,
@@ -15,11 +15,11 @@ const path = (input: string): string =>
 
 const folder = join(process.cwd(), "tests", "temp", Date.now().toString());
 
-beforeAll(async () => {
+beforeEach(async () => {
   await mkdir(folder, { recursive: true });
 });
 
-afterAll(async () => {
+afterEach(async () => {
   await rm(folder, { recursive: true });
 });
 
@@ -63,8 +63,10 @@ describe("video mime changer tests", () => {
 });
 
 describe("video to audio changer tests", () => {
-  it(`Check mime changer for mime $mime and input`, async () => {
-    const check = await videoToAudio(path("test-video-01.mp4"), "mp3", folder);
+  it(`Check mime changer`, async () => {
+    const check = await videoToAudio(path("test-video-01.mp4"), "mp3", folder, {
+      mkdir: true,
+    });
 
     const re = new RegExp(`\\.mp3$`);
     expect(check).toMatch(re);
@@ -73,7 +75,9 @@ describe("video to audio changer tests", () => {
 
 describe("Test video trim method", () => {
   it("check valid trim", async () => {
-    const check = trimVideo(path("test-video-01.mp4"), 2, 7, folder);
+    const check = trimVideo(path("test-video-01.mp4"), 2, 7, folder, {
+      mkdir: true,
+    });
 
     expect(check).toBeInstanceOf(Promise);
     await expect(check).resolves.toMatch(/\.mp4$/);
@@ -86,7 +90,9 @@ describe("Test video trim method", () => {
 
 describe("Test video split method", () => {
   it("check valid split", async () => {
-    const check = splitVideo(path("test-video-01.mp4"), 4, folder);
+    const check = splitVideo(path("test-video-01.mp4"), 4, folder, {
+      mkdir: true,
+    });
     expect(check).toBeInstanceOf(Promise);
     await expect(check).resolves.toBeInstanceOf(Array);
     await expect(check).resolves.toHaveLength(2);

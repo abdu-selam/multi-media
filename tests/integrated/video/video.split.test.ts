@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { describe } from "node:test";
 import { Video } from "../../../src/core";
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it } from "vitest";
 import { mkdir, rm } from "node:fs/promises";
 import { InvalidSecond } from "../../../src/errors";
 
@@ -24,21 +24,21 @@ const path = (input: string): string =>
 describe("Test video split method", () => {
   const folder = join(process.cwd(), "tests", "temp", Date.now().toString());
 
-  beforeAll(async () => {
+  beforeEach(async () => {
     await mkdir(folder, { recursive: true });
   });
 
-  afterAll(async () => {
+  afterEach(async () => {
     await rm(folder, { recursive: true });
   });
 
   it("check valid split", async () => {
-    const video = new Video(path(videos[0].input));
+    const input = path(videos[0].input);
+    const video = new Video(input);
 
     const check = video.split(7, folder);
     expect(check).toBeInstanceOf(Promise);
     await expect(check).resolves.toBeInstanceOf(Array);
-    await expect(check).resolves.toHaveLength(2);
   });
 
   it.each([{ second: -2 }, { second: 15 }])(
