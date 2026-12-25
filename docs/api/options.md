@@ -166,17 +166,17 @@ type onProgress = (progressData: FFmpegProgressData) => void;
 
 > FFmpegProgressData has the following properties
 
-| Property   | Type                  | Description                                             |
-| ---------- | --------------------- | ------------------------------------------------------- |
-| `frame`    | `number \| undefined` | Number of frames processed so far.                      |
-| `fps`      | `number \| undefined` | Current processing speed in frames per second.          |
-| `bitrate`  | `string \| undefined` | Current output bitrate.                                 |
-| `size`     | `number \| undefined` | Current size of the output file.                        |
-| `time`     | `number`              | Timestamp of the media processed so far.                |
-| `speed`    | `string \| undefined` | Processing speed relative to real time (e.g. `"1.5x"`). |
-| `status`   | `"continue" \| "end"` | Whether FFmpeg is still running or has finished.        |
-| `duration` | `number`              | Total duration of the input media.                      |
-| `progress` | `number`              | Completion progress, typically a percentage (0–1).    |
+| Property   | Type                  | Description                                                                 |
+| ---------- | --------------------- | --------------------------------------------------------------------------- |
+| `frame`    | `number \| undefined` | Number of frames processed so far.                                          |
+| `fps`      | `number \| undefined` | Current processing speed in frames per second.                              |
+| `bitrate`  | `string \| undefined` | Current output bitrate.                                                     |
+| `size`     | `number \| undefined` | Current size of the output file.                                            |
+| `time`     | `number`              | Timestamp of the media processed so far.                                    |
+| `speed`    | `string \| undefined` | Processing speed relative to real time (e.g. `"1.5x"`).                     |
+| `status`   | `"continue" \| "end"` | Whether FFmpeg is still running or has finished.                            |
+| `duration` | `number`              | Total duration of the input media.                                          |
+| `progress` | `number`              | Completion progress as a fraction between 0 and 1, where 1 represents 100%. |
 
 The callback receives an object containing progress information reported by the processing operation.
 

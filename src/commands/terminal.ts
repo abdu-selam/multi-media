@@ -134,13 +134,21 @@ export const runConverter = (
             await fs.link(tempName, outputPath);
             await fs.unlink(tempName);
           }
+
           resolve(outputPath);
         } catch (error) {
           try {
             await deleteFile(tempName);
-          } finally {
-            reject(error);
+          } catch (cleanupError) {
+            if (error instanceof FFmpegError) {
+              error.details.cleanup_error =
+                cleanupError instanceof Error
+                  ? cleanupError.message
+                  : String(cleanupError);
+            }
           }
+
+          reject(error);
         }
       }
     };
