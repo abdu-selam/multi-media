@@ -88,6 +88,7 @@ export default defineConfig({
     siteTitle: "Nodemediajs",
     socialLinks: [
       { icon: "github", link: "https://github.com/abdu-selam/multi-media" },
+      { icon: "npm", link: "https://npmjs.com/package/nodemediajs" },
     ],
 
     search: {
