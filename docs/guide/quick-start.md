@@ -38,7 +38,7 @@ Your project should look like this:
 ```text
 my-media-project/
 ├── node_modules/
-├── output/ 
+├── output/
 ├── input.mp4
 ├── package.json
 └── package-lock.json
@@ -49,7 +49,7 @@ my-media-project/
 Create a file named `main.js` and add the following code:
 
 ```js
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 const changeToAudio = async () => {
   const video = new Video("./input.mp4");

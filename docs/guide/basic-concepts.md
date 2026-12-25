@@ -25,7 +25,7 @@ It allows you to load a video file and perform supported operations on it.
 To work with a video, import the `Video` class and create a new instance by providing the path to your video file.
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 const video = new Video("./input.mp4");
 ```
@@ -106,7 +106,8 @@ You can also use `.then()` and `.catch()` to handle Promise results:
 ```ts
 const video = new Video("./input.mp4");
 
-video.toAudio("mp3", "./output")
+video
+  .toAudio("mp3", "./output")
   .then((output) => {
     console.log("Processing completed:", output);
   })
@@ -127,7 +128,7 @@ Errors can occur during media processing for several reasons, including:
 You should handle errors using `try/catch` when working with asynchronous methods.
 
 ```ts
-import Video from "nodemediajs";
+import { Video } from "nodemediajs";
 
 async function processVideo() {
   try {
